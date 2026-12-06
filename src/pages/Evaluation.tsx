@@ -20,7 +20,7 @@ export default function Evaluation() {
   const [v, setV] = useState<Record<string, number>>({ relevance: 3, comfort: 3, pressure: 3, topicsUseful: 3, repeatIntent: 3 });
   const [comment, setComment] = useState("");
   const stats = useMemo(() => (["baseline", "enhanced"] as RecMode[]).map((m) => {
-    const ev = state.events.filter((e) => e.mode === m);
+    const ev = state.events.filter((e) => e.mode === m && !e.simulated); // genuine behaviour only; simulated replies are counted separately
     const c = (t: string) => ev.filter((e) => e.type === t).length;
     // time to first request: median over users of (their first request - their first profile view) within this mode
     const byUser = new Map<string, { v?: number; r?: number }>();
@@ -36,21 +36,22 @@ export default function Evaluation() {
     return { m, viewed: c("profile_viewed"), requested: c("connection_requested"), accepted: c("connection_accepted"), matches: c("match_created"), scheduled: c("coffee_chat_scheduled"), completed: c("coffee_chat_completed"),
       ttfc: median, rate: resp ? Math.round((c("connection_accepted") / resp) * 100) : null };
   }), [state.events]);
+  const simulatedCount = state.events.filter((e) => e.simulated).length;
   const surveys = state.surveys; // this identity's own submissions (events of type survey)
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ note: "Demo data. Not evidence of real-world performance.", modes: MODE_LABEL, events: state.events, surveys }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "circl-demo-evaluation.json"; a.click();
+    const blob = new Blob([JSON.stringify({ note: "Demo data. Not evidence of real-world performance.", modes: MODE_LABEL, events: state.events.filter((e) => !e.simulated), simulatedEvents: state.events.filter((e) => e.simulated), surveys }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "careeridian-demo-evaluation.json"; a.click();
   };
   const sec = (x: number | null) => (x === null ? "n/a" : `${x}s`);
   return (
     <div>
-      <PageTitle title="Evaluation" sub="Compare Baseline and Enhanced Rules (simulated) during a demo session. Events are stored in the database for everyone using this prototype." />
-      <p className="mb-6 rounded-tile bg-peach/60 p-4 text-sm font-semibold">Demo data only. These numbers come from a few people clicking through a prototype with synthetic profiles. They are not evidence that the product works. Real evidence needs real users.</p>
+      <PageTitle title="Evaluation" sub="Compare Baseline and Enhanced Rules (rule-based) during a demo session. Events are stored in the database for everyone using this prototype." />
+      <p className="mb-6 rounded-tile bg-peach/60 p-4 text-sm font-semibold">Demo data only. Replies produced by the demo simulator are excluded from the table below ({simulatedCount} simulated event{simulatedCount === 1 ? "" : "s"} kept separately). These numbers come from a few people clicking through a prototype with synthetic profiles. They are not evidence that the product works. Real evidence needs real users.</p>
       <div className="card mb-8 overflow-x-auto !p-0">
         <table className="w-full text-left text-sm">
-          <thead className="bg-cloud text-xs uppercase text-muted"><tr><th className="p-4">Metric</th><th className="p-4">Baseline</th><th className="p-4">Enhanced Rules (simulated)</th></tr></thead>
+          <thead className="bg-cloud text-xs uppercase text-muted"><tr><th className="p-4">Metric</th><th className="p-4">Baseline</th><th className="p-4">Enhanced Rules (rule-based)</th></tr></thead>
           <tbody>
-            {([["Profiles viewed", "viewed"], ["Connection requests", "requested"], ["Accepted", "accepted"], ["Matches", "matches"], ["Chats scheduled", "scheduled"], ["Chats completed", "completed"]] as const).map(([l, k]) => (
+            {([["Profiles viewed", "viewed"], ["Connection requests", "requested"], ["Accepted", "accepted"], ["Connections", "matches"], ["Chats scheduled", "scheduled"], ["Chats completed", "completed"]] as const).map(([l, k]) => (
               <tr key={k} className="border-t border-lavender-soft"><td className="p-4 font-semibold">{l}</td>{stats.map((s) => <td key={s.m} className="p-4">{s[k]}</td>)}</tr>
             ))}
             <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">Median time to first connection request</td>{stats.map((s) => <td key={s.m} className="p-4">{sec(s.ttfc)}</td>)}</tr>
@@ -67,7 +68,7 @@ export default function Evaluation() {
       }}>
         <h2 className="text-xl font-extrabold">Quick survey</h2>
         <label className="block text-sm font-semibold">Mode you just tried
-          <select className="field mt-1" value={mode} onChange={(e) => setMode(e.target.value as RecMode)}><option value="baseline">Baseline</option><option value="enhanced">Enhanced Rules (simulated)</option></select>
+          <select className="field mt-1" value={mode} onChange={(e) => setMode(e.target.value as RecMode)}><option value="baseline">Baseline</option><option value="enhanced">Enhanced Rules (rule-based)</option></select>
         </label>
         {LIK.map(([k, l]) => (
           <fieldset key={k}><legend className="text-sm font-semibold">{l}</legend>

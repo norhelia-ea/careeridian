@@ -25,7 +25,7 @@ export function HeroFallback({ compact = false }: { compact?: boolean }) {
 const BENEFITS = [
   { i: Handshake, t: "Mutual interest", d: "Both sides choose to connect. No cold messages, no pressure." },
   { i: Coffee, t: "Meaningful conversations", d: "Short, focused coffee chats with ideas for what to talk about." },
-  { i: Sparkles, t: "Personalized discovery", d: "Find people aligned with your goals and preferred language." },
+  { i: Sparkles, t: "Personalized discovery", d: "Find people aligned with your goals, interests and preferred language." },
 ];
 
 export default function Landing() {
@@ -33,14 +33,14 @@ export default function Landing() {
     <main className="min-h-screen bg-canvas">
       <div className="bg-midnight text-white">
         <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-          <Logo light size="text-3xl" />
+          <Logo light size="lg" />
           <a className="btn-ghost !border-white/25 !bg-transparent !text-white hover:!bg-white/10" href="#/identities">Use a demo identity</a>
         </header>
         <section className="mx-auto grid max-w-7xl items-center gap-10 px-6 pb-16 pt-6 lg:grid-cols-[1fr_1.05fr] lg:px-10 lg:pb-20">
           <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-lavender-soft">Networking, reimagined.</p>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-lavender-soft">Professional connections without borders.</p>
             <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight lg:text-6xl">Your career starts with a connection, <span className="text-[#BDA9F5]">not a cold message.</span></h1>
-            <p className="mt-6 max-w-lg text-xl text-white/80">Meet professionals who are genuinely open to meeting you.</p>
+            <p className="mt-6 max-w-xl text-xl text-white/80">Careeridian connects international students with professionals who can help them understand and navigate the U.S. job market, through 20-minute coffee chats you both agree to.</p>
             <div className="mt-9 flex flex-wrap items-center gap-5">
               <a href="#/register" className="btn-primary !px-8 !py-4 text-lg">Create your profile <ArrowRight size={20} aria-hidden /></a>
               <p className="text-base font-semibold text-peach">Less pressure. More connection.</p>
@@ -55,7 +55,7 @@ export default function Landing() {
             <div key={t} className="card"><span className="grid h-11 w-11 place-items-center rounded-tile bg-lavender-soft text-lavender"><I size={22} aria-hidden /></span><h2 className="mt-4 text-xl font-extrabold">{t}</h2><p className="mt-1 text-muted">{d}</p></div>
           ))}
         </div>
-        <p className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-tile border border-line bg-white p-4 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden /><span><strong className="text-midnight">Local prototype.</strong> Accounts are local demo identities stored in a SQLite file on this computer. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Recommendations use local rules; no AI model is connected.</span></p>
+        <p className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-tile border border-line bg-white p-4 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden /><span><strong className="text-midnight">Local prototype.</strong> Accounts are local demo identities stored in a SQLite file on this computer. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Recommendations are rule-based; no AI model is connected.</span></p>
       </section>
     </main>
   );

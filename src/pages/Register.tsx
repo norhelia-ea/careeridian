@@ -9,9 +9,9 @@ export function RoleChoice() {
   return (
     <main className="min-h-screen bg-canvas px-6 py-8">
       <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between"><a href="#/" aria-label="Circl. home"><Logo size="text-3xl" /></a><a href="#/identities" className="text-sm font-semibold text-lavender hover:underline">Use an existing demo identity</a></div>
-        <h1 className="mt-12 text-4xl font-extrabold tracking-tight">Create your Circl. profile</h1>
-        <p className="mt-2 text-lg text-muted">How will you use Circl.?</p>
+        <div className="flex items-center justify-between"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><a href="#/identities" className="text-sm font-semibold text-lavender hover:underline">Use an existing demo identity</a></div>
+        <h1 className="mt-12 text-4xl font-extrabold tracking-tight">Create your Careeridian profile</h1>
+        <p className="mt-2 text-lg text-muted">How will you use Careeridian?</p>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           <a href="#/register/student" className="card group block transition hover:-translate-y-0.5 hover:border-lavender">
             <span className="grid h-12 w-12 place-items-center rounded-tile bg-lavender-soft text-lavender"><GraduationCap size={26} aria-hidden /></span>
@@ -57,7 +57,7 @@ export function IdentityPicker() {
   return (
     <main className="min-h-screen bg-canvas px-6 py-8">
       <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between"><a href="#/" aria-label="Circl. home"><Logo size="text-3xl" /></a><a href="#/register" className="text-sm font-semibold text-lavender hover:underline">Create a new profile</a></div>
+        <div className="flex items-center justify-between"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><a href="#/register" className="text-sm font-semibold text-lavender hover:underline">Create a new profile</a></div>
         <a href="#/" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-muted"><ArrowLeft size={14} aria-hidden />Back</a>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight">Switch demo identity</h1>
         <p className="mt-2 flex items-start gap-2 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden />This only picks which local profile you are acting as. It is not a login: there are no passwords and no security.</p>

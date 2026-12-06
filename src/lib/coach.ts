@@ -1,52 +1,49 @@
-// Conversation Coach (SIMULATED): templates filled with real profile attributes, in English or Spanish.
+// Conversation starters (RULE-BASED, no AI model): templates filled with real profile attributes, in English or Spanish.
 import type { Professional, Student } from "../types";
 
 export type Lang = "en" | "es";
-const lc = (s: string) => s.toLowerCase();
 
-interface Cand { en: string; es: string }
+/** Rule-based templates (no AI model). Three DIFFERENT kinds of question are always produced, each filled only from the two profiles:
+ *  1. career story, 2. skills / transition, 3. how a specific skill is used. Regenerate rotates the wording inside each kind. */
+const ES_FIELD: Record<string, string> = {
+  "Data Analytics": "analítica de datos", "Business Intelligence": "inteligencia de negocios", Finance: "finanzas", Technology: "tecnología",
+  Marketing: "marketing", Consulting: "consultoría", "Product Management": "gestión de producto", "Other industries": "otras industrias",
+  Healthcare: "salud", Education: "educación",
+};
+const lc = (s: string) => s.split(/(\s+)/).map((w) => (/^[A-Z0-9&/]{2,}[,.]?$/.test(w) ? w : w.toLowerCase())).join(""); // lower-cases words but keeps acronyms such as SQL or AI
+const es = (f: string) => ES_FIELD[f] ?? lc(f);
+const clean = (s: string) => s.trim().replace(/[.\s]+$/, "");
 
-function pool(student: Student, pro: Professional): Cand[] {
-  const c: Cand[] = [];
-  const from = pro.transitionFrom.find((f) => f === student.backgroundField);
-  if (from) {
-    c.push({
-      en: `What helped you move from ${lc(from)} into ${lc(pro.field)}?`,
-      es: `¿Qué te ayudó a pasar de ${lc(from === "Finance" ? "finanzas" : from)} a ${lc(pro.field === "Data Analytics" ? "analítica de datos" : pro.field)}?`,
-    });
-  }
-  for (const h of pro.canHelp.slice(0, 3)) {
-    c.push({
-      en: `How do you use ${lc(h)} in your day-to-day as a ${lc(pro.title)}?`,
-      es: `¿Cómo aplicas ${lc(h)} en tu día a día como ${lc(pro.title)}?`,
-    });
-  }
-  c.push({
-    en: `What advice would you give an international graduate entering the U.S. ${lc(pro.field)} market?`,
-    es: `¿Qué consejo le darías a un estudiante internacional que está entrando al mercado de ${lc(pro.field === "Data Analytics" ? "analítica de datos" : pro.field)} en EE. UU.?`,
-  });
-  c.push({
-    en: "Which skills turned out to be more valuable than you expected in your first years?",
-    es: "¿Qué habilidades resultaron más valiosas de lo que esperabas en tus primeros años?",
-  });
-  if (student.background.trim()) {
-    c.push({
-      en: `I come from ${lc(student.background)}. How would you tell that story to people in your field?`,
-      es: `Vengo de ${lc(student.background.replace("years of", "años de").replace("financial-sector experience", "experiencia en el sector financiero"))}. ¿Cómo contarías esa historia a las personas de tu campo?`,
-    });
-  }
-  c.push({
-    en: "What does a good week look like for you, and what is hardest about it?",
-    es: "¿Cómo es una buena semana para ti y qué es lo más difícil de ella?",
-  });
-  return c;
+function kinds(student: Student, pro: Professional): { en: string; es: string }[][] {
+  const field = pro.field, industry = clean(pro.industry), title = clean(pro.title);
+  const from = student.backgroundField && pro.transitionFrom.includes(student.backgroundField) ? student.backgroundField : (student.backgroundField || "");
+  const helps = pro.canHelp.map(clean).filter(Boolean);
+  const h1 = helps[0] ?? field, h2 = helps[1] ?? h1, h3 = helps[2] ?? h2;
+
+  const story = [
+    { en: `How did you build your career in ${lc(field)} within the U.S. ${lc(industry)} industry?`, es: `¿Cómo construiste tu carrera en ${es(field)} dentro de la industria de ${lc(industry)} en EE. UU.?` },
+    { en: `What did your first years in the U.S. ${lc(industry)} industry teach you that you did not expect?`, es: `¿Qué te enseñaron tus primeros años en la industria de ${lc(industry)} en EE. UU. que no esperabas?` },
+    { en: `Looking back, which step in your path to ${title} mattered most?`, es: `Mirando atrás, ¿qué paso de tu camino hacia ${title} fue el más importante?` },
+  ];
+  const skills = from && from !== field ? [
+    { en: `What skills would you recommend prioritizing when moving from ${lc(from)} into a U.S. ${lc(field)} role?`, es: `¿Qué habilidades recomendarías priorizar al pasar de ${es(from)} a un puesto de ${es(field)} en EE. UU.?` },
+    { en: `Which experience from ${lc(from)} translates best into ${lc(field)} for U.S. employers, and what should I add?`, es: `¿Qué experiencia de ${es(from)} se traduce mejor a ${es(field)} para empleadores en EE. UU. y qué debería sumar?` },
+    { en: `How would you explain a ${lc(from)} background to a U.S. ${lc(field)} hiring manager?`, es: `¿Cómo explicarías un perfil de ${es(from)} a quien contrata en ${es(field)} en EE. UU.?` },
+  ] : [
+    { en: `What skills would you recommend prioritizing to enter a U.S. ${lc(field)} role?`, es: `¿Qué habilidades recomendarías priorizar para entrar a un puesto de ${es(field)} en EE. UU.?` },
+    { en: `What do U.S. employers in ${lc(field)} look for that international candidates often overlook?`, es: `¿Qué buscan los empleadores de ${es(field)} en EE. UU. que los candidatos internacionales suelen pasar por alto?` },
+    { en: `If you were starting again in ${lc(field)} in the U.S., what would you learn first?`, es: `Si empezaras de nuevo en ${es(field)} en EE. UU., ¿qué aprenderías primero?` },
+  ];
+  const use = [
+    { en: `How do you use ${lc(h1)} to support business decisions in your current role?`, es: `¿Cómo usas ${lc(h1)} para apoyar decisiones de negocio en tu puesto actual?` },
+    { en: `What does a typical project involving ${lc(h2)} look like for you as a ${lc(title)}?`, es: `¿Cómo es un proyecto típico que involucre ${lc(h2)} en tu rol de ${lc(title)}?` },
+    { en: `Where do you see ${lc(h3)} making the biggest difference in U.S. ${lc(industry)} teams?`, es: `¿Dónde ves que ${lc(h3)} marca más la diferencia en equipos de ${lc(industry)} en EE. UU.?` },
+  ];
+  return [story, skills, use];
 }
 
 export function conversationTopics(student: Student, pro: Professional, variant: number, lang: Lang): string[] {
-  const p = pool(student, pro);
-  const out: string[] = [];
-  for (let i = 0; i < 3; i++) out.push(p[(variant * 3 + i) % p.length][lang]);
-  return out;
+  return kinds(student, pro).map((opts) => opts[((variant % opts.length) + opts.length) % opts.length][lang]);
 }
 
 export function genericTopics(lang: Lang): string[] {

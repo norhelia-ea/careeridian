@@ -8,7 +8,7 @@ import { SimBadge } from "./Shell";
 
 export function CoachPanel({ match }: { match: Match }) {
   const { state, dispatch } = useSession();
-  const [lang, setLang] = useState<Lang>(() => ((state.role === "student" ? studentById(state, match.studentId) : proById(state, match.proId)).languages[0] === "Spanish" ? "es" : "en"));
+  const [lang, setLang] = useState<Lang>(() => { const v = state.role === "student" ? studentById(state, match.studentId) : proById(state, match.proId); return (v.preferredLanguage || v.languages[0]) === "Spanish" ? "es" : "en"; });
   const [copied, setCopied] = useState(false);
   const stu = studentById(state, match.studentId);
   const pro = proById(state, match.proId);
@@ -28,7 +28,7 @@ export function CoachPanel({ match }: { match: Match }) {
           ))}
         </div>
       </div>
-      <p className="mt-1 text-sm text-muted">{ai ? "Three ideas based on both profiles. Use them as a starting point, not a script." : "Baseline mode shows general-purpose topics. Switch to Enhanced Rules (simulated) for personalized ones."}</p>
+      <p className="mt-1 text-sm text-muted">{ai ? "Three different questions built from both profiles. Use them as a starting point, not a script." : "Baseline mode shows general-purpose topics. Switch on Enhanced Rules (rule-based) in the demo controls for personalized ones."}</p>
       <ol className="mt-4 space-y-2.5">
         {topics.map((t, i) => (
           <li key={t} className="flex gap-3 rounded-tile bg-white p-3.5 text-[15px]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-extrabold text-lavender-dark">{i + 1}</span>{t}</li>
@@ -37,7 +37,7 @@ export function CoachPanel({ match }: { match: Match }) {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />Regenerate</button>}
         <button className="btn-ghost !px-4 !py-2" onClick={copy}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy topics"}</button>
-        {ai && <><SimBadge text="Simulated topics" /><span className="text-[11px] text-muted">{SIMULATION_LABEL}</span></>}
+        {ai && <><SimBadge text="Rule-based, not live AI" /><span className="text-[11px] text-muted">{SIMULATION_LABEL}</span></>}
       </div>
     </section>
   );

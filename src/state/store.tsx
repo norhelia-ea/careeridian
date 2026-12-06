@@ -1,11 +1,14 @@
-// API-backed store. The database is the source of truth; the browser keeps only the chosen demo identity (circl-session-v3)
-// and the recommendation mode. Every action calls the API, then re-fetches the user's snapshot.
+// API-backed store. The database is the source of truth; the browser keeps only the chosen demo identity (circl-session-v3),
+// the recommendation mode and the demo-mode switch. Every action calls the API, then re-fetches the user's snapshot.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type ProInput, type StudentInput } from "../api";
+import { describeNotification } from "../lib/notifications";
 import type { AppEvent, Booking, EventType, Person, Professional, RecMode, Role, Snapshot, Student, Survey } from "../types";
 
 const SESSION_KEY = "circl-session-v3";
 const MODE_KEY = "circl-mode-v3";
+const DEMO_KEY = "careeridian-demo-mode";
+const POLL_MS = 8000;
 
 export interface State extends Snapshot {
   role: Role;
@@ -19,8 +22,10 @@ export type Action =
   | { t: "save"; targetId: string }
   | { t: "connect"; targetId: string }
   | { t: "respond"; requestId: string; accept: boolean }
+  | { t: "simulate"; requestId: string; accept: boolean }
+  | { t: "markRead"; ids?: string[]; all?: boolean }
   | { t: "celebrated"; matchId: string }
-  | { t: "book"; matchId: string; date: string; time: string }
+  | { t: "book"; matchId: string; date: string; time: string; expectedPrice: number }
   | { t: "reschedule"; bookingId: string; date: string; time: string }
   | { t: "cancel"; bookingId: string }
   | { t: "complete"; bookingId: string; notes: string; reflection: string }
@@ -41,6 +46,8 @@ interface Ctx {
   me: Person | null;
   dispatch: (a: Action) => Promise<Result>;
   setMode: (m: RecMode) => void;
+  demoMode: boolean;
+  setDemoMode: (on: boolean) => void;
   refresh: () => Promise<void>;
   registerStudent: (b: StudentInput) => Promise<Result>;
   registerPro: (b: ProInput) => Promise<Result>;
@@ -61,6 +68,7 @@ const C = createContext<Ctx | null>(null);
 
 const readSession = () => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } };
 const writeSession = (id: string | null) => { try { id ? localStorage.setItem(SESSION_KEY, id) : localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ } };
+const readDemo = (): boolean => { try { return localStorage.getItem(DEMO_KEY) === "1"; } catch { return false; } };
 const readMode = (): RecMode => { try { return localStorage.getItem(MODE_KEY) === "baseline" ? "baseline" : "enhanced"; } catch { return "enhanced"; } };
 
 function surveysFrom(events: AppEvent[], uid: string): Survey[] {
@@ -75,6 +83,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [fatal, setFatal] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [celebrate, setCelebrate] = useState<Ctx["celebrate"]>(null);
+  const [demoMode, setDemoModeState] = useState<boolean>(readDemo);
+  const acked = useRef<Set<string>>(new Set()); // matches already acknowledged this session (a poll must never re-open them)
+  const seenNotifs = useRef<Set<string> | null>(null); // null until the first snapshot of an identity has been absorbed
+  const polling = useRef(false);
   const [scheduleFor, setScheduleFor] = useState<string | null>(null);
   const [page, setPage] = useState<string>(() => location.hash.replace("#/", "") || "");
   const seq = useRef(0);
@@ -104,6 +116,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => { if (userId) await load(userId); }, [userId, load]);
 
+  // Keep both participants in sync without switching identities: re-read the snapshot periodically and when the tab regains focus.
+  useEffect(() => {
+    if (!userId) return;
+    const tick = async () => {
+      if (document.hidden || polling.current) return;
+      polling.current = true;
+      try { const s = await api.bootstrap(userId); setSnap(s); setFatal(null); } catch { /* transient: the next tick retries */ } finally { polling.current = false; }
+    };
+    const t = setInterval(tick, POLL_MS);
+    const onVis = () => { if (!document.hidden) void tick(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", onVis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", onVis); };
+  }, [userId]);
+
+  // Announce notifications that arrived since the last snapshot (once each: ids are remembered). Existing unread ones only show on the bell.
+  useEffect(() => {
+    if (!snap) return;
+    if (seenNotifs.current === null) { seenNotifs.current = new Set(snap.notifications.map((n) => n.id)); return; }
+    const fresh = snap.notifications.filter((n) => !n.read && !seenNotifs.current!.has(n.id));
+    snap.notifications.forEach((n) => seenNotifs.current!.add(n.id));
+    if (fresh.length) notify(describeNotification(fresh[0], snap).title + (fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ""), "info");
+  }, [snap, notify]);
+
   const state = useMemo<State | null>(() => {
     if (!snap || !userId) return null;
     return { ...snap, role: snap.me.role, mode, surveys: surveysFrom(snap.events, userId) };
@@ -118,7 +154,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (celebrate || !snap) return;
     const side = snap.me.role === "student" ? "student" : "professional";
-    const m = snap.matches.find((x) => !x.celebrated[side]);
+    const m = snap.matches.find((x) => !x.celebrated[side] && !acked.current.has(x.id));
     if (m) setCelebrate({ matchId: m.id });
   }, [snap, celebrate]);
 
@@ -157,13 +193,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return res.ok ? { ok: true, mutual: r?.mutual } : res;
       }
       case "respond": return (await run(() => api.respond(u, a.requestId, a.accept, mode))).res;
+      case "simulate": return (await run(() => api.simulateResponse(u, a.requestId, a.accept, mode))).res;
+      case "markRead": {
+        const ids = a.ids ?? [];
+        setSnap((x) => (x ? { ...x, notifications: x.notifications.map((n) => (a.all || ids.includes(n.id) ? { ...n, read: true } : n)) } : x));
+        return (await run(() => api.markRead(u, a.all ? { all: true } : { ids }), "none")).res;
+      }
       case "celebrated": {
         // mark as seen locally first so the modal cannot re-open while the API call is in flight
         const side = snap.me.role === "student" ? "student" : "professional";
+        acked.current.add(a.matchId);
         setSnap((x) => (x ? { ...x, matches: x.matches.map((m) => (m.id === a.matchId ? { ...m, celebrated: { ...m.celebrated, [side]: true } } : m)) } : x));
         return (await run(() => api.celebrated(u, a.matchId), "none")).res;
       }
-      case "book": return (await run(() => api.book(u, a.matchId, a.date, a.time, Intl.DateTimeFormat().resolvedOptions().timeZone))).res;
+      case "book": return (await run(() => api.book(u, a.matchId, a.date, a.time, a.expectedPrice))).res;
       case "reschedule": return (await run(() => api.reschedule(u, a.bookingId, a.date, a.time))).res;
       case "cancel": return (await run(() => api.cancel(u, a.bookingId))).res;
       case "complete": return (await run(() => api.complete(u, a.bookingId, a.notes, a.reflection))).res;
@@ -190,7 +233,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (userId) api.event(userId, "mode_changed" satisfies EventType, m, { mode: m }).catch(() => undefined);
   }, [userId]);
 
+  const setDemoMode = useCallback((on: boolean) => { setDemoModeState(on); try { localStorage.setItem(DEMO_KEY, on ? "1" : "0"); } catch { /* ignore */ } }, []);
+
   const start = useCallback(async (id: string): Promise<Result> => {
+    seenNotifs.current = null; acked.current = new Set();
     writeSession(id); lastViewed.current = ""; topicsSeen.current = new Set(); setCelebrate(null); setScheduleFor(null);
     setUserId(id);
     return { ok: true };
@@ -214,10 +260,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [run, refresh]);
 
   const value = useMemo<Ctx>(() => ({
-    state, loading, fatal, me, dispatch, setMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered,
+    state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered,
     notice, dismissNotice: () => setNotice(null), celebrate, setCelebrate, scheduleFor, setScheduleFor, page,
     go: (p: string) => { location.hash = "/" + p; },
-  }), [state, loading, fatal, me, dispatch, setMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, notice, celebrate, scheduleFor, page]);
+  }), [state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, notice, celebrate, scheduleFor, page]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

@@ -52,7 +52,7 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 
 /** Editable profile with an explicit Save: nothing is written until the user presses it, and only their own record can change. */
 export function Profile() {
-  const { state, me, dispatch } = useSession();
+  const { state, me, dispatch, demoMode } = useSession();
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -76,20 +76,21 @@ export function Profile() {
   );
 
   return (
-    <div className="max-w-3xl pb-8">
+    <div className="max-w-6xl pb-8">
       <PageTitle title="My Profile" sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
-      <div className="card space-y-6">
-        <div className="flex items-center gap-4">
-          <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-20 w-20 rounded-full" />
-          <div className="min-w-0">
-            <p className="text-2xl font-extrabold">{me.firstName}{!isStudent && ` ${(me as Professional).lastName}`}</p>
-            <p className="text-sm text-muted">{isStudent ? `${(me as Student).fieldOfStudy} · ${(me as Student).university}` : `${(me as Professional).title} · ${(me as Professional).industry}`}</p>
-            <div className="mt-1"><OriginTag synthetic={!!mine?.synthetic} className="!bg-cloud" /></div>
-          </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside className="card space-y-4 lg:sticky lg:top-24">
+        <Avatar id={me.id} style={me.avatar} name={me.firstName} className="mx-auto block aspect-[4/5] w-full max-w-[260px] rounded-card" />
+        <div className="text-center">
+          <p className="text-2xl font-extrabold">{me.firstName}{!isStudent && ` ${(me as Professional).lastName}`}</p>
+          <p className="text-sm text-muted">{isStudent ? `${(me as Student).fieldOfStudy} · ${(me as Student).university}` : `${(me as Professional).title} · ${(me as Professional).industry}`}</p>
+          <div className="mt-2"><OriginTag synthetic={!!mine?.synthetic} className="!bg-cloud" /></div>
         </div>
         {mine?.synthetic
-          ? <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Profile id: <code className="break-all">{me.id}</code>. This is a synthetic demo profile; its portrait is the supplied image <code>public/portraits/{me.id}.jpg</code>.</p>
+          ? (demoMode ? <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Synthetic demo profile (id <code className="break-all">{me.id}</code>).</p> : <p className="rounded-tile bg-cloud p-3 text-xs text-muted">This is a fictional, synthetic profile.</p>)
           : <PhotoManager />}
+      </aside>
+      <div className="card min-w-0 space-y-6">
 
         {isStudent ? (<>
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
@@ -129,7 +130,7 @@ export function Profile() {
           <span className="text-xs text-muted" aria-live="polite">{saved ? "Saved." : dirtyKeys.length ? `${dirtyKeys.length} unsaved ${dirtyKeys.length === 1 ? "change" : "changes"}` : "No changes"}</span>
         </div>
       </div>
-      
+      </div>
     </div>
   );
 }

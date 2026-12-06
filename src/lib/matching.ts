@@ -1,7 +1,7 @@
 // Recommendation logic for both directions (students -> professionals, professionals -> students).
 // Two modes with an identical downstream workflow:
 //  - baseline: simple deterministic filters/weights, no explanation (kept as the comparison condition).
-//  - enhanced: "Enhanced Rules (simulated)": richer weighted scoring over the real profile attributes plus grounded explanations.
+//  - enhanced: "Enhanced Rules (rule-based)": richer weighted scoring over the real profile attributes plus grounded explanations.
 // IMPORTANT: neither mode calls an AI model. "Enhanced Rules" is local, rule-based logic. See aiProvider.ts for the provider interface
 // a real model-backed implementation would plug into later.
 import type { Explanation, Professional, RecMode, ScoredPro, ScoredStudent, Student } from "../types";
@@ -108,12 +108,12 @@ export function explainForStudent(student: Student, pro: Professional): Explanat
   const parts: string[] = [];
   if (f.transitionFrom) {
     const tail = student.goals.includes("Explore career transitions") ? ", which fits your interest in exploring a career transition." : ".";
-    parts.push(`${pro.firstName} also started in ${lower(f.transitionFrom)} and now works in ${pro.industry} as a ${lower(pro.title)}${tail}`);
+    parts.push(`${pro.firstName} moved from ${lower(f.transitionFrom)} into ${pro.industry} and now works as a ${lower(pro.title)}${tail}`);
   }
   if (f.helpMatches.length) parts.push(`${pro.firstName} can help with ${lower(list(f.helpMatches))}, which connects to what you want to learn.`);
   if (f.speaksPreferred) parts.push(`${pro.firstName} speaks ${student.preferredLanguage}, the language you picked for a first chat.`);
   else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(`You can both talk in ${list(f.sharedLanguages.filter((x) => x !== "English"))}.`);
-  if (!parts.length && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests))}.`);
+  if (parts.length < 3 && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests.slice(0, 2)))}.`);
   if (!parts.length) parts.push(`${pro.firstName} works in ${pro.industry}, an area that may be worth exploring.`);
   return { text: parts.slice(0, 3).join(" "), signals: signalsFrom(f, true), simulated: true };
 }
@@ -121,14 +121,12 @@ export function explainForStudent(student: Student, pro: Professional): Explanat
 export function explainForPro(student: Student, pro: Professional): Explanation {
   const f = facts(student, pro);
   const parts: string[] = [];
-  if (f.transitionFrom) parts.push(`You also started in ${lower(f.transitionFrom)}, like ${student.firstName}.`);
-  if (f.helpMatches.length) {
-    const learn = student.wantsToLearn.trim().replace(/\.$/, "");
-    parts.push(`${student.firstName} ${learn ? `wants to learn about ${lower(learn)}, which` : "is looking for guidance that"} matches what you offer (${lower(list(f.helpMatches))}).`);
-  }
+  if (f.transitionFrom) parts.push(`You also moved into your field from ${lower(f.transitionFrom)}, the background ${student.firstName} comes from.`);
+  // Never paste the student's own long text back: only name the overlap with what the professional offers.
+  if (f.helpMatches.length) parts.push(`${student.firstName} is looking for guidance that overlaps with what you offer: ${lower(list(f.helpMatches.slice(0, 3)))}.`);
   if (pro.preferredLanguage && f.studentSpeaksProPreferred) parts.push(`${student.firstName} speaks ${pro.preferredLanguage}, your preferred language.`);
   else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(`You both speak ${list(f.sharedLanguages.filter((x) => x !== "English"))}.`);
-  if (!parts.length && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests))}.`);
+  if (parts.length < 3 && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests.slice(0, 2)))}.`);
   if (!parts.length) parts.push(`${student.firstName} is exploring ${lower(student.interests[0] ?? "new areas")}.`);
   return { text: parts.slice(0, 3).join(" "), signals: signalsFrom(f, true), simulated: true };
 }

@@ -71,6 +71,7 @@ export interface ConnectionRequest {
   createdAt: number;
   mode: RecMode; // recommendation mode in use when it was sent
   demoSeed?: boolean; // pre-loaded demo request between synthetic people
+  simulated?: boolean; // answered by the demo-only simulator (a synthetic profile), never by a person
 }
 
 export interface Match {
@@ -96,6 +97,8 @@ export interface Booking {
   followUpDraft: string;
   reminderDate: string;
   createdAt: number;
+  price: number; // agreed when the chat was booked; does not follow later changes to the professional's price
+  priceRecorded: boolean; // false = booked before prices were recorded (shown as free)
 }
 
 export type EventType =
@@ -124,6 +127,7 @@ export interface AppEvent {
   mode: RecMode;
   role: Role | null;
   payload?: Record<string, string | number | boolean>;
+  simulated?: boolean; // produced by the demo-only simulator; excluded from genuine-behaviour metrics
 }
 
 export interface Survey {
@@ -175,4 +179,17 @@ export interface Snapshot {
   eligible: string[]; // ids of counterparts this user may still contact
   events: AppEvent[];
   identities: Identity[];
+  notifications: AppNotification[];
+  demoTools: boolean;
+  slotTz: string; // IANA zone in which professionals' weekly times are interpreted
+}
+
+export type NotificationKind = "request_received" | "request_accepted" | "booking_scheduled" | "booking_rescheduled" | "booking_cancelled";
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  ref: string;
+  payload: Record<string, string | number | boolean>;
+  createdAt: number;
+  read: boolean;
 }

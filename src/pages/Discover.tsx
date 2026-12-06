@@ -83,13 +83,13 @@ function StudentDiscover() {
         <FilterMenu label="Availability" value={filters.availability} options={[{ value: "weekdays", label: "Has weekday slots" }]} onChange={set("availability")} />
         <FilterMenu label="Free or paid" value={filters.price} options={[{ value: "free", label: "Free" }, { value: "paid", label: "Paid" }]} onChange={set("price")} />
       </div>
-      {sent && <SentBanner text={`Request sent to ${sent}. You’ll see a match only if they accept too. Until then it stays pending in My Matches.`} />}
+      {sent && <SentBanner text={`Request sent to ${sent}. You’ll be connected only if they accept too. Until then it stays pending in My Connections.`} />}
       {!current ? (
-        <Empty title={filtered ? "No one matches those filters" : "You’ve met everyone for now"} text={filtered ? "Try clearing a filter to see more people." : "New professionals join all the time. Check My Matches to see where your requests stand."}>
-          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>Clear filters</button> : <button className="btn-primary" onClick={() => go("matches")}>Go to My Matches</button>}
+        <Empty title={filtered ? "No one matches those filters" : "You’ve met everyone for now"} text={filtered ? "Try clearing a filter to see more people." : "New professionals join all the time. Check My Connections to see where your requests stand."}>
+          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>Clear filters</button> : <button className="btn-primary" onClick={() => go("matches")}>Go to My Connections</button>}
         </Empty>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <ProfileCard key={current.pro.id} pro={current.pro} leaving={leaving} disabled={!!leaving} saved={state.saved.includes(current.pro.id)}
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.pro.id })} />
           <WhyPanel current={current} student={me} mode={state.mode} next={queue.slice(1, 4)} />
@@ -132,14 +132,14 @@ function ProDiscover() {
         <FilterMenu label="Language" value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: i }))} onChange={set("language")} />
         <FilterMenu label="Background" value={filters.background} options={BACKGROUND_FIELDS.map((i) => ({ value: i, label: i }))} onChange={set("background")} />
       </div>
-      {sent && <SentBanner text={`Invitation sent to ${sent}. You’ll see a match only if they accept too. It stays pending in Requests until then.`} />}
+      {sent && <SentBanner text={`Invitation sent to ${sent}. You’ll be connected only if they accept too. It stays pending in Requests until then.`} />}
       {atCap && <p className="mb-4 rounded-tile bg-peach/60 p-4 text-sm font-semibold">You’ve reached your monthly capacity, so no new students are shown. Raise it under Availability when you’re ready to meet more people.</p>}
       {!current ? (
         <Empty title={filtered ? "No one matches those filters" : "No new students right now"} text={filtered ? "Try clearing a filter to see more students." : "New students join all the time. Check Requests to see who has already asked to meet you."}>
           {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>Clear filters</button> : <button className="btn-primary" onClick={() => go("requests")}>Go to Requests</button>}
         </Empty>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <StudentCard key={current.student.id} student={current.student} leaving={leaving} disabled={!!leaving} saved={state.saved.includes(current.student.id)}
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.student.id })} />
           <WhyPanelPro current={current} pro={me} mode={state.mode} next={queue.slice(1, 4)} />

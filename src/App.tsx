@@ -16,7 +16,7 @@ function ApiDown({ message }: { message: string }) {
   return (
     <main className="grid min-h-screen place-items-center bg-canvas p-6">
       <div className="card max-w-lg space-y-3" role="alert">
-        <h1 className="text-2xl font-extrabold">Can’t reach the Circl. API</h1>
+        <h1 className="text-2xl font-extrabold">Can’t reach the Careeridian API</h1>
         <p className="text-sm text-muted">{message}</p>
         <p className="text-sm">In a second terminal, from the project folder, run <code className="rounded bg-cloud px-1.5 py-0.5">npm run api</code> (it listens on port 8765), then reload this page.</p>
         <button className="btn-primary" onClick={() => location.reload()}>Reload</button>
@@ -45,7 +45,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas">
       <TopNav page={cur} />
-      <main className="mx-auto max-w-6xl px-5 pb-32 pt-6 lg:px-8 lg:pb-24" key={`${me.id}:${cur}`}>{view}</main>
+      <main className="mx-auto max-w-[1400px] px-5 pb-32 pt-6 lg:px-10 lg:pb-24" key={`${me.id}:${cur}`}>{view}</main>
       <BottomNav page={cur} />
       <PresenterDock />
       <MatchModal />

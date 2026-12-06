@@ -2,7 +2,7 @@
 //
 // What exists today:
 //   - "baseline"  : local deterministic weights (comparison condition).
-//   - "enhanced"  : "Enhanced Rules (simulated)": local weighted rules + templated, grounded explanations. NOT a language model.
+//   - "enhanced"  : "Enhanced Rules (rule-based)": local weighted rules + templated, grounded explanations. NOT a language model.
 // What does NOT exist: any live AI call. No API key is read, shipped or required, and nothing here makes a network request.
 //
 // To add a real model later: implement MatchingProvider in a small backend service (never in the browser, so keys stay secret),
@@ -40,7 +40,7 @@ export function toProviderProfile(p: Student | Professional): ProviderProfile {
 
 const local = (mode: RecMode): MatchingProvider => ({
   id: mode,
-  label: mode === "baseline" ? "Baseline (simple filters)" : "Enhanced Rules (simulated)",
+  label: mode === "baseline" ? "Baseline (simple filters)" : "Enhanced Rules (rule-based)",
   kind: "local-rules",
   available: true,
   simulated: mode === "enhanced",
@@ -67,5 +67,5 @@ export const PROVIDERS: Record<RecMode, MatchingProvider> = { baseline: local("b
 export const providerFor = (mode: RecMode): MatchingProvider => PROVIDERS[mode];
 
 export const LIVE_AI_CONNECTED = false;
-export const MODE_LABEL: Record<RecMode, string> = { baseline: "Baseline", enhanced: "Enhanced Rules (simulated)" };
-export const SIMULATION_LABEL = "Simulated: local rules, no AI model connected";
+export const MODE_LABEL: Record<RecMode, string> = { baseline: "Baseline", enhanced: "Enhanced Rules (rule-based)" };
+export const SIMULATION_LABEL = "Rule-based: local rules, no live AI model connected";

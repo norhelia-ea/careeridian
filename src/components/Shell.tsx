@@ -1,12 +1,24 @@
-import { BarChart3, Bookmark, Calendar, Coffee, Compass, Inbox, Info, RotateCcw, SlidersHorizontal, Trash2, User, UserPlus, Users, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Bell, BarChart3, Bookmark, Calendar, Check, Coffee, Compass, Inbox, Info, RotateCcw, SlidersHorizontal, Trash2, User, UserPlus, Users, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MODE_LABEL } from "../lib/aiProvider";
+import { describeNotification } from "../lib/notifications";
 import { useSession, useStore } from "../state/store";
 import type { Role } from "../types";
+import { Avatar } from "./Avatar";
 
-export const Logo = ({ light = false, size = "text-2xl" }: { light?: boolean; size?: string }) => (
-  <span className={`font-extrabold tracking-tight ${size} ${light ? "text-white" : "text-lavender"}`}>circl.</span>
-);
+/** Official Careeridian logo, cropped unchanged from the supplied artwork (public/brand). The icon and the wordmark keep their original
+ *  proportions; on dark surfaces the lockup sits on the logo's own light tile rather than being recoloured. */
+const LOGO_H = { sm: 30, md: 36, lg: 44 } as const;
+export const Logo = ({ light = false, size = "md" }: { light?: boolean; size?: keyof typeof LOGO_H }) => {
+  const h = LOGO_H[size];
+  const mark = (
+    <span className="inline-flex items-center gap-2.5">
+      <img src="/brand/careeridian-icon.png" alt="" width={h} height={h} style={{ height: h, width: h }} draggable={false} />
+      <img src="/brand/careeridian-wordmark.png" alt="Careeridian" style={{ height: Math.round(h * 0.62), width: "auto" }} draggable={false} />
+    </span>
+  );
+  return light ? <span className="inline-flex rounded-2xl bg-[#EFECF7] px-3 py-2">{mark}</span> : mark;
+};
 
 interface NavItem { key: string; label: string; short: string; icon: ReactNode }
 const ic = (C: typeof Compass) => <C size={20} aria-hidden />;
@@ -14,7 +26,7 @@ const ic = (C: typeof Compass) => <C size={20} aria-hidden />;
 export const NAV: Record<Role, NavItem[]> = {
   student: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
-    { key: "matches", label: "My Matches", short: "Matches", icon: ic(Users) },
+    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
     { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
     { key: "saved", label: "Saved", short: "Saved", icon: ic(Bookmark) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
@@ -22,7 +34,7 @@ export const NAV: Record<Role, NavItem[]> = {
   professional: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
     { key: "requests", label: "Requests", short: "Requests", icon: ic(Inbox) },
-    { key: "matches", label: "My Matches", short: "Matches", icon: ic(Users) },
+    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
     { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
     { key: "availability", label: "Availability", short: "Hours", icon: ic(Calendar) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
@@ -30,23 +42,85 @@ export const NAV: Record<Role, NavItem[]> = {
 };
 export const defaultPage = (r: Role) => NAV[r][0].key;
 
+/** Counts shown on navigation items. Derived from persisted state only (requests, notifications), never from the browser. */
+export function useBadges(): Record<string, number> {
+  const { state } = useSession();
+  const unread = state.notifications.filter((n) => !n.read);
+  const incoming = state.requests.filter((r) => r.initiatedBy !== state.role && r.status === "pending").length;
+  const accepted = unread.filter((n) => n.kind === "request_accepted").length;
+  const booking = unread.filter((n) => n.kind.startsWith("booking_")).length;
+  return state.role === "professional" ? { requests: incoming, matches: accepted, chats: booking } : { matches: incoming + accepted, chats: booking };
+}
+
+const Badge = ({ n }: { n: number }) => (n > 0 ? <span className="ml-1.5 inline-grid min-w-[18px] place-items-center rounded-full bg-lavender px-1.5 text-[10px] font-extrabold leading-[18px] text-white" aria-label={`${n} new`}>{n > 9 ? "9+" : n}</span> : null);
+
+function NotificationBell() {
+  const { state, dispatch, go } = useSession();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const unread = state.notifications.filter((n) => !n.read).length;
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDown); document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const items = state.notifications.slice(0, 12);
+  return (
+    <div className="relative" ref={box}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="relative grid h-10 w-10 place-items-center rounded-full text-midnight hover:bg-cloud">
+        <Bell size={20} aria-hidden />
+        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-lavender px-1 text-[10px] font-extrabold leading-[18px] text-white">{unread > 9 ? "9+" : unread}</span>}
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Notifications" className="pop absolute right-0 top-12 z-40 w-[340px] max-w-[calc(100vw-24px)] rounded-card border border-line bg-white p-3 shadow-soft">
+          <div className="flex items-center justify-between px-2 pb-2">
+            <p className="text-sm font-extrabold">Notifications</p>
+            {unread > 0 && <button className="text-xs font-bold text-lavender hover:underline" onClick={() => dispatch({ t: "markRead", all: true })}><Check size={12} className="mr-1 inline" aria-hidden />Mark all as read</button>}
+          </div>
+          {items.length === 0 ? <p className="px-2 py-6 text-center text-sm text-muted">You’re all caught up.</p> : (
+            <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
+              {items.map((n) => {
+                const v = describeNotification(n, state);
+                return (
+                  <li key={n.id}>
+                    <button onClick={() => { void dispatch({ t: "markRead", ids: [n.id] }); setOpen(false); go(v.page); }} className={`flex w-full gap-3 rounded-tile px-3 py-2.5 text-left hover:bg-cloud ${n.read ? "" : "bg-lavender-soft/40"}`}>
+                      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-lavender"}`} aria-hidden />
+                      <span className="min-w-0"><span className="block text-sm font-bold leading-snug">{v.title}</span>{v.detail && <span className="mt-0.5 block text-xs text-muted">{v.detail}</span>}{v.demo && <SimBadge text="Demo response" />}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TopNav({ page }: { page: string }) {
   const { state, me, go } = useSession();
   const role = state.role;
+  const badges = useBadges();
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:px-8">
-        <button onClick={() => go(defaultPage(role))} aria-label="Circl. home"><Logo size="text-[28px]" /></button>
+      <div className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-4 px-5 lg:px-10">
+        <button onClick={() => go(defaultPage(role))} aria-label="Careeridian home" className="shrink-0"><Logo size="sm" /></button>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
           {NAV[role].map((n) => (
             <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${page === n.key ? "bg-lavender-soft text-lavender-dark" : "text-muted hover:text-midnight"}`}>{n.label}</button>
+              className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${page === n.key ? "bg-lavender-soft text-lavender-dark" : "text-muted hover:text-midnight"}`}>{n.label}<Badge n={badges[n.key] ?? 0} /></button>
           ))}
         </nav>
-        <button onClick={() => go("profile")} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 hover:bg-cloud" aria-label={`${me.firstName}, open profile`}>
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-lavender-soft text-sm font-extrabold text-lavender-dark">{me.firstName[0]}</span>
-          <span className="hidden text-sm font-bold sm:block">{me.firstName}</span>
-        </button>
+        <div className="flex items-center gap-1">
+          <NotificationBell />
+          <button onClick={() => go("profile")} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 hover:bg-cloud" aria-label={`${me.firstName}, open profile`}>
+            <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-9 w-9 rounded-full" />
+            <span className="hidden text-sm font-bold sm:block">{me.firstName}</span>
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -54,21 +128,24 @@ export function TopNav({ page }: { page: string }) {
 
 export function BottomNav({ page }: { page: string }) {
   const { state, go } = useSession();
+  const badges = useBadges();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Main navigation">
       {NAV[state.role].map((n) => (
         <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
-          className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold ${page === n.key ? "text-lavender" : "text-muted"}`}>
+          className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold ${page === n.key ? "text-lavender" : "text-muted"}`}>
           {n.icon}<span className="max-w-full truncate">{n.short}</span>
+          {(badges[n.key] ?? 0) > 0 && <span className="absolute right-[22%] top-1.5 grid min-w-[16px] place-items-center rounded-full bg-lavender px-1 text-[9px] font-extrabold leading-4 text-white" aria-label={`${badges[n.key]} new`}>{badges[n.key]}</span>}
         </button>
       ))}
     </nav>
   );
 }
 
-/** Compact presenter toolbar: demo identity, recommendation mode, evaluation and explicit demo-data maintenance. Keeps the product UI clean. */
+/** Demo / developer controls. Collapsed to one small round button; everything technical (identity switching, recommendation mode,
+ *  evaluation, maintenance, ids) only appears after "Demo mode" is switched on, so the ordinary product screens stay clean. */
 export function PresenterDock() {
-  const { state, me, setMode, signIn, signOut, go, page, resetActivity, deleteRegistered } = useSession();
+  const { state, me, setMode, signIn, signOut, go, page, resetActivity, deleteRegistered, demoMode, setDemoMode } = useSession();
   const [open, setOpen] = useState(false);
   const seg = (on: boolean) => `flex-1 rounded-full px-3 py-2 text-xs font-bold transition ${on ? "bg-lavender text-white" : "text-midnight hover:bg-lavender-soft"}`;
   const registered = state.identities.filter((i) => !i.synthetic);
@@ -76,50 +153,59 @@ export function PresenterDock() {
   const mine = state.identities.find((i) => i.id === me.id);
   const switchTo = async (id: string) => { if (id && id !== me.id) { await signIn(id); const role = state.identities.find((i) => i.id === id)?.role ?? "student"; go(defaultPage(role)); } };
   return (
-    <div className="fixed bottom-[68px] right-3 z-40 lg:bottom-4 lg:left-4 lg:right-auto" role="region" aria-label="Presenter controls">
+    <div className="fixed bottom-[68px] left-3 z-40 opacity-80 hover:opacity-100 focus-within:opacity-100 lg:bottom-4 lg:left-4" role="region" aria-label="Demo controls">
       {open && (
-        <div className="pop mb-2 ml-auto max-h-[75vh] w-[320px] max-w-[calc(100vw-24px)] space-y-4 overflow-y-auto rounded-card border border-line bg-white p-4 shadow-soft lg:ml-0">
+        <div className="pop mb-2 max-h-[75vh] w-[320px] max-w-[calc(100vw-24px)] space-y-4 overflow-y-auto rounded-card border border-line bg-white p-4 shadow-soft">
           <div className="flex items-start justify-between gap-3">
-            <p className="flex gap-2 text-xs leading-snug text-muted"><Info size={14} className="mt-0.5 shrink-0 text-lavender" aria-hidden />Local prototype. Identities are local demo identities with <strong>no passwords: this is not secure authentication</strong>. Built-in profiles are synthetic. Enhanced Rules are simulated; no AI model is connected.</p>
-            <button onClick={() => setOpen(false)} aria-label="Close presenter controls" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-cloud"><X size={14} /></button>
+            <p className="flex gap-2 text-xs leading-snug text-muted"><Info size={14} className="mt-0.5 shrink-0 text-lavender" aria-hidden />Local prototype. Identities are local demo identities with <strong>no passwords: this is not secure authentication</strong>. Built-in profiles are synthetic and fictional. Recommendations are rule-based; no AI model is connected.</p>
+            <button onClick={() => setOpen(false)} aria-label="Close demo controls" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-cloud"><X size={14} /></button>
           </div>
-          <div>
-            <p className="label mb-1.5">Your demo identity</p>
-            <p className="rounded-tile bg-cloud px-3 py-2 text-sm"><strong>{me.firstName}</strong> · <span className="capitalize">{state.role}</span> · {mine?.synthetic ? "synthetic demo person" : "registered here"}<span className="mt-0.5 block break-all text-[11px] text-muted">id: {me.id}</span></p>
-            <label className="mt-2 block text-xs font-semibold text-muted">Switch identity (does not log in, only changes who you act as)
-              <select className="field mt-1 !py-2 text-xs" value={me.id} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo identity">
-                <optgroup label="Registered on this computer">{registered.length ? registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>) : <option disabled>None</option>}</optgroup>
-                <optgroup label="Synthetic demo people">{synthetic.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>
-              </select>
-            </label>
-            <button onClick={() => { signOut(); location.hash = "/register"; }} className="btn-ghost mt-2 w-full !px-3 !py-2 text-xs"><UserPlus size={14} aria-hidden />Register a new person</button>
-          </div>
-          <div>
-            <p className="label mb-1.5">Recommendations</p>
-            <div className="flex gap-1 rounded-full bg-cloud p-1" role="group" aria-label="Recommendation mode">
-              <button className={seg(state.mode === "baseline")} aria-pressed={state.mode === "baseline"} onClick={() => setMode("baseline")}>Baseline</button>
-              <button className={seg(state.mode === "enhanced")} aria-pressed={state.mode === "enhanced"} onClick={() => setMode("enhanced")}>Enhanced Rules</button>
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-tile bg-cloud px-3 py-2.5 text-sm font-bold">
+            Demo mode
+            <input type="checkbox" role="switch" checked={demoMode} onChange={(e) => setDemoMode(e.target.checked)} className="h-5 w-5 accent-[#6850C9]" />
+          </label>
+          {demoMode && (<>
+            <div>
+              <p className="label mb-1.5">Your demo identity</p>
+              <p className="rounded-tile bg-cloud px-3 py-2 text-sm"><strong>{me.firstName}</strong> · <span className="capitalize">{state.role}</span> · {mine?.synthetic ? "synthetic demo person" : "registered here"}<span className="mt-0.5 block break-all text-[11px] text-muted">id: {me.id}</span></p>
+              <label className="mt-2 block text-xs font-semibold text-muted">Switch identity (does not log in, only changes who you act as)
+                <select className="field mt-1 !py-2 text-xs" value={me.id} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo identity">
+                  <optgroup label="Registered on this computer">{registered.length ? registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>) : <option disabled>None</option>}</optgroup>
+                  <optgroup label="Synthetic demo people">{synthetic.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>
+                </select>
+              </label>
+              <button onClick={() => { signOut(); location.hash = "/register"; }} className="btn-ghost mt-2 w-full !px-3 !py-2 text-xs"><UserPlus size={14} aria-hidden />Register a new person</button>
             </div>
-            <p className="mt-1.5 text-[11px] text-muted">Enhanced Rules is simulated: local weighted rules, not an AI model.</p>
-          </div>
-          <button onClick={() => go("evaluation")} className={`btn-ghost w-full !px-3 !py-2 text-xs ${page === "evaluation" ? "!bg-lavender-soft" : ""}`}><BarChart3 size={14} aria-hidden />Evaluation</button>
-          <details className="rounded-tile border border-line p-3">
-            <summary className="cursor-pointer text-xs font-bold">Demo data maintenance</summary>
-            <p className="mt-2 text-[11px] text-muted">Nothing here runs unless you confirm. Your profile is never changed by “Reset demo activity”.</p>
-            <div className="mt-2 flex flex-col gap-2">
-              <button className="btn-ghost !px-3 !py-2 text-xs" onClick={async () => { if (confirm("Reset demo activity?\n\nThis deletes ALL requests, matches, bookings, saves, passes and evaluation events for everyone. Profiles (synthetic and registered) are kept.")) { const r = await resetActivity(); if (r.ok) go(defaultPage(state.role)); } }}><RotateCcw size={14} aria-hidden />Reset demo activity</button>
-              <button className="btn-ghost !px-3 !py-2 text-xs !text-red-700" onClick={async () => {
-                if (!confirm("Delete ALL registered users?\n\nThis permanently removes every profile created through registration, plus their requests, matches and bookings. Synthetic demo people are kept. This cannot be undone.")) return;
-                if (prompt("Type DELETE to confirm") !== "DELETE") return;
-                const r = await deleteRegistered();
-                if (r.ok && !registered.every((i) => i.id !== me.id)) { signOut(); }
-              }}><Trash2 size={14} aria-hidden />Delete registered users</button>
+            <div>
+              <p className="label mb-1.5">Recommendations</p>
+              <div className="flex gap-1 rounded-full bg-cloud p-1" role="group" aria-label="Recommendation mode">
+                <button className={seg(state.mode === "baseline")} aria-pressed={state.mode === "baseline"} onClick={() => setMode("baseline")}>Baseline</button>
+                <button className={seg(state.mode === "enhanced")} aria-pressed={state.mode === "enhanced"} onClick={() => setMode("enhanced")}>Enhanced Rules</button>
+              </div>
+              <p className="mt-1.5 text-[11px] text-muted">Enhanced Rules is rule-based: local weighted rules, not an AI model.</p>
             </div>
-          </details>
+            <button onClick={() => go("evaluation")} className={`btn-ghost w-full !px-3 !py-2 text-xs ${page === "evaluation" ? "!bg-lavender-soft" : ""}`}><BarChart3 size={14} aria-hidden />Evaluation</button>
+            <p className="rounded-tile bg-peach/50 p-2.5 text-[11px] leading-snug">With demo mode on, pending requests you sent to a <strong>synthetic</strong> profile show a “Simulate reply” button in My Connections. Replies are flagged as simulated and never count as real behaviour.</p>
+            <details className="rounded-tile border border-line p-3">
+              <summary className="cursor-pointer text-xs font-bold">Demo data maintenance</summary>
+              <p className="mt-2 text-[11px] text-muted">Nothing here runs unless you confirm. Your profile is never changed by “Reset demo activity”.</p>
+              <div className="mt-2 flex flex-col gap-2">
+                <button className="btn-ghost !px-3 !py-2 text-xs" onClick={async () => { if (confirm("Reset demo activity?\n\nThis deletes ALL requests, connections, bookings, notifications, saves, passes and evaluation events for everyone. Profiles (synthetic and registered) are kept.")) { const r = await resetActivity(); if (r.ok) go(defaultPage(state.role)); } }}><RotateCcw size={14} aria-hidden />Reset demo activity</button>
+                <button className="btn-ghost !px-3 !py-2 text-xs !text-red-700" onClick={async () => {
+                  if (!confirm("Delete ALL registered users?\n\nThis permanently removes every profile created through registration, plus their requests, connections and bookings. Synthetic demo people are kept. This cannot be undone.")) return;
+                  if (prompt("Type DELETE to confirm") !== "DELETE") return;
+                  const r = await deleteRegistered();
+                  if (r.ok && !registered.every((i) => i.id !== me.id)) { signOut(); }
+                }}><Trash2 size={14} aria-hidden />Delete registered users</button>
+              </div>
+            </details>
+          </>)}
         </div>
       )}
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Presenter controls: ${me.firstName}, ${state.role}, ${MODE_LABEL[state.mode]}`} className="ml-auto flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-midnight text-xs font-bold text-white shadow-soft lg:h-auto lg:w-auto lg:py-2 lg:pl-3 lg:pr-4">
-        <SlidersHorizontal size={16} aria-hidden /><span className="hidden lg:inline">Demo · {me.firstName} ({state.role === "student" ? "Student" : "Professional"}) · {state.mode === "enhanced" ? "Enhanced Rules" : "Baseline"}</span>
+      <button onClick={() => setOpen(!open)} aria-expanded={open}
+        aria-label={`Demo controls${demoMode ? " (demo mode on)" : ""}: ${me.firstName}, ${state.role}, ${MODE_LABEL[state.mode]}`}
+        className={`grid h-9 w-9 place-items-center rounded-full shadow-soft transition ${demoMode ? "bg-lavender text-white" : "bg-white/90 text-muted ring-1 ring-line hover:text-midnight"}`}>
+        <SlidersHorizontal size={16} aria-hidden />
       </button>
     </div>
   );
@@ -153,7 +239,7 @@ export const Empty = ({ title, text, children }: { title: string; text: string; 
   </div>
 );
 
-export const SimBadge = ({ text = "Simulated explanation" }: { text?: string }) => (
+export const SimBadge = ({ text = "Rule-based" }: { text?: string }) => (
   <span className="inline-flex items-center rounded-full bg-peach px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-midnight">{text}</span>
 );
 

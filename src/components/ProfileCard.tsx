@@ -11,8 +11,8 @@ interface Common { saved: boolean; onPass: () => void; onConnect: () => void; on
 export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, leaving }: Common & { pro: Professional }) {
   const shown = pro.canHelp.slice(0, 3);
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of ${pro.firstName} ${pro.lastName}`}>
-      <div className="relative h-40 w-full bg-cloud sm:h-64 lg:h-64">
+    <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft sm:grid sm:grid-cols-[minmax(200px,38%)_1fr] ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of ${pro.firstName} ${pro.lastName}`}>
+      <div className="relative aspect-[4/5] w-full bg-cloud sm:aspect-auto sm:min-h-[360px]">
         <Avatar id={pro.id} style={pro.avatar} name={`${pro.firstName} ${pro.lastName}`} className="h-full w-full" />
         <button onClick={onSave} aria-pressed={saved} aria-label={saved ? "Remove from saved profiles" : "Save profile"}
           className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-lavender shadow-soft transition hover:scale-105">
@@ -40,7 +40,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${pro.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
           <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />Let’s connect</button>
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends a request. It’s a match only if {pro.firstName} accepts too.</p>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends a request. You’re connected only if {pro.firstName} accepts too.</p>
       </div>
     </article>
   );
@@ -50,8 +50,8 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
 export function StudentCard({ student, saved, onPass, onConnect, onSave, disabled, leaving }: Common & { student: Student }) {
   const shown = student.interests.slice(0, 4);
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of student ${student.firstName}`}>
-      <div className="relative h-40 w-full bg-cloud sm:h-60 lg:h-60">
+    <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft sm:grid sm:grid-cols-[minmax(200px,38%)_1fr] ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of student ${student.firstName}`}>
+      <div className="relative aspect-[4/5] w-full bg-cloud sm:aspect-auto sm:min-h-[360px]">
         <Avatar id={student.id} style={student.avatar} name={student.firstName} className="h-full w-full" />
         <button onClick={onSave} aria-pressed={saved} aria-label={saved ? "Remove from saved profiles" : "Save profile"}
           className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-lavender shadow-soft transition hover:scale-105">
@@ -75,7 +75,7 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${student.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
           <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />Offer to meet</button>
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends an invitation. It’s a match only if {student.firstName} accepts too.</p>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends an invitation. You’re connected only if {student.firstName} accepts too.</p>
       </div>
     </article>
   );

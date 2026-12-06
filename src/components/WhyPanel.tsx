@@ -16,7 +16,7 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: 
         <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />Why {name}?</h2>
         {mode === "enhanced" && explanation ? (
           <>
-            <p className="mt-2 text-2xl font-extrabold tracking-tight">{bullets.length > 1 ? "You have a lot in common." : "A good place to start."}</p>
+            <p className="mt-2 text-2xl font-extrabold tracking-tight">{bullets.length > 1 ? "What you have in common" : "A good place to start"}</p>
             <ul className="mt-3 space-y-2.5">
               {bullets.map((b) => { const I = iconFor(b); return <li key={b} className="flex items-center gap-3 text-[15px]"><I size={18} className="shrink-0 text-lavender" aria-hidden />{b}</li>; })}
             </ul>
@@ -24,14 +24,14 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: 
               <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-lavender-dark">See full explanation<ChevronDown size={15} className="transition group-open:rotate-180" aria-hidden /></summary>
               <p className="mt-2 text-sm leading-relaxed">{explanation}</p>
             </details>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">Based on both profiles <SimBadge text="Simulated insight" /></p>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">Based on both profiles <SimBadge text="Rule-based" /></p>
             <p className="mt-1 text-[11px] text-muted">{SIMULATION_LABEL}</p>
           </>
         ) : (
           <>
             <p className="mt-2 text-xl font-extrabold tracking-tight">Shown by simple filters.</p>
             <p className="mt-2 text-[15px]">{baseline}</p>
-            <p className="mt-2 text-xs text-muted">Baseline mode has no personalized explanation. Switch to Enhanced Rules (simulated) in the demo controls to compare.</p>
+            <p className="mt-2 text-xs text-muted">Baseline mode has no personalized explanation. Enhanced Rules, a rule-based mode, can be switched on from the demo controls.</p>
           </>
         )}
       </section>

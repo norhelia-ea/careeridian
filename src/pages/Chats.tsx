@@ -4,7 +4,7 @@ import { Avatar } from "../components/Avatar";
 import { CoachPanel } from "../components/CoachPanel";
 import { Empty, PageTitle, SimBadge } from "../components/Shell";
 import { followUpDraft } from "../lib/coach";
-import { fmtDate, fmtTime } from "../lib/slots";
+import { fmtDate, fmtTime, hasPassed, tzLabel } from "../lib/slots";
 import { proById, studentById, useSession } from "../state/store";
 import type { Match } from "../types";
 
@@ -41,11 +41,11 @@ function ChatCard({ match }: { match: Match }) {
 
       {booking?.status === "scheduled" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-cloud p-4">
-          <p className="flex items-center gap-2 text-sm font-bold"><Clock size={16} className="text-lavender" aria-hidden />{fmtDate(booking.date)} · {fmtTime(booking.time)} <span className="font-medium text-muted">({booking.tz})</span></p>
+          <p className="flex items-center gap-2 text-sm font-bold"><Clock size={16} className="text-lavender" aria-hidden />{fmtDate(booking.date)} · {fmtTime(booking.time)} <span className="font-medium text-muted">({tzLabel(booking.tz)}){booking.price > 0 ? ` · $${booking.price}` : ""}</span></p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost !px-4 !py-2" onClick={() => setScheduleFor(match.id)}>Reschedule</button>
             <button className="btn-ghost !px-4 !py-2" onClick={() => { if (confirm("Cancel this coffee chat?")) dispatch({ t: "cancel", bookingId: booking.id }); }}>Cancel</button>
-            <button className="btn-sage !px-4 !py-2" onClick={() => setClosing(true)}>Mark as completed</button>
+            {hasPassed(booking.date, booking.time, booking.tz) ? <button className="btn-sage !px-4 !py-2" onClick={() => setClosing(true)}>Mark as completed</button> : <span className="self-center text-xs text-muted">You can mark it completed after it takes place.</span>}
           </div>
         </div>
       )}
@@ -80,7 +80,7 @@ function ChatCard({ match }: { match: Match }) {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button className="btn-ghost !px-4 !py-2" onClick={async () => { try { await navigator.clipboard.writeText(booking.followUpDraft); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ } }}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy"}</button>
                     <SimBadge text="Simulated draft" />
-                    <span className="text-xs text-muted">Circl. never sends this. You review it and send it yourself.</span>
+                    <span className="text-xs text-muted">Careeridian never sends this. You review it and send it yourself.</span>
                   </div>
                 </>
               ) : <p className="mt-2 text-sm text-muted">Optional. We’ll write a draft you can edit. Nothing is sent automatically.</p>}
@@ -94,7 +94,7 @@ function ChatCard({ match }: { match: Match }) {
       )}
 
       {!completed && <CoachPanel match={match} />}
-      {!booking && <button className="link text-sm font-semibold text-lavender underline" onClick={() => go("matches")}>Back to matches</button>}
+      {!booking && <button className="link text-sm font-semibold text-lavender underline" onClick={() => go("matches")}>Back to My Connections</button>}
     </li>
   );
 }
@@ -107,10 +107,10 @@ export default function Chats() {
     <div>
       <PageTitle title="Coffee Chats" sub="Schedule, prepare, and follow up. Twenty minutes is plenty." />
       {mine.length === 0 ? (
-        <Empty title="No coffee chats yet" text="Once you match with someone, you can schedule a chat and get conversation ideas here.">
+        <Empty title="No coffee chats yet" text="Once you connect with someone, you can schedule a chat and get conversation ideas here.">
           <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? "Find your people" : "Review requests"}</button>
         </Empty>
-      ) : <ul className="space-y-5">{mine.map((m) => <ChatCard key={m.id} match={m} />)}</ul>}
+      ) : <ul className="mx-auto max-w-4xl space-y-5">{mine.map((m) => <ChatCard key={m.id} match={m} />)}</ul>}
     </div>
   );
 }

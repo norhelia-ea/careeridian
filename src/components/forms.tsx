@@ -129,13 +129,13 @@ export function OnboardShell({ step, total, title, sub, children, footer, kicker
   return (
     <main className="flex min-h-screen flex-col bg-white lg:flex-row">
       <aside className="relative flex flex-col bg-midnight p-6 text-white lg:min-h-screen lg:w-[42%] lg:p-12">
-        <a href="#/" aria-label="Circl. home"><Logo light size="text-3xl" /></a>
+        <a href="#/" aria-label="Careeridian home"><Logo light size="md" /></a>
         <div className="hidden flex-1 flex-col justify-center lg:flex">
           <h2 className="text-5xl font-extrabold leading-[1.08] tracking-tight">Great careers begin with good conversations.</h2>
           <p className="mt-4 text-lg text-white/75">{kicker}</p>
           <PhotoSlot src="/hero-onboarding.jpg" alt="Two people having a coffee chat" className="mt-8 aspect-[4/3] max-h-[340px] w-full rounded-card"><HeroFallback compact /></PhotoSlot>
         </div>
-        <p className="mt-6 hidden text-sm font-semibold text-peach lg:block">Less pressure. More connection.</p>
+        <p className="mt-6 hidden text-sm font-semibold text-peach lg:block">Professional connections without borders.</p>
       </aside>
       <section className="flex flex-1 flex-col px-6 py-8 lg:px-16 lg:py-10">
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">

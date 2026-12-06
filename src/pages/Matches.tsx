@@ -1,11 +1,12 @@
-import { Check, Clock, Coffee } from "lucide-react";
+import { Check, Clock, Coffee, FlaskConical } from "lucide-react";
 import { Avatar } from "../components/Avatar";
 import { Empty, OriginTag, PageTitle } from "../components/Shell";
+import { bookingCta } from "../lib/booking";
 import { fmtDate, fmtTime } from "../lib/slots";
 import { proById, studentById, useSession } from "../state/store";
 import type { ConnectionRequest } from "../types";
 
-/** Requests the OTHER side started: shown to whoever must answer. Accepting creates the match (mutual consent). */
+/** Requests the OTHER side started: shown to whoever must answer. Accepting creates the connection (mutual consent). */
 export function IncomingList({ requests, canAccept }: { requests: ConnectionRequest[]; canAccept: boolean }) {
   const { state, dispatch } = useSession();
   const student = state.role === "student";
@@ -31,7 +32,7 @@ export function IncomingList({ requests, canAccept }: { requests: ConnectionRequ
 }
 
 export default function Matches() {
-  const { state, me, go, setScheduleFor } = useSession();
+  const { state, me, go, setScheduleFor, dispatch, demoMode } = useSession();
   const student = state.role === "student";
   const mine = state.matches;
   const sentByMe = state.requests.filter((r) => r.initiatedBy === state.role);
@@ -41,18 +42,18 @@ export default function Matches() {
 
   return (
     <div>
-      <PageTitle title="My Matches" sub={student ? "People who said yes to meeting you." : "Students you chose to meet."} />
+      <PageTitle title="My Connections" sub={student ? "People who said yes to meeting you." : "Students you chose to meet."} />
       {student && incoming.length > 0 && (
         <section aria-labelledby="w-h" className="mb-10">
           <h2 id="w-h" className="label mb-3">Wants to meet you ({incoming.length})</h2>
-          <p className="mb-3 text-sm text-muted">These professionals reached out first. Accept to make it a match, or pass. Nothing happens unless you say yes.</p>
+          <p className="mb-3 text-sm text-muted">These professionals reached out first. Accept to connect, or pass. Nothing happens unless you say yes.</p>
           <IncomingList requests={incoming} canAccept />
         </section>
       )}
       <section aria-labelledby="m-h" className="mb-10">
-        <h2 id="m-h" className="label mb-3">Matches ({mine.length})</h2>
+        <h2 id="m-h" className="label mb-3">Connections ({mine.length})</h2>
         {mine.length === 0 ? (
-          <Empty title="No matches yet" text={student ? "A match appears here when someone accepts your request, or you accept theirs. Keep exploring while you wait." : "A match appears here when a student accepts your invitation or you accept their request."}>
+          <Empty title="No connections yet" text={student ? "A connection appears here when someone accepts your request, or you accept theirs. Keep exploring while you wait." : "A connection appears here when a student accepts your invitation or you accept their request."}>
             <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? "Keep exploring" : "Review requests"}</button>
           </Empty>
         ) : (
@@ -61,7 +62,8 @@ export default function Matches() {
               const pro = proById(state, m.proId);
               const stu = studentById(state, m.studentId);
               const other = student ? pro : stu;
-              const booking = state.bookings.find((b) => b.matchId === m.id && b.status === "scheduled");
+              const cta = bookingCta(state.bookings, m.id);
+              const booking = cta.state === "scheduled" ? cta.booking : undefined;
               return (
                 <li key={m.id} className="card flex min-w-0 flex-col gap-4 !border-sage-dark/20">
                   <div className="flex items-center gap-4">
@@ -70,13 +72,16 @@ export default function Matches() {
                       <p className="text-lg font-extrabold">{student ? `${pro.firstName} ${pro.lastName}` : stu.firstName}</p>
                       <p className="truncate text-sm text-muted">{student ? `${pro.title} · ${pro.industry}` : `${stu.fieldOfStudy} · ${stu.university}`}</p>
                     </div>
-                    <span className="ml-auto rounded-full bg-sage px-3 py-1 text-[11px] font-extrabold text-sage-dark">Matched</span>
+                    <span className="ml-auto rounded-full bg-sage px-3 py-1 text-[11px] font-extrabold text-sage-dark">Connected</span>
                   </div>
                   {booking ? (
                     <p className="flex items-center gap-2 rounded-tile bg-cloud px-4 py-3 text-sm font-semibold"><Clock size={16} className="text-lavender" aria-hidden />{fmtDate(booking.date)} · {fmtTime(booking.time)}</p>
-                  ) : <p className="text-sm text-muted">No coffee chat scheduled yet.</p>}
+                  ) : <p className="text-sm text-muted">{cta.state === "completed" ? "Coffee chat completed." : cta.state === "cancelled" ? "The last coffee chat was cancelled." : "No coffee chat scheduled yet."}</p>}
                   <div className="flex gap-3">
-                    <button className="btn-primary flex-1" onClick={() => setScheduleFor(m.id)}><Coffee size={16} aria-hidden />{booking ? "Reschedule" : "Schedule a coffee chat"}</button>
+                    {cta.action === "schedule"
+                      ? <button className="btn-primary flex-1" onClick={() => setScheduleFor(m.id)}><Coffee size={16} aria-hidden />{cta.label}</button>
+                      : <button className="btn-primary flex-1" onClick={() => go("chats")}><Coffee size={16} aria-hidden />{cta.label}</button>}
+                    {booking && <button className="btn-ghost" onClick={() => setScheduleFor(m.id)}>Reschedule</button>}
                     <button className="btn-ghost" onClick={() => go("chats")}>Prepare</button>
                   </div>
                 </li>
@@ -97,7 +102,13 @@ export default function Matches() {
                 <li key={r.id} className="card flex items-center gap-4 !p-4">
                   <Avatar id={other.id} style={other.avatar} name={name} className="h-12 w-12 rounded-full" />
                   <div className="min-w-0"><p className="font-bold">{name}</p><p className="truncate text-xs text-muted">{student ? `${proById(state, r.proId).title} · ${proById(state, r.proId).industry}` : studentById(state, r.studentId).fieldOfStudy}</p></div>
-                  <span className="ml-auto rounded-full bg-peach px-3 py-1 text-[11px] font-extrabold">Request pending</span>
+                  <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                    {demoMode && state.demoTools && other.synthetic && (<>
+                      <button className="btn-ghost !px-3 !py-1.5 text-xs" title="Demo only: a synthetic profile replies. Flagged as simulated." onClick={() => dispatch({ t: "simulate", requestId: r.id, accept: true })}><FlaskConical size={13} aria-hidden />Simulate accept</button>
+                      <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => dispatch({ t: "simulate", requestId: r.id, accept: false })}>Simulate decline</button>
+                    </>)}
+                    <span className="rounded-full bg-peach px-3 py-1 text-[11px] font-extrabold">Waiting to hear back</span>
+                  </span>
                 </li>
               );
             })}
