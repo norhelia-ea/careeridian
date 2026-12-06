@@ -1,15 +1,20 @@
-# Circl. V3 (Phase 1 foundation + Phase 2 population, personalization and assets)
+# Careeridian
 
-Professional networking for international students, built around mutual opt-in coffee chats.
-This phase turns the frontend-only prototype into a functioning local application: a FastAPI backend, a SQLite database,
-independent registration for students and professionals, bidirectional discovery and a rules-based matching layer.
+**Professional connections without borders.**
+
+Careeridian connects international students with professionals who help them understand and navigate the **U.S. job market**, through
+20-minute coffee chats that both people agree to (mutual opt-in). The MVP covers the U.S. job market only; multilingual support is kept.
+It is not a recruiting, immigration-advice or job-placement service, and it is not a dating or traditional mentorship marketplace.
+(Formerly "Circl."; internal identifiers such as the `circl.db` file, `CIRCL_*` variables and the browser storage keys are unchanged on purpose so no data or path breaks.)
 
 > **Prototype honesty notes**
 > - Accounts are **local demo identities**: no passwords, no tokens. The browser sends `X-User-Id`. This is **not secure authentication** and must not be deployed.
-> - The 20 professionals and 40 students that ship with the app are **synthetic** (all portraits are synthetic images too) (`is_synthetic = 1`, labelled in the UI). Registered users are separate rows and are never mixed up with them.
-> - "Enhanced Rules (simulated)" is local weighted rules. **No AI model is called**, no API key exists in the project.
+> - The 20 professionals and 40 students that ship with the app are **synthetic and fictional** (`is_synthetic = 1`, labelled in the UI). Registered users are separate rows and are never mixed up with them.
+> - "Enhanced Rules (rule-based)" is local weighted rules and templates. **No AI model is called**, no API key exists in the project.
 > - Scheduling creates no calendar event or video link. No payments exist. Evaluation numbers are demo clicks, not evidence.
+> - Notifications are in-app only (stored in the database). No email, SMS or push service exists.
 
+See `docs/phase2-1/` for what changed in Phase 2.1 (rebrand, terminology, notifications, booking/price fixes, demo simulation).
 
 ## Phase 2 additions
 
@@ -34,7 +39,7 @@ Reports inserted / updated / unchanged / rejected. It can never touch registered
 
 **Hero images.** `public/hero-landing.jpg` / `hero-onboarding.jpg` were not supplied and no image-generation capability was available, so the existing hero design/fallback is unchanged.
 
-Tests: `npm run test:api` (86 backend tests), `npm run typecheck`, `npm run build`.
+Tests: `npm run test:api` (backend tests), `npm run typecheck`, `npm run build`.
 
 ## Run it locally (two terminals, from this folder)
 

@@ -1,0 +1,262 @@
+[
+  {
+    "check": "title is Careeridian",
+    "passed": true,
+    "detail": "Careeridian \u00b7 Professional connections without borders"
+  },
+  {
+    "check": "logo image present (official asset)",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "nav says My Connections",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "unread badge on bell",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "celebration says You're connected",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "CTA before booking = Schedule a coffee chat",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "scheduler shows the OTHER person (student), not the professional",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "scheduler shows ET zone label",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "scheduler price chip = $15",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "booking confirmation names the student",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "no console/page errors (professional)",
+    "passed": true,
+    "detail": "[]"
+  },
+  {
+    "check": "student sees accept celebration",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "CTA follows persisted booking = View coffee chat",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "chat card shows the agreed price and ET",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "celebration does not repeat after reload",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "reschedule modal keeps the agreed price",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "reschedule modal shows the professional (counterpart)",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "bell lists the acceptance",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "read state persists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "no console/page errors (student)",
+    "passed": true,
+    "detail": "[]"
+  },
+  {
+    "check": "simulate buttons visible only for synthetic recipients in demo mode",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "simulated acceptance is flagged in evaluation data",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "no booking fabricated by simulation",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "demo ids not shown outside demo mode",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "no horizontal overflow discover_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  }
+]

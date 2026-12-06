@@ -1,0 +1,142 @@
+[
+  {
+    "check": "no horizontal overflow discover_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @390",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @768",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @1280",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow connections_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_student @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow discover_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow requests_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow availability_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  },
+  {
+    "check": "no horizontal overflow profile_pro @1440",
+    "passed": true,
+    "detail": "overflow 0px"
+  }
+]
