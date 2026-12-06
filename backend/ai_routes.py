@@ -3,10 +3,13 @@ so a slow provider call can never hold the SQLite write lock. Nothing here sends
 import hashlib
 from typing import Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from .ai import resume as rs
+from .ai import coach as co
+from .ai import matching as mt
+from .ai.config import get_config
 from .ai.profile import SYSTEM, ProfileDraft, build_user, years_of_experience
 from .ai.service import USER_MESSAGES, AIUnavailable, get_service
 
@@ -93,3 +96,91 @@ def profile_suggest(b: SuggestIn):
             "draft": d.model_dump(), "computed": {**yrs, "industryCategory": industry,
                                                    "backgroundField": map_field(d.inferred.functionalArea or d.inferred.industry)},
             "truncated": parsed.truncated}
+
+
+# ------------------------------------------------------------------ 3C Intelligent Matching (hybrid)
+class RankIn(BaseModel):
+    candidateIds: list[str] = Field(min_length=1, max_length=40)   # deterministic pre-ranking, best first (frontend enhanced rules)
+    lang: str = Field(default="en", pattern="^(en|es)$")
+    filters: str = Field(default="", max_length=300)               # filter signature (part of the cache key; filters are already applied by the sender)
+    refresh: bool = False
+
+
+@router.post("/matching/rank")
+def matching_rank(b: RankIn, x_user_id: Optional[str] = Header(default=None)):
+    """Re-orders a bounded shortlist of ALREADY-eligible people and explains it. Read-only: never sends requests, connects, schedules or edits anything."""
+    from . import app as A  # late import: app imports this router
+    con = A.connect()
+    try:
+        u = con.execute("SELECT id, role FROM users WHERE id = ?", (x_user_id or "",)).fetchone()
+        if not u:
+            raise HTTPException(401, "Unknown identity")
+        role, uid = u["role"], u["id"]
+        eligible = set(A.eligible_ids(con, uid, role))
+        ids = [i for i in dict.fromkeys(b.candidateIds) if i in eligible][: get_config().shortlist_size]   # drops ineligible/duplicate ids, bounds the list
+        if not ids:
+            return {"available": False, "kind": "no_candidates", "message": "No eligible people to rank.", "label": "rule_based_fallback"}
+        def load(i: str, r: str) -> dict:
+            t, f = ("student_profiles", A.student_out) if r == "student" else ("professional_profiles", A.pro_out)
+            row = con.execute(f"SELECT * FROM {t} WHERE user_id = ?", (i,)).fetchone()
+            return f(row, uid == i) if row else {}
+        other = "professional" if role == "student" else "student"
+        me = load(uid, role)
+        cands = [(f"c{n + 1}", load(i, other)) for n, i in enumerate(ids)]
+        if not me or any(not c for _, c in cands):
+            raise HTTPException(404, "Profile not found")
+        alias = {ref: i for (ref, _), i in zip(cands, ids)}
+    finally:
+        con.close()
+    refs = list(alias)
+    versions = {"me": mt.profile_hash(me), "c": [mt.profile_hash(c) for _, c in cands]}   # profile versions: any relevant edit changes the key
+    try:
+        r = get_service().run(
+            feature="matching", lang=b.lang, cache_inputs={"role": role, "v": versions, "order": ids, "filters": b.filters},
+            system=mt.SYSTEM, user=mt.build_user(me, cands, b.lang), schema_model=mt.RankOut, tool_name="submit_rankings",
+            tool_description="Submit one ranking item per candidate ref.", user_id=uid, force_refresh=b.refresh, post_validate=lambda o: mt.check_rank(o, refs))
+    except AIUnavailable as e:
+        return {"available": False, "kind": e.kind, "message": USER_MESSAGES.get(e.kind, USER_MESSAGES["provider"]), "label": "rule_based_fallback"}
+    pos = {i: n for n, i in enumerate(ids)}                                       # deterministic tie-break: score desc, then prior (enhanced) order
+    items = sorted(r.data.rankings, key=lambda it: (-it.score, pos[alias[it.ref]]))
+    order = [{"id": alias[it.ref], "rank": n + 1, "score": it.score, "evidence": it.evidence, "explanation": it.explanation, "mutualValue": it.mutualValue, "limitations": it.limitations}
+             for n, it in enumerate(items)]
+    return {"available": True, "label": "cached_ai" if r.source == "cache" else "live_ai", "source": r.source, "usage": r.usage, "order": order,
+            "shortlist": len(ids), "scoreNote": "Relevance rating for ordering only; not a probability."}
+
+
+# ------------------------------------------------------------------ 3D Conversation Coach
+class CoachIn(BaseModel):
+    matchId: str = Field(min_length=1, max_length=60)
+    lang: str = Field(default="en", pattern="^(en|es)$")
+    refresh: bool = False
+
+
+@router.post("/coach/generate")
+def coach_generate(b: CoachIn, x_user_id: Optional[str] = Header(default=None)):
+    """Explicit, user-triggered. Uses only approved profile fields of the two participants. Read-only: sends nothing, books nothing."""
+    from . import app as A
+    con = A.connect()
+    try:
+        u = con.execute("SELECT id, role FROM users WHERE id = ?", (x_user_id or "",)).fetchone()
+        if not u:
+            raise HTTPException(401, "Unknown identity")
+        m = con.execute("SELECT * FROM matches WHERE id = ? AND (student_id = ? OR pro_id = ?)", (b.matchId, u["id"], u["id"])).fetchone()
+        if not m:
+            raise HTTPException(404, "Match not found")
+        sr = con.execute("SELECT * FROM student_profiles WHERE user_id = ?", (m["student_id"],)).fetchone()
+        pr = con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (m["pro_id"],)).fetchone()
+        stu, pro = A.student_out(sr, False), A.pro_out(pr)
+        me, other = (stu, pro) if u["role"] == "student" else (pro, stu)
+    finally:
+        con.close()
+    try:
+        r = get_service().run(
+            feature="coach", lang=b.lang, cache_inputs={"role": u["role"], "me": mt.profile_hash(me), "other": mt.profile_hash(other)},
+            system=co.SYSTEM, user=co.build_user(u["role"], me, other, b.lang), schema_model=co.CoachOut, tool_name="submit_coach",
+            tool_description="Submit objective, opening line and exactly three questions.", user_id=u["id"], force_refresh=b.refresh, post_validate=co.check_coach)
+    except AIUnavailable as e:
+        return {"available": False, "kind": e.kind, "message": USER_MESSAGES.get(e.kind, USER_MESSAGES["provider"]), "label": "rule_based_fallback"}
+    d = r.data
+    return {"available": True, "label": "cached_ai" if r.source == "cache" else "live_ai", "source": r.source, "usage": r.usage,
+            "objective": d.objective, "opening": d.opening, "questions": [q.model_dump() for q in d.questions]}

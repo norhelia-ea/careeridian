@@ -191,7 +191,9 @@ class AIService:
 
     # ------------------------------------------------------------ main entry
     def run(self, *, feature: str, lang: str, cache_inputs: Any, system: str, user: str, schema_model: Type[BaseModel], tool_name: str,
-            tool_description: str, user_id: Optional[str] = None, synthetic: bool = False, force_refresh: bool = False, cacheable: bool = True) -> AIResult:
+            tool_description: str, user_id: Optional[str] = None, synthetic: bool = False, force_refresh: bool = False, cacheable: bool = True,
+            post_validate: Optional[Callable[[BaseModel], None]] = None) -> AIResult:
+        """post_validate runs BEFORE anything is cached; it must raise ValueError when the (schema-valid) output is semantically unusable."""
         if feature not in FEATURES and feature != "smoke":
             raise ValueError(f"unknown AI feature {feature}")
         cfg = self.cfg()
@@ -202,9 +204,11 @@ class AIService:
             if hit is not None:
                 try:
                     data = schema_model.model_validate(hit)
+                    if post_validate:
+                        post_validate(data)
                     self._log(feature, cfg.model, pv, "cache_hit", "hit", user_id=user_id, synthetic=synthetic)
                     return AIResult(data, "cache", {"model": cfg.model, "costUsd": 0.0, "inputTokens": 0, "outputTokens": 0, "latencyMs": 0})
-                except ValidationError:
+                except (ValidationError, ValueError):
                     pass  # stale schema: treat as a miss
         if not cfg.enabled:
             self._log(feature, cfg.model, pv, "not_configured", "n/a", user_id=user_id, synthetic=synthetic)
@@ -223,9 +227,11 @@ class AIService:
                     if hit is not None:
                         try:
                             data = schema_model.model_validate(hit)
+                            if post_validate:
+                                post_validate(data)
                             self._log(feature, cfg.model, pv, "cache_hit", "hit", user_id=user_id, synthetic=synthetic)
                             return AIResult(data, "cache", {"model": cfg.model, "costUsd": 0.0, "inputTokens": 0, "outputTokens": 0, "latencyMs": 0})
-                        except ValidationError:
+                        except (ValidationError, ValueError):
                             pass
                 max_out = MAX_OUTPUT_TOKENS.get(feature, 1000)
                 worst = self._cost(cfg, int((len(system) + len(user)) / 2.5) + 400, max_out)   # pessimistic estimate, blocks before spending
@@ -255,7 +261,9 @@ class AIService:
                 cost = self._cost(cfg, res.input_tokens, res.output_tokens)
                 try:
                     data = schema_model.model_validate(res.data)
-                except ValidationError:
+                    if post_validate:
+                        post_validate(data)
+                except (ValidationError, ValueError):
                     self._log(feature, cfg.model, pv, "invalid_response", "miss", res.input_tokens, res.output_tokens, lat, cost, user_id, synthetic)
                     raise AIUnavailable("invalid_response")
                 self._log(feature, cfg.model, pv, "ok", "miss", res.input_tokens, res.output_tokens, lat, cost, user_id, synthetic)

@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { Copy, RefreshCw, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import type { AIStatus, CoachResult } from "../api";
+import { api } from "../api";
+import { useI18n } from "../lib/i18n";
 import { conversationTopics, genericTopics, type Lang } from "../lib/coach";
 import { SIMULATION_LABEL } from "../lib/aiProvider";
 import { proById, studentById, useSession } from "../state/store";
@@ -10,6 +13,20 @@ export function CoachPanel({ match }: { match: Match }) {
   const { state, dispatch } = useSession();
   const [lang, setLang] = useState<Lang>(() => { const v = state.role === "student" ? studentById(state, match.studentId) : proById(state, match.proId); return (v.preferredLanguage || v.languages[0]) === "Spanish" ? "es" : "en"; });
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
+  const [status, setStatus] = useState<AIStatus | null>(null);
+  const [res, setRes] = useState<{ lang: Lang; r: CoachResult } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  useEffect(() => { api.aiStatus().then(setStatus).catch(() => setStatus(null)); }, []);
+  const generate = async (refresh: boolean) => {
+    if (lock.current || !state.me.id) return;           // one request at a time; never automatic
+    lock.current = true; setBusy(true);
+    try { setRes({ lang, r: await api.coachGenerate(state.me.id, { matchId: match.id, lang, refresh }) }); }
+    catch (e) { setRes({ lang, r: { available: false, kind: "network", message: (e as Error).message, label: "rule_based_fallback" } }); }
+    finally { lock.current = false; setBusy(false); }
+  };
+  const live = res && res.lang === lang ? res.r : null;       // a result is tied to the language it was written in
   const stu = studentById(state, match.studentId);
   const pro = proById(state, match.proId);
   useEffect(() => { void dispatch({ t: "topicsViewed", matchId: match.id }); }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -34,6 +51,28 @@ export function CoachPanel({ match }: { match: Match }) {
           <li key={t} className="flex gap-3 rounded-tile bg-white p-3.5 text-[15px]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-extrabold text-lavender-dark">{i + 1}</span>{t}</li>
         ))}
       </ol>
+      <div className="mt-5 rounded-tile border border-lavender/40 bg-white p-4" data-testid="coach-live">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-extrabold">{t("co.title")}</p>
+          {live?.available && <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-xs font-bold text-lavender-dark" data-testid="coach-label">{live.label === "cached_ai" ? t("label.cached") : t("label.live")}</span>}
+          {live && !live.available && <span className="rounded-full bg-cloud px-2.5 py-0.5 text-xs font-bold text-muted" data-testid="coach-label">{t("label.fallback")}</span>}
+          {status?.features.coach.available ? (
+            <button className="btn-ghost !px-4 !py-2" disabled={busy} onClick={() => void generate(false)} data-testid="coach-generate">{busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}{live?.available ? t("co.again") : t("co.btn")}</button>
+          ) : <span className="text-xs text-muted" data-testid="coach-off">{status?.features.coach.reason === "budget" ? t("co.offBudget") : t("co.offNoKey")}</span>}
+          {live?.available && <button className="text-sm font-semibold text-lavender hover:underline" disabled={busy} onClick={() => void generate(true)}>{t("lr.refresh")}</button>}
+        </div>
+        <p className="mt-1 text-xs text-muted">{t("co.note")}</p>
+        {live && !live.available && <p role="alert" className="mt-3 rounded-tile bg-peach/60 p-3 text-sm font-semibold" data-testid="coach-fallback">{live.message} {t("co.fallbackNote")}</p>}
+        {live?.available && (
+          <div className="mt-3 space-y-3" data-testid="coach-result">
+            <p className="text-sm"><b>{t("co.objective")}</b> {live.objective}</p>
+            <ol className="space-y-2">{live.questions.map((q, i) => <li key={i} className="rounded-tile bg-cloud p-3 text-[15px]"><span className="font-semibold">{i + 1}. {q.text}</span>{q.why && <span className="mt-1 block text-xs text-muted">{t("co.why")} {q.why}</span>}</li>)}</ol>
+            <p className="text-sm"><b>{t("co.opening")}</b> “{live.opening}”</p>
+            <p className="text-[11px] text-muted">{t("co.ownIt")}</p>
+          </div>
+        )}
+      </div>
+      <p className="mt-5 text-xs font-bold uppercase tracking-wider text-muted">{t("co.ruleSection")}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />Regenerate</button>}
         <button className="btn-ghost !px-4 !py-2" onClick={copy}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy topics"}</button>

@@ -10,6 +10,8 @@ import { ProfileCard, StudentCard } from "../components/ProfileCard";
 import { WhyPanel, WhyPanelPro } from "../components/WhyPanel";
 import { Empty } from "../components/Shell";
 import { FilterMenu } from "../components/FilterMenu";
+import { LiveInsight, useLiveRank } from "../components/LiveRank";
+import { useI18n } from "../lib/i18n";
 
 interface Filters { industry: string; language: string; interest: string; availability: string; price: string; background: string }
 const NONE: Filters = { industry: "", language: "", interest: "", availability: "", price: "", background: "" };
@@ -59,12 +61,15 @@ function StudentDiscover() {
 
   const candidates = useMemo(() => state.pros.filter((p) => state.eligible.includes(p.id)), [state.pros, state.eligible]);
   const industries = useMemo(() => Array.from(new Set(state.pros.map((p) => p.industry))).sort(), [state.pros]);
-  const queue = useMemo(() => providerFor(state.mode).rankForStudent(me, candidates, []).filter(({ pro }) =>
+  const base = useMemo(() => providerFor(state.mode).rankForStudent(me, candidates, []).filter(({ pro }) =>
     (!filters.industry || pro.industry === filters.industry) &&
     (!filters.language || pro.languages.includes(filters.language)) &&
     (!filters.interest || pro.interests.includes(filters.interest)) &&
     (!filters.availability || (filters.availability === "weekdays" && pro.availabilityDays.some((d) => d >= 1 && d <= 5))) &&
     (!filters.price || (filters.price === "free" ? pro.price === 0 : pro.price > 0))), [me, candidates, state.mode, filters]);
+  const { t } = useI18n();
+  const live = useLiveRank(base, (x) => x.pro.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"));
+  const queue = live.view;
 
   const current = queue[0];
   useEffect(() => { if (current) void dispatch({ t: "viewed", targetId: current.pro.id }); }, [current?.pro.id, state.mode]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,6 +88,7 @@ function StudentDiscover() {
         <FilterMenu label="Availability" value={filters.availability} options={[{ value: "weekdays", label: "Has weekday slots" }]} onChange={set("availability")} />
         <FilterMenu label="Free or paid" value={filters.price} options={[{ value: "free", label: "Free" }, { value: "paid", label: "Paid" }]} onChange={set("price")} />
       </div>
+      {live.bar}
       {sent && <SentBanner text={`Request sent to ${sent}. You’ll be connected only if they accept too. Until then it stays pending in My Connections.`} />}
       {!current ? (
         <Empty title={filtered ? "No one matches those filters" : "You’ve met everyone for now"} text={filtered ? "Try clearing a filter to see more people." : "New professionals join all the time. Check My Connections to see where your requests stand."}>
@@ -92,7 +98,10 @@ function StudentDiscover() {
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <ProfileCard key={current.pro.id} pro={current.pro} leaving={leaving} disabled={!!leaving} saved={state.saved.includes(current.pro.id)}
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.pro.id })} />
-          <WhyPanel current={current} student={me} mode={state.mode} next={queue.slice(1, 4)} />
+          <div className="space-y-4">
+            {live.live && live.itemFor(current.pro.id) && <LiveInsight item={live.itemFor(current.pro.id)!} total={live.live.order.length} cached={live.live.label === "cached_ai"} />}
+            <WhyPanel current={current} student={me} mode={state.mode} next={queue.slice(1, 4)} />
+          </div>
         </div>
       )}
     </div>
@@ -111,10 +120,13 @@ function ProDiscover() {
   });
 
   const candidates = useMemo(() => state.students.filter((s) => state.eligible.includes(s.id)), [state.students, state.eligible]);
-  const queue = useMemo(() => providerFor(state.mode).rankForProfessional(me, candidates, []).filter(({ student: s }) =>
+  const base = useMemo(() => providerFor(state.mode).rankForProfessional(me, candidates, []).filter(({ student: s }) =>
     (!filters.language || s.languages.includes(filters.language)) &&
     (!filters.interest || s.interests.includes(filters.interest)) &&
     (!filters.background || s.backgroundField === filters.background)), [me, candidates, state.mode, filters]);
+  const { t } = useI18n();
+  const live = useLiveRank(base, (x) => x.student.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"));
+  const queue = live.view;
 
   const current = queue[0];
   useEffect(() => { if (current) void dispatch({ t: "viewed", targetId: current.student.id }); }, [current?.student.id, state.mode]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -132,6 +144,7 @@ function ProDiscover() {
         <FilterMenu label="Language" value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: i }))} onChange={set("language")} />
         <FilterMenu label="Background" value={filters.background} options={BACKGROUND_FIELDS.map((i) => ({ value: i, label: i }))} onChange={set("background")} />
       </div>
+      {live.bar}
       {sent && <SentBanner text={`Invitation sent to ${sent}. You’ll be connected only if they accept too. It stays pending in Requests until then.`} />}
       {atCap && <p className="mb-4 rounded-tile bg-peach/60 p-4 text-sm font-semibold">You’ve reached your monthly capacity, so no new students are shown. Raise it under Availability when you’re ready to meet more people.</p>}
       {!current ? (
@@ -142,7 +155,10 @@ function ProDiscover() {
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <StudentCard key={current.student.id} student={current.student} leaving={leaving} disabled={!!leaving} saved={state.saved.includes(current.student.id)}
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.student.id })} />
-          <WhyPanelPro current={current} pro={me} mode={state.mode} next={queue.slice(1, 4)} />
+          <div className="space-y-4">
+            {live.live && live.itemFor(current.student.id) && <LiveInsight item={live.itemFor(current.student.id)!} total={live.live.order.length} cached={live.live.label === "cached_ai"} />}
+            <WhyPanelPro current={current} pro={me} mode={state.mode} next={queue.slice(1, 4)} />
+          </div>
         </div>
       )}
     </div>

@@ -1,0 +1,8 @@
+scenario,kind,seeker,available,kind_fail,A_baseline,B_enhanced,C_ai,constraint_violations_C,top1_B_eq_C,top3_overlap_B_C,diversity_top3_A,diversity_top3_B,diversity_top3_C,input_tokens,output_tokens,latency_ms,cost_usd,provider
+M1,stay_in_field,T1,True,,P9 P1 P7 P6 P2 P4,P1 P9 P7 P6 P2 P4,P1 P9 P6 P7 P2 P4,0,True,2,3,3,3,2800,700,2,0.0126,mock
+M2,career_change,T2,True,,P3 P1 P6 P2 P5 P4,P3 P1 P2 P5 P4 P6,P3 P1 P5 P6 P2 P4,0,True,2,3,3,3,2800,700,0,0.0126,mock
+M3,complementary_pro,P1,True,,T6 T1 T7 T3 T2 T5,T6 T1 T7 T3 T2 T5,T1 T6 T2 T3 T5 T7,0,False,2,2,2,2,2800,700,0,0.0126,mock
+M4,language,T6,True,,P7 P1 P5 P2 P8 P4,P7 P1 P5 P2 P8 P4,P7 P1 P5 P8 P2 P4,0,True,3,3,3,3,2800,700,0,0.0126,mock
+M5,constraints,T3,True,,P2 P8 P4 P5 P9,P4 P2 P5 P8 P9,P2 P4 P5 P9,0,False,3,3,3,3,2800,700,0,0.0126,mock
+M6,sparse,T4,True,,P1 P3 P2 P8 P10,P1 P3 P2 P8 P10,P1 P2 P3 P10 P8,0,True,3,3,3,3,2800,700,0,0.0126,mock
+M7,ties,T7,True,,P8 P4 P2,P4 P8 P2,P4 P8 P2,0,True,3,3,3,3,2800,700,0,0.0126,mock

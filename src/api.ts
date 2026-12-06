@@ -51,7 +51,18 @@ async function aiForm(path: string, form: FormData): Promise<{ resumeId: string;
   return j;
 }
 
+export type RankItem = { id: string; rank: number; score: number; evidence: string[]; explanation: string; mutualValue: string; limitations: string };
+export type RankResult =
+  | { available: false; kind: string; message: string; label: "rule_based_fallback" }
+  | { available: true; label: "live_ai" | "cached_ai"; source: "live" | "cache"; usage: { inputTokens: number; outputTokens: number; costUsd: number; latencyMs: number; model: string }; order: RankItem[]; shortlist: number; scoreNote: string };
+export type CoachResult =
+  | { available: false; kind: string; message: string; label: "rule_based_fallback" }
+  | { available: true; label: "live_ai" | "cached_ai"; source: "live" | "cache"; usage: { inputTokens: number; outputTokens: number; costUsd: number; latencyMs: number; model: string };
+      objective: string; opening: string; questions: { text: string; why: string }[] };
+
 export const api = {
+  matchingRank: (userId: string, b: { candidateIds: string[]; lang: string; filters: string; refresh?: boolean }) => call<RankResult>("POST", "/api/ai/matching/rank", { body: b, userId }),
+  coachGenerate: (userId: string, b: { matchId: string; lang: string; refresh?: boolean }) => call<CoachResult>("POST", "/api/ai/coach/generate", { body: b, userId }),
   aiStatus: () => call<AIStatus>("GET", "/api/ai/status"),
   resumeUpload: (file: File) => { const f = new FormData(); f.append("file", file); f.append("consent", "yes"); return aiForm("/api/ai/resume/upload", f); },
   resumeDiscard: (id: string) => call<{ ok: true }>("DELETE", `/api/ai/resume/${encodeURIComponent(id)}`).catch(() => ({ ok: true as const })),

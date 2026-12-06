@@ -1,0 +1,631 @@
+{
+ "passed": 125,
+ "total": 125,
+ "checks": [
+  {
+   "name": "landing keeps the required headline",
+   "ok": true,
+   "detail": "Your career starts with a connection, not a cold message."
+  },
+  {
+   "name": "landing: Sign In visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: Create your profile visible (primary)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: demo entry is visually secondary (text link, not a button)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: supporting copy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: student value proposition",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: professional value proposition",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing keeps: Mutual interest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing keeps: Meaningful conversations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing keeps: Personalized discovery",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing keeps: Local prototype",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing logo: transparent light wordmark on dark header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing portraits are exactly six synthetic assets (no registered photos)",
+   "ok": true,
+   "detail": "['/portraits/p-lucia.jpg', '/portraits/p-sarah.jpg', '/portraits/p-david.jpg', '/portraits/p-andres.jpg', '/portraits/p-carolina.jpg', '/portraits/p-rahul.jpg']"
+  },
+  {
+   "name": "landing exposes no personal profile list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: no horizontal overflow @1280",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "landing: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Spanish landing: headline and sign-in translated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Spanish onboarding step 1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 1 is name + role ('Let's get to know you')",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "progress shows Step 1 of 6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "supporting copy 'Every meaningful connection starts with an introduction.'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "role card copy (student/professional)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Continue disabled until name and role",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still disabled with name only",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 2 greets by first name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 2 shows both paths with the required copy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "resume path clearly unavailable (not set up, aria-disabled)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "NO file input exists anywhere in onboarding",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "clicking the resume card does nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 3 does not re-ask names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 3 continue disabled until program",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 4 student: suggestion panel present and framed as rule-based",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "suggestions react to background (analytics/transition topics offered)",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "nothing auto-selected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "selecting adds to 'Your selected topics'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "deselecting removes it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "custom topic added once (case-insensitive duplicate blocked)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "custom topic can be removed and re-added",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "selected + custom topics preserved after going back, editing and returning",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "back preserves entered values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "back to step 1 preserves name and role",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing saved before the final step (no profile yet)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 5 reached (conversation preferences)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "step 6 review lists my choices and has edit buttons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "double-click Create made exactly ONE profile",
+   "ok": true,
+   "detail": "0->1"
+  },
+  {
+   "name": "landed in the product after finishing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "profile saved with chosen topics only",
+   "ok": true,
+   "detail": "['Breaking into analytics roles', 'Supply chain analytics']"
+  },
+  {
+   "name": "lastName stored for owner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account menu: name, role, My Profile, Sign Out",
+   "ok": true,
+   "detail": "T\n\nTesta Onboard\n\nStudent\n\nMy Profile\nSign Out\nLanguage\nEN\nES\n\nLocal prototype: this only switches who you are on this computer. It is not secure authentication."
+  },
+  {
+   "name": "account menu has NO non-functional items (no Account Settings)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Escape closes the menu",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "My Profile opens the profile page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "profile editor offers the same suggestions + keeps saved topics",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign Out returns to the public landing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign Out clears the local session",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign Out preserves all data",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign In lists the profile remembered on THIS device",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign In page lists no other personal profiles",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Sign In page states there is no password security",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "same profile accessible again, data unchanged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fresh browser: no remembered profiles",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "partial name finds nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "exact first name (case-insensitive) opens the profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "demo picker lists only synthetic people (registered 'Testa' absent)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "preset role from landing CTA is preselected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro step 4 uses natural wording for the interest categories",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro suggestions derive from role/industry/area (risk/compliance, financial careers)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro cannot continue without a topic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro step 5: ET note, 20-minute session, price controls",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro step 5 continue disabled without days/times",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro review shows price and slots",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pro saved: topics, price, availability",
+   "ok": true,
+   "detail": "{\"id\": \"u-f2c1df97ed\", \"role\": \"professional\", \"firstName\": \"Paula\", \"lastName\": \"Probe\", \"title\": \"Compliance Manager\", \"industry\": \"Financial services\", \"field\": \"Finance\", \"years\": 0, \"background\":"
+  },
+  {
+   "name": "pro account menu shows Professional role",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no network request to any resume/extraction endpoint during onboarding",
+   "ok": true,
+   "detail": "['http://localhost:5191/api/onboarding/events', 'http://localhost:5191/api/ai/status', 'http://localhost:5191/api/onboarding/events', 'http://localhost:5191/api/ai/status', 'http://localhost:5191/api/onboarding/events']"
+  },
+  {
+   "name": "all onboarding event types recorded",
+   "ok": true,
+   "detail": "{'topic_suggestions_selected', 'topic_suggestions_shown', 'profile_method_selected', 'registration_completed', 'onboarding_started', 'onboarding_step_completed', 'topic_custom_added'}"
+  },
+  {
+   "name": "events contain no names, topics or free text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "registration_completed carries duration + method + role",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "events are genuine (not simulated)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390px landing: no horizontal overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "390px landing: Sign In and Create reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390px onboarding step 1: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "390px onboarding step 4: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "390px continue button reachable (sticky footer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390px student profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "390px student account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 103.60000610351562, 'y': 83.66874694824219, 'width': 244.80001831054688, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "390px student: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390px professional profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "390px professional account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 103.60000610351562, 'y': 83.66874694824219, 'width': 244.80001831054688, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "390px professional: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "768px landing: no horizontal overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "768px landing: Sign In and Create reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "768px onboarding step 1: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "768px onboarding step 4: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "768px continue button reachable (sticky footer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "768px student profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "768px student account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 481.6000061035156, 'y': 83.66874694824219, 'width': 244.80001831054688, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "768px student: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "768px professional profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "768px professional account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 481.6000061035156, 'y': 83.66874694824219, 'width': 244.80001831054688, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "768px professional: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "1280px landing: no horizontal overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1280px landing: Sign In and Create reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1280px onboarding step 1: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1280px onboarding step 4: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1280px continue button reachable (sticky footer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1280px student profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1280px student account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 973.5999755859375, 'y': 83.66874694824219, 'width': 244.800048828125, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "1280px student: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "1280px professional profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1280px professional account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 973.5999755859375, 'y': 83.66874694824219, 'width': 244.800048828125, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "1280px professional: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "1440px landing: no horizontal overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1440px landing: Sign In and Create reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1440px onboarding step 1: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1440px onboarding step 4: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1440px continue button reachable (sticky footer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1440px student profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1440px student account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 1113.5999755859375, 'y': 83.66874694824219, 'width': 244.800048828125, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "1440px student: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "1440px professional profile: no overflow",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "1440px professional account menu fully inside viewport",
+   "ok": true,
+   "detail": "{'x': 1113.5999755859375, 'y': 83.66874694824219, 'width': 244.800048828125, 'height': 222.91249084472656}"
+  },
+  {
+   "name": "1440px professional: no console errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "regression: Discover renders cards for a synthetic student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "regression: demo dock opens; other registered profiles are NOT listed there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "only the two test profiles were added to the temp DB",
+   "ok": true,
+   "detail": "0->2"
+  }
+ ]
+}

@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     pg.get_by_test_id("continue").click()
     check("step 2 greets by first name", pg.get_by_test_id("step-title").inner_text() == "Nice to meet you, Testa!" and "Let’s build your profile in a way that works for you." in pg.content())
     check("step 2 shows both paths with the required copy", "Build from my resume" in pg.content() and "Build my profile manually" in pg.content() and "No resume required. Complete your profile at your own pace." in pg.content())
-    check("resume path clearly unavailable (Coming soon, aria-disabled)", "Coming soon" in pg.get_by_test_id("method-resume").inner_text() and pg.get_by_test_id("method-resume").get_attribute("aria-disabled") == "true")
+    check("resume path clearly unavailable (not set up, aria-disabled)", "Not available" in pg.get_by_test_id("method-resume").inner_text() and pg.get_by_test_id("method-resume").get_attribute("aria-disabled") == "true")
     check("NO file input exists anywhere in onboarding", pg.locator("input[type=file]").count() == 0)
     check("clicking the resume card does nothing", (pg.get_by_test_id("method-resume").click(), pg.get_by_test_id("continue").is_disabled())[1])
     pg.screenshot(path=str(OUT / "05_method_selection_1280.png"))

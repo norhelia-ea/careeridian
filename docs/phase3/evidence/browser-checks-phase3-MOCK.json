@@ -1,0 +1,242 @@
+[
+ {
+  "name": "resume card is enabled when AI is configured",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "manual card is equally available",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "career intent + consent shown before any upload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "analyze disabled until intent+consent+file",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "continue disabled while suggestions not applied",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "still disabled without consent",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "analyze enabled after all three",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "review shows AI label",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "title extracted and editable",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no suggestion chip is auto-selected",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "missing info listed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "step 3 prefilled with edited value",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "years computed deterministically (2012-present, year-only dates counted as whole years = 15)",
+  "ok": true,
+  "detail": "15"
+ },
+ {
+  "name": "only the selected help topic carried over",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "availability still requires explicit input",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no JS errors (A)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "[rate limit] clear fallback message, labelled rule-based",
+  "ok": true,
+  "detail": "The AI provider is busy right now. Rule-based suggestions are shown instead; you can try a"
+ },
+ {
+  "name": "[rate limit] manual path continues with the name kept",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "[invalid response] clear fallback message, labelled rule-based",
+  "ok": true,
+  "detail": "The AI returned something we could not safely use. Rule-based suggestions are shown instea"
+ },
+ {
+  "name": "[invalid response] manual path continues with the name kept",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "[bad key] clear fallback message, labelled rule-based",
+  "ok": true,
+  "detail": "The AI provider rejected the configured key. Rule-based suggestions are shown instead. Not"
+ },
+ {
+  "name": "[bad key] manual path continues with the name kept",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fake.pdf: understandable error",
+  "ok": true,
+  "detail": "Only PDF and DOCX files are supported. Build manually instead"
+ },
+ {
+  "name": "scanned.pdf: understandable error",
+  "ok": true,
+  "detail": "No selectable text was found (it may be a scanned image). OCR is not available i"
+ },
+ {
+  "name": "manual path after unreadable file",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "ES: consent copy in Spanish",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "goal from chosen intent prefilled (no AI guess)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "student: rule-based label before any AI call",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no AI call on page load/navigation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "student: label switches to Live AI after explicit click",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "student: insight shows rank, rating note and explanation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "exactly one provider call for one click",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "name": "second click served from cache (no new provider call)",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "reload does not trigger a call and resets to rule-based label",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no JS errors (E student)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "provider failure: rule-based fallback label + message, queue still usable",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invalid structured response is rejected with fallback (professional)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "professional perspective, Spanish interface labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no JS errors (E pro)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "mobile 390px: no horizontal overflow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: no AI call until the person asks",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: rule-based questions remain available",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: 3 questions with rationale, labelled Live AI",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: one provider call",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: generate again is served from cache",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "coach: result tied to language (ES shows no stale EN result)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no JS errors (F)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "coach failure: labelled rule-based fallback, deterministic questions still shown",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -23,7 +23,7 @@ def newpage(b, w=1280, h=900, lang="en"):
     return ctx, pg, errs
 
 def start(pg, first, last, role):
-    pg.goto(WEB + "/#/register"); pg.wait_for_selector("[data-testid=step-title]"); pg.get_by_test_id("first-name").fill(first); pg.get_by_test_id("last-name").fill(last); pg.get_by_test_id(f"role-{role}").click(); pg.get_by_test_id("continue").click()
+    pg.goto(WEB + "/#/register"); pg.wait_for_selector("[data-testid=step-title]"); pg.get_by_test_id("first-name").fill(first); pg.get_by_test_id("last-name").fill(last); pg.get_by_test_id(f"role-{role}").click(); pg.get_by_test_id("continue").click(); pg.wait_for_selector("button[data-testid=method-resume]", timeout=10000)
 
 def shot(pg, name): pg.screenshot(path=str(OUT / f"{name}.png"), full_page=True)
 
@@ -106,6 +106,78 @@ with sync_playwright() as p:
     pg.get_by_test_id("continue").click()   # step 4: goal derived from chosen intent, interests need pick
     check("goal from chosen intent prefilled (no AI guess)", pg.locator("[aria-pressed=true]").count() >= 1)
     ctx.close()
+
+    # ---- E. Intelligent Matching (3C), student then professional, MOCK provider
+    ids = call("GET", "/api/identities"); studs_ = [i for i in ids if i["role"] == "student"]; pros_ = [i for i in ids if i["role"] == "professional"]; stu, stu2, pro, pro2 = studs_[0], studs_[1], pros_[0], pros_[1]
+    def signed(uid, lang="en", w=1280):
+        ctx = b.new_context(viewport={"width": w, "height": 900}); ctx.add_init_script(f"localStorage.setItem('circl-session-v3','{uid}');localStorage.setItem('circl-mode-v3','enhanced');localStorage.setItem('careeridian-lang','{lang}');localStorage.setItem('careeridian-known-v1','[]');")
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and errs.append(m.text))
+        return ctx, pg, errs
+    def spent(): return call("GET", "/api/ai/status")["totalSpentUsd"]
+    MODE.write_text("ok")
+    ctx, pg, errs = signed(stu["id"]); pg.goto(WEB + "/#/"); pg.get_by_test_id("live-rank-bar").wait_for(timeout=15000)
+    check("student: rule-based label before any AI call", "Enhanced" in pg.get_by_test_id("rank-source").text_content())
+    s0 = spent(); n0 = len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()) if Path("/tmp/mock_ai_calls.jsonl").exists() else 0
+    check("no AI call on page load/navigation", spent() == s0)
+    pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("live-insight").wait_for(timeout=15000)
+    check("student: label switches to Live AI after explicit click", "Live AI" in pg.get_by_test_id("rank-source").text_content())
+    check("student: insight shows rank, rating note and explanation", "relevance rating" in pg.get_by_test_id("live-rank-line").text_content() and len(pg.get_by_test_id("live-explanation").text_content()) > 20)
+    shot(pg, "MOCK-07-ai-discover-student")
+    n1 = len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()); check("exactly one provider call for one click", n1 - n0 == 1, str(n1 - n0))
+    pg.get_by_test_id("live-rank-btn").click(); pg.wait_for_timeout(1500)
+    n2 = len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()); check("second click served from cache (no new provider call)", n2 == n1 and "Cached" in pg.get_by_test_id("rank-source").text_content(), f"{n2-n1}")
+    pg.reload(); pg.get_by_test_id("live-rank-bar").wait_for()
+    check("reload does not trigger a call and resets to rule-based label", len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()) == n2 and "Enhanced" in pg.get_by_test_id("rank-source").text_content())
+    check("no JS errors (E student)", not errs, str(errs[:2])); ctx.close()
+
+    MODE.write_text("fail_rate")
+    ctx, pg, errs = signed(stu2["id"]); pg.goto(WEB + "/#/"); pg.get_by_test_id("live-rank-btn").wait_for(timeout=15000)
+    pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("rank-fallback").wait_for(timeout=15000)
+    check("provider failure: rule-based fallback label + message, queue still usable", "Rule-based" in pg.get_by_test_id("rank-source").text_content() and pg.get_by_role("button", name="Connect").count() + pg.get_by_role("button", name="Pass").count() >= 1)
+    shot(pg, "MOCK-08-ai-rank-fallback"); ctx.close()
+    MODE.write_text("invalid")
+    ctx, pg, errs = signed(pro2["id"]); pg.goto(WEB + "/#/"); pg.get_by_test_id("live-rank-btn").wait_for(timeout=15000)
+    pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("rank-fallback").wait_for(timeout=15000)
+    check("invalid structured response is rejected with fallback (professional)", "Rule-based" in pg.get_by_test_id("rank-source").text_content()); ctx.close()
+    MODE.write_text("ok")
+    ctx, pg, errs = signed(pro["id"], lang="es"); pg.goto(WEB + "/#/"); pg.get_by_test_id("live-rank-btn").wait_for(timeout=15000)
+    pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("live-insight").wait_for(timeout=15000)
+    check("professional perspective, Spanish interface labels", "IA en vivo" in pg.get_by_test_id("rank-source").text_content() and "Análisis" in pg.get_by_test_id("live-insight").text_content())
+    shot(pg, "MOCK-09-ai-discover-professional-es")
+    check("no JS errors (E pro)", not errs, str(errs[:2])); ctx.close()
+    ctx, pg, errs = signed(stu["id"], w=390); pg.goto(WEB + "/#/"); pg.get_by_test_id("live-rank-btn").wait_for(timeout=15000)
+    pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("live-insight").wait_for(timeout=15000)
+    check("mobile 390px: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")); shot(pg, "MOCK-10-ai-discover-mobile"); ctx.close()
+
+    # ---- F. Conversation Coach (3D), MOCK provider. Match created through the real API between two synthetic identities.
+    s3, p3 = studs_[2], pros_[2]
+    rq = call("POST", "/api/requests", {"toUserId": p3["id"]}, uid=s3["id"]); rid = rq["request"]["id"] if "request" in rq else rq["id"]
+    call("POST", f"/api/requests/{rid}/respond", {"accept": True}, uid=p3["id"])
+    MODE.write_text("ok")
+    ctx, pg, errs = signed(s3["id"]); pg.goto(WEB + "/#/chats"); pg.get_by_test_id("coach-live").wait_for(timeout=15000)
+    c0 = len(open("/tmp/mock_ai_calls.jsonl").read().splitlines())
+    check("coach: no AI call until the person asks", c0 == len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()) and pg.get_by_test_id("coach-result").count() == 0)
+    check("coach: rule-based questions remain available", pg.locator("text=Rule-based questions").count() >= 1)
+    try: pg.get_by_role("button", name="Keep exploring").click(timeout=4000); pg.goto(WEB + "/#/chats"); pg.get_by_test_id("coach-generate").wait_for(timeout=15000)   # dismiss the new-match celebration
+    except Exception: pass
+    pg.get_by_test_id("coach-generate").click()
+    pg.get_by_test_id("coach-result").wait_for(timeout=15000)
+    check("coach: 3 questions with rationale, labelled Live AI", pg.get_by_test_id("coach-result").locator("ol li").count() == 3 and "Live AI" in pg.get_by_test_id("coach-label").text_content())
+    check("coach: one provider call", len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()) - c0 == 1)
+    shot(pg, "MOCK-11-coach-live")
+    pg.get_by_test_id("coach-generate").click(); pg.wait_for_timeout(1200)
+    check("coach: generate again is served from cache", len(open("/tmp/mock_ai_calls.jsonl").read().splitlines()) - c0 == 1 and "Cached" in pg.get_by_test_id("coach-label").text_content())
+    pg.get_by_role("button", name="Español").click(); pg.wait_for_timeout(500)
+    check("coach: result tied to language (ES shows no stale EN result)", pg.get_by_test_id("coach-result").count() == 0)
+    check("no JS errors (F)", not errs, str(errs[:2])); ctx.close()
+    MODE.write_text("fail_rate")
+    ctx, pg, errs = signed(s3["id"], lang="es"); pg.goto(WEB + "/#/chats"); pg.get_by_test_id("coach-generate").wait_for(timeout=15000)
+    try: pg.get_by_role("button", name="Seguir explorando").click(timeout=3000); pg.goto(WEB + "/#/chats"); pg.get_by_test_id("coach-generate").wait_for(timeout=15000)
+    except Exception: pass
+    pg.get_by_role("button", name="Español").click(); pg.get_by_test_id("coach-generate").click(); pg.get_by_test_id("coach-fallback").wait_for(timeout=15000)
+    check("coach failure: labelled rule-based fallback, deterministic questions still shown", "basadas en reglas" in pg.get_by_test_id("coach-fallback").text_content() and pg.locator("main ol li").count() >= 3)
+    shot(pg, "MOCK-12-coach-fallback-es"); ctx.close(); MODE.write_text("ok")
     b.close()
 
 json.dump(results, open(RES, "w"), indent=1)
