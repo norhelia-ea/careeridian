@@ -12,3 +12,4 @@ backend/*.db-shm
 *.db-wal
 *.db-shm
 phase2-private/
+backups-private/
