@@ -1,0 +1,38 @@
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body, #root { height: 100%; }
+body { @apply bg-canvas text-midnight font-sans antialiased; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #6850C9; outline-offset: 2px; border-radius: 12px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-lavender text-white shadow-soft hover:bg-lavender-dark hover:-translate-y-px; }
+  .btn-ghost { @apply btn border border-lavender-soft bg-white text-midnight hover:bg-cloud; }
+  .btn-sage { @apply btn bg-sage text-midnight hover:brightness-95; }
+  .card { @apply rounded-card bg-white p-6 shadow-soft border border-line; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-lavender-soft px-3.5 py-1.5 text-xs font-semibold text-lavender-dark; }
+  .chip-plain { @apply inline-flex items-center gap-1.5 rounded-full border border-lavender-soft bg-white px-3.5 py-1.5 text-xs font-semibold text-midnight; }
+  .label { @apply text-[11px] font-bold uppercase tracking-wider text-muted; }
+  .field { @apply w-full rounded-tile border border-lavender-soft bg-white px-4 py-3 text-sm text-midnight placeholder:text-muted/70; }
+}
+
+@keyframes pop { 0% { transform: scale(.85); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1 } 100% { transform: translateY(420px) rotate(540deg); opacity: 0 } }
+@keyframes slideIn { 0% { transform: translateX(16px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+.pop { animation: pop .35s ease-out both; }
+.slide-in { animation: slideIn .3s ease-out both; }
+.confetti { position: absolute; top: 0; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: fall 1.7s ease-out 1 both; }
+@keyframes leavePass { to { transform: translateX(-28px) scale(.98); opacity: 0 } }
+@keyframes leaveConnect { to { transform: translateY(-14px) scale(.97); opacity: 0 } }
+.leave-pass { animation: leavePass .25s ease-in forwards; }
+.leave-connect { animation: leaveConnect .25s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) { .pop, .slide-in, .confetti, .leave-pass, .leave-connect { animation: none; } .confetti { display: none; } }
