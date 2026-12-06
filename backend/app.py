@@ -406,7 +406,7 @@ def pro_out(r: sqlite3.Row, synthetic: bool = False, photo: int = 0) -> dict:
 
 def request_out(r: sqlite3.Row) -> dict:
     return {"id": r["id"], "studentId": r["student_id"], "proId": r["pro_id"], "initiatedBy": r["initiated_by"], "status": r["status"],
-            "mode": r["mode"], "demoSeed": bool(r["demo_seed"]), "simulated": bool(r["simulated_response"]), "createdAt": r["created_at"], "respondedAt": r["responded_at"]}
+            "mode": r["mode"], "rankMethod": r["rank_method"], "rankPosition": r["rank_position"], "demoSeed": bool(r["demo_seed"]), "simulated": bool(r["simulated_response"]), "createdAt": r["created_at"], "respondedAt": r["responded_at"]}
 
 
 def match_out(r: sqlite3.Row) -> dict:
@@ -700,9 +700,14 @@ def discover(who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_
 
 # ---------------------------------------------------------------- routes: requests & matches
 
+RANK_METHODS = {"baseline", "enhanced", "live_ai", "cached_ai", "rule_based_fallback"}
+
+
 class RequestIn(BaseModel):
     toUserId: str
     mode: str = "baseline"
+    rankMethod: Optional[str] = None      # what the sender's list was ordered by (reported by the client; AI claims are checked against the ledger)
+    rankPosition: Optional[int] = None
 
 
 @app.post("/api/requests", status_code=201)
@@ -728,9 +733,13 @@ def create_request(body: RequestIn, who: Actor = Depends(actor), con: sqlite3.Co
     if pro_at_capacity(con, pid):
         raise HTTPException(409, "This professional has reached their monthly capacity")
     rid = new_id("r")
-    con.execute("INSERT INTO connection_requests (id, student_id, pro_id, initiated_by, status, mode, created_at) VALUES (?,?,?,?,?,?,?)",
-                (rid, sid, pid, who.role, "pending", mode, now_ms()))
-    log_event(con, who.id, who.role, "connection_requested", mode, {"proId": pid, "studentId": sid})
+    rm = body.rankMethod if body.rankMethod in RANK_METHODS else None
+    if rm in ("live_ai", "cached_ai") and not con.execute("SELECT 1 FROM ai_usage WHERE user_id = ? AND feature = 'matching' AND status IN ('ok','cache_hit') LIMIT 1", (who.id,)).fetchone():
+        rm = "unverified"      # the client claimed AI ordering but the server never served this user an AI ranking
+    rp = body.rankPosition if isinstance(body.rankPosition, int) and 1 <= body.rankPosition <= 500 else None
+    con.execute("INSERT INTO connection_requests (id, student_id, pro_id, initiated_by, status, mode, rank_method, rank_position, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (rid, sid, pid, who.role, "pending", mode, rm, rp, now_ms()))
+    log_event(con, who.id, who.role, "connection_requested", mode, {"proId": pid, "studentId": sid, "rankMethod": rm, "rankPosition": rp})
     notify(con, target["id"], "request_received", rid, {"fromId": who.id})
     return {"request": request_out(con.execute("SELECT * FROM connection_requests WHERE id = ?", (rid,)).fetchone()), "match": None, "mutual": False}
 

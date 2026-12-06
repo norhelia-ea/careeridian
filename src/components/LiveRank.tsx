@@ -2,7 +2,7 @@
 // re-orders a bounded shortlist of people already in that queue and explains why. It never connects, requests, schedules or changes anything.
 import { Loader2, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AIStatus, RankItem, RankResult } from "../api";
+import type { AIStatus, RankItem, RankMethod, RankResult } from "../api";
 import { api } from "../api";
 import { useI18n } from "../lib/i18n";
 
@@ -10,7 +10,7 @@ const SHORTLIST = 10;
 type Ok = Extract<RankResult, { available: true }>;
 const sig = (x: unknown) => { const s = JSON.stringify(x); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); };
 
-export function useLiveRank<T>(items: T[], getId: (t: T) => string, uid: string, me: unknown, filterSig: string, baseLabel: string, onEvent?: (type: string, payload: Record<string, unknown>) => void) {
+export function useLiveRank<T>(items: T[], getId: (t: T) => string, uid: string, me: unknown, filterSig: string, baseLabel: string, baseMethod: "baseline" | "enhanced", onEvent?: (type: string, payload: Record<string, unknown>) => void) {
   const { t, lang } = useI18n();
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [phase, setPhase] = useState<"idle" | "loading">("idle");
@@ -60,7 +60,9 @@ export function useLiveRank<T>(items: T[], getId: (t: T) => string, uid: string,
       {failed && <p role="alert" className="w-full rounded-tile bg-peach/60 p-2 text-xs font-semibold" data-testid="rank-fallback">{failed.message} {t("lr.fallbackNote")}</p>}
     </div>
   );
-  return { view, bar, itemFor, live };
+  // What actually ordered the list on screen right now (recorded with a connection request for attribution).
+  const method: RankMethod = live ? (live.label === "cached_ai" ? "cached_ai" : "live_ai") : failed ? "rule_based_fallback" : baseMethod;
+  return { view, bar, itemFor, live, method };
 }
 
 export function LiveInsight({ item, total, cached }: { item: RankItem; total: number; cached: boolean }) {

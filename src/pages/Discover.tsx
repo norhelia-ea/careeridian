@@ -56,7 +56,7 @@ function StudentDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const pro = current?.pro; if (!pro) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: pro.id });
-    else { const r = await dispatch({ t: "connect", targetId: pro.id }); if (r.ok && !r.mutual) setSent(pro.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: pro.id, rankMethod: live.method, rankPosition: 1 }); if (r.ok && !r.mutual) setSent(pro.firstName); }
   });
 
   const candidates = useMemo(() => state.pros.filter((p) => state.eligible.includes(p.id)), [state.pros, state.eligible]);
@@ -68,7 +68,7 @@ function StudentDiscover() {
     (!filters.availability || (filters.availability === "weekdays" && pro.availabilityDays.some((d) => d >= 1 && d <= 5))) &&
     (!filters.price || (filters.price === "free" ? pro.price === 0 : pro.price > 0))), [me, candidates, state.mode, filters]);
   const { t } = useI18n();
-  const live = useLiveRank(base, (x) => x.pro.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"));
+  const live = useLiveRank(base, (x) => x.pro.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"), state.mode === "baseline" ? "baseline" : "enhanced");
   const queue = live.view;
 
   const current = queue[0];
@@ -116,7 +116,7 @@ function ProDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const s = current?.student; if (!s) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: s.id });
-    else { const r = await dispatch({ t: "connect", targetId: s.id }); if (r.ok && !r.mutual) setSent(s.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: s.id, rankMethod: live.method, rankPosition: 1 }); if (r.ok && !r.mutual) setSent(s.firstName); }
   });
 
   const candidates = useMemo(() => state.students.filter((s) => state.eligible.includes(s.id)), [state.students, state.eligible]);
@@ -125,7 +125,7 @@ function ProDiscover() {
     (!filters.interest || s.interests.includes(filters.interest)) &&
     (!filters.background || s.backgroundField === filters.background)), [me, candidates, state.mode, filters]);
   const { t } = useI18n();
-  const live = useLiveRank(base, (x) => x.student.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"));
+  const live = useLiveRank(base, (x) => x.student.id, me.id, me, JSON.stringify(filters), state.mode === "baseline" ? t("label.baseline") : t("label.enhanced"), state.mode === "baseline" ? "baseline" : "enhanced");
   const queue = live.view;
 
   const current = queue[0];

@@ -65,6 +65,8 @@ export type RequestStatus = "pending" | "accepted" | "passed";
 
 export interface ConnectionRequest {
   id: string;
+  rankMethod?: string | null;      // what ordered the sender's list: baseline | enhanced | live_ai | cached_ai | rule_based_fallback | unverified | null
+  rankPosition?: number | null;
   studentId: string;
   proId: string;
   initiatedBy: Role;

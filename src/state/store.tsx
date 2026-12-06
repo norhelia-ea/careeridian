@@ -1,7 +1,7 @@
 // API-backed store. The database is the source of truth; the browser keeps only the chosen demo identity (circl-session-v3),
 // the recommendation mode and the demo-mode switch. Every action calls the API, then re-fetches the user's snapshot.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, type ProInput, type StudentInput } from "../api";
+import { api, ApiError, type ProInput, type RankMethod, type StudentInput } from "../api";
 import { describeNotification } from "../lib/notifications";
 import type { AppEvent, Booking, EventType, Person, Professional, RecMode, Role, Snapshot, Student, Survey } from "../types";
 
@@ -25,7 +25,7 @@ export type Action =
   | { t: "viewed"; targetId: string }
   | { t: "pass"; targetId: string }
   | { t: "save"; targetId: string }
-  | { t: "connect"; targetId: string }
+  | { t: "connect"; targetId: string; rankMethod?: RankMethod; rankPosition?: number }
   | { t: "respond"; requestId: string; accept: boolean }
   | { t: "simulate"; requestId: string; accept: boolean }
   | { t: "markRead"; ids?: string[]; all?: boolean }
@@ -196,7 +196,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       case "pass": return (await run(() => api.pass(u, a.targetId, mode))).res;
       case "save": return (await run(() => api.toggleSave(u, a.targetId, mode))).res;
       case "connect": {
-        const { r, res } = await run(() => api.connect(u, a.targetId, mode));
+        const { r, res } = await run(() => api.connect(u, a.targetId, mode, a.rankMethod ? { rankMethod: a.rankMethod, rankPosition: a.rankPosition ?? 1 } : undefined));
         return res.ok ? { ok: true, mutual: r?.mutual } : res;
       }
       case "respond": return (await run(() => api.respond(u, a.requestId, a.accept, mode))).res;

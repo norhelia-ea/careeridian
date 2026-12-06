@@ -55,6 +55,8 @@ def migrate(con: sqlite3.Connection) -> list[str]:
         ("bookings", "price", "INTEGER"),
         ("connection_requests", "simulated_response", "INTEGER NOT NULL DEFAULT 0"),
         ("evaluation_events", "simulated", "INTEGER NOT NULL DEFAULT 0"),
+        ("connection_requests", "rank_method", "TEXT"),      # Phase 3: ordering method behind the list the sender was looking at (NULL = unknown/older)
+        ("connection_requests", "rank_position", "INTEGER"),  # 1-based position of the target in that list
     ]
     for table, col, ddl in wanted:
         if col not in _columns(con, table):

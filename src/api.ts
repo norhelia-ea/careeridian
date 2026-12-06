@@ -1,6 +1,8 @@
 // Thin client for the Careeridian FastAPI backend. Identity = X-User-Id header (local demo identities, NOT secure authentication).
 import type { Booking, ConnectionRequest, Match, Professional, Snapshot, Student, Identity } from "./types";
 
+export type RankMethod = "baseline" | "enhanced" | "live_ai" | "cached_ai" | "rule_based_fallback";
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
@@ -85,7 +87,7 @@ export const api = {
   },
   deletePhoto: (u: string) => call<{ ok: true; photo: number }>("DELETE", "/api/profile/photo", { userId: u }),
   updateProfile: (u: string, patch: Record<string, unknown>) => call<{ ok: true }>("PUT", "/api/profile", { body: patch, userId: u }),
-  connect: (u: string, toUserId: string, mode: string) => call<{ request: ConnectionRequest; match: Match | null; mutual: boolean }>("POST", "/api/requests", { body: { toUserId, mode }, userId: u }),
+  connect: (u: string, toUserId: string, mode: string, attr?: { rankMethod: RankMethod; rankPosition: number }) => call<{ request: ConnectionRequest; match: Match | null; mutual: boolean }>("POST", "/api/requests", { body: { toUserId, mode, ...(attr ?? {}) }, userId: u }),
   respond: (u: string, id: string, accept: boolean, mode: string) => call<{ ok: true; match: Match | null }>("POST", `/api/requests/${id}/respond`, { body: { accept, mode }, userId: u }),
   celebrated: (u: string, matchId: string) => call<{ ok: true }>("POST", `/api/matches/${matchId}/celebrated`, { userId: u }),
   regen: (u: string, matchId: string, mode: string) => call<{ ok: true }>("POST", `/api/matches/${matchId}/regen?mode=${mode}`, { userId: u }),

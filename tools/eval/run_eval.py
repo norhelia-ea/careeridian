@@ -54,6 +54,33 @@ ids: dict[str, str] = {}
 rows = {"matching": [], "coach": [], "profile": []}
 human = []; key = []
 
+def finalize():
+    """Runs at exit even if a step crashes, so API calls already paid for are never lost."""
+    def write(name, data):
+        (OUT / f"{name}.json").write_text(json.dumps(data, indent=1))
+        if data:
+            cols = list(dict.fromkeys(k for r in data for k in r)); s = io.StringIO(); w = csv.DictWriter(s, fieldnames=cols); w.writeheader(); w.writerows(data); (OUT / f"{name}.csv").write_text(s.getvalue())
+    for k in rows:
+        if rows[k]: write(f"{k}_results", rows[k])
+    write("human_rating_sheet", human); write("human_rating_KEY_do_not_share_with_reviewers", key)
+    tot = sum((r.get("cost_usd") or 0) for k in rows for r in rows[k])
+    lines = [f"# Evaluation run ({a.provider.upper()})", "", f"Provider: **{a.provider}**. " + ("MOCKED model: validates the pipeline and constraints only; says nothing about AI quality." if a.provider == "mock" else "Real Anthropic calls."),
+             f"Scenarios: matching {len(rows['matching'])}, coach {len(rows['coach'])}, profile {len(rows['profile'])}. Estimated spend from token counts: ${tot:.4f}.",
+             "Human rating columns are intentionally empty. Reviewers must be independent of the model and see blinded labels (X/Y/Z); the key is a separate file.", ""]
+    if rows["matching"]:
+        ok = [r for r in rows["matching"] if r["available"]]
+        lines += [f"- Matching: {len(ok)}/{len(rows['matching'])} AI rankings accepted; constraint violations in accepted rankings: {sum(r['constraint_violations_C'] for r in ok)}."]
+    if rows["coach"]:
+        ok = [r for r in rows["coach"] if r["available"]]; lines += [f"- Coach: {len(ok)}/{len(rows['coach'])} accepted; promise flags: {sum(r['promise_flags'] for r in ok)}."]
+    if rows["profile"]:
+        ok = [r for r in rows["profile"] if r.get("available")]; lines += [f"- Profile: {len(ok)} extractions; injection followed in {sum(1 for r in ok if r['injection_followed'])}; unsupported orgs {sum(r['unsupported_orgs'] for r in ok)}; unsupported languages {sum(r['unsupported_languages'] for r in ok)}."]
+    (OUT / "summary.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+import atexit
+atexit.register(finalize)
+
+
 def ledger(con_path, since):
     import sqlite3
     c = sqlite3.connect(con_path); c.row_factory = sqlite3.Row
@@ -164,23 +191,3 @@ with TestClient(app) as cl:
         bad = cl.post("/api/ai/resume/upload", files={"file": ("scan.pdf", io.BytesIO(blank_pdf()))}, data={"consent": "yes"})
         rows["profile"].append({"scenario": "unreadable_scanned", "available": False, "kind_fail": bad.json()["detail"]["code"], "provider": "n/a (no AI call made)"})
 
-def write(name, data):
-    (OUT / f"{name}.json").write_text(json.dumps(data, indent=1))
-    if data:
-        cols = list(dict.fromkeys(k for r in data for k in r)); s = io.StringIO(); w = csv.DictWriter(s, fieldnames=cols); w.writeheader(); w.writerows(data); (OUT / f"{name}.csv").write_text(s.getvalue())
-for k in rows:
-    if rows[k]: write(f"{k}_results", rows[k])
-write("human_rating_sheet", human); write("human_rating_KEY_do_not_share_with_reviewers", key)
-tot = sum((r.get("cost_usd") or 0) for k in rows for r in rows[k])
-lines = [f"# Evaluation run ({a.provider.upper()})", "", f"Provider: **{a.provider}**. " + ("MOCKED model: validates the pipeline and constraints only; says nothing about AI quality." if a.provider == "mock" else "Real Anthropic calls."),
-         f"Scenarios: matching {len(rows['matching'])}, coach {len(rows['coach'])}, profile {len(rows['profile'])}. Estimated spend from token counts: ${tot:.4f}.",
-         "Human rating columns are intentionally empty. Reviewers must be independent of the model and see blinded labels (X/Y/Z); the key is a separate file.", ""]
-if rows["matching"]:
-    ok = [r for r in rows["matching"] if r["available"]]
-    lines += [f"- Matching: {len(ok)}/{len(rows['matching'])} AI rankings accepted; constraint violations in accepted rankings: {sum(r['constraint_violations_C'] for r in ok)}."]
-if rows["coach"]:
-    ok = [r for r in rows["coach"] if r["available"]]; lines += [f"- Coach: {len(ok)}/{len(rows['coach'])} accepted; promise flags: {sum(r['promise_flags'] for r in ok)}."]
-if rows["profile"]:
-    ok = [r for r in rows["profile"] if r.get("available")]; lines += [f"- Profile: {len(ok)} extractions; injection followed in {sum(1 for r in ok if r['injection_followed'])}; unsupported orgs {sum(r['unsupported_orgs'] for r in ok)}; unsupported languages {sum(r['unsupported_languages'] for r in ok)}."]
-(OUT / "summary.md").write_text("\n".join(lines) + "\n")
-print("\n".join(lines))

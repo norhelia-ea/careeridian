@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS connection_requests (
   mode          TEXT NOT NULL DEFAULT 'baseline',
   demo_seed     INTEGER NOT NULL DEFAULT 0,
   simulated_response INTEGER NOT NULL DEFAULT 0,  -- 1 = answered by the demo-only simulator (synthetic professional), never by a person
+  rank_method   TEXT,                             -- baseline | enhanced | live_ai | cached_ai | rule_based_fallback | unverified | NULL (older rows / not from a ranked list)
+  rank_position INTEGER,
   created_at    INTEGER NOT NULL,
   responded_at  INTEGER,
   CHECK (student_id <> pro_id),
