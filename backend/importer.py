@@ -8,6 +8,8 @@ Guarantees: the whole file is validated before anything is written; any rejectio
 (is_synthetic = 0, ids starting with "u-") can never be inserted, updated or deleted; requests, matches, bookings, saves, passes and
 evaluation history are never deleted or modified; repeating an import changes nothing (no duplicates).
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re
