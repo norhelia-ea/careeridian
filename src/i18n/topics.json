@@ -1,0 +1,138 @@
+{
+ "fin-careers": {
+  "en": "Financial services careers",
+  "es": "Carreras en servicios financieros"
+ },
+ "risk-comp": {
+  "en": "Risk management and compliance",
+  "es": "Gestión de riesgos y cumplimiento normativo"
+ },
+ "invest": {
+  "en": "Investment and portfolio supervision",
+  "es": "Supervisión de inversiones y portafolios"
+ },
+ "biz-analytics": {
+  "en": "Business analytics careers",
+  "es": "Carreras en analítica de negocios"
+ },
+ "data-story": {
+  "en": "Data storytelling for business decisions",
+  "es": "Contar historias con datos para decisiones de negocio"
+ },
+ "data-portfolio": {
+  "en": "Building a data portfolio",
+  "es": "Construir un portafolio de datos"
+ },
+ "ai-biz": {
+  "en": "Applied AI in business",
+  "es": "IA aplicada a los negocios"
+ },
+ "ai-fin": {
+  "en": "AI in financial services",
+  "es": "IA en servicios financieros"
+ },
+ "gov-ai": {
+  "en": "AI governance and responsible use",
+  "es": "Gobernanza de IA y uso responsable"
+ },
+ "marketing": {
+  "en": "Marketing careers",
+  "es": "Carreras en marketing"
+ },
+ "mkt-analytics": {
+  "en": "Marketing analytics",
+  "es": "Analítica de marketing"
+ },
+ "product": {
+  "en": "Product management careers",
+  "es": "Carreras en gestión de producto"
+ },
+ "consulting": {
+  "en": "Consulting careers",
+  "es": "Carreras en consultoría"
+ },
+ "case-prep": {
+  "en": "Case interview preparation",
+  "es": "Preparación para entrevistas de caso"
+ },
+ "health": {
+  "en": "Healthcare careers",
+  "es": "Carreras en el sector salud"
+ },
+ "edu-research": {
+  "en": "Education and research careers",
+  "es": "Carreras en educación e investigación"
+ },
+ "startup": {
+  "en": "Entrepreneurship and startups",
+  "es": "Emprendimiento y startups"
+ },
+ "tech": {
+  "en": "Technology careers",
+  "es": "Carreras en tecnología"
+ },
+ "tech-interview": {
+  "en": "Technical interview preparation",
+  "es": "Preparación para entrevistas técnicas"
+ },
+ "leadership": {
+  "en": "Leadership and career growth",
+  "es": "Liderazgo y crecimiento profesional"
+ },
+ "transitions": {
+  "en": "Career transitions",
+  "es": "Transiciones de carrera"
+ },
+ "transferable": {
+  "en": "Transferable skills",
+  "es": "Habilidades transferibles"
+ },
+ "networking": {
+  "en": "Professional networking",
+  "es": "Networking profesional"
+ },
+ "us-market": {
+  "en": "Navigating the U.S. job market",
+  "es": "Cómo moverse en el mercado laboral de EE. UU."
+ },
+ "intl-journey": {
+  "en": "Working in the U.S. as an international professional",
+  "es": "Trabajar en EE. UU. como profesional internacional"
+ },
+ "interviews": {
+  "en": "Interview preparation",
+  "es": "Preparación para entrevistas"
+ },
+ "resume": {
+  "en": "Resume and profile feedback",
+  "es": "Comentarios sobre currículum y perfil"
+ },
+ "explore-paths": {
+  "en": "Exploring career paths",
+  "es": "Explorar caminos profesionales"
+ },
+ "industry-exp": {
+  "en": "Understanding industry expectations",
+  "es": "Entender las expectativas de la industria"
+ },
+ "tech-skills": {
+  "en": "Developing technical skills",
+  "es": "Desarrollar habilidades técnicas"
+ },
+ "comm": {
+  "en": "Professional communication",
+  "es": "Comunicación profesional"
+ },
+ "break-analytics": {
+  "en": "Breaking into analytics roles",
+  "es": "Entrar a roles de analítica"
+ },
+ "biz-mgmt": {
+  "en": "Business and management careers",
+  "es": "Carreras en negocios y gestión"
+ },
+ "finance-careers": {
+  "en": "Careers in finance",
+  "es": "Carreras en finanzas"
+ }
+}

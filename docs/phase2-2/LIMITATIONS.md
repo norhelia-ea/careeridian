@@ -1,0 +1,13 @@
+# Known limitations
+- **Not secure authentication.** Anyone using the same browser/computer who knows (or guesses) a registered first name can open that local profile via Sign In. There are no passwords, sessions, rate limiting or lockout. Identity is still the `X-User-Id` header.
+- **API still exposes identities.** `/api/identities` and the bootstrap snapshot still include registered people (first name + role + id) because earlier tests and screens use them. The UI never shows them, but a person with API access can read them. A production system needs real auth and per-user scoping before this is acceptable.
+- **Sign In lookup is first-name based.** Common names return several matches (up to 5; last name narrows them). `lastName` is only compared when both sides have one.
+- **Known-profile list is per browser** (`careeridian-known-v1`). Clearing site data forgets it; the lookup still works.
+- **Spanish is partial.** Covered: landing, account menu, Sign In, demo picker, onboarding shell/steps, topic suggestions. English only: the shared language/availability pickers, vocabulary cards (goals, industries), the app pages after sign-in.
+- **Logo resolution** is limited to the supplied crop; a vector/high-resolution source was not provided. The white wordmark is a recolour of that artwork, not a redesign.
+- **Draft not persisted**: reloading mid-onboarding discards unsaved answers (nothing is saved server-side until the last step).
+- **Resume-assisted onboarding does not exist** (flag off, no code path that reads files).
+- **Suggestions are keyword rules**, so they can miss unusual phrasing and can over-suggest on broad words. They are labelled as ideas, not verified expertise.
+- **Browser checks ran in the cloud workspace** (headless Chromium, temporary database). The Mac VM has no browser, so UI checks have not been run on the owner's computer; see RUN_LOCALLY.md to repeat them.
+- **Mac VM**: `tools/check_suggestions.mjs` could not run there (bundler binary incompatible with the VM); it passed in the cloud workspace.
+- Instrumentation is local storage in SQLite only; no analytics service, and no conversion rates are computed.

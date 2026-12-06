@@ -34,6 +34,11 @@ EVENT_TYPES = {
     "coffee_chat_scheduled", "coffee_chat_rescheduled", "coffee_chat_cancelled", "coffee_chat_completed", "topics_viewed", "topics_regenerated",
     "follow_up_created", "mode_changed", "survey",
 }
+# Phase 2.2 onboarding instrumentation. Payloads are whitelisted below: counts, enums and durations only, never free text.
+ONBOARDING_EVENTS = {"onboarding_started", "onboarding_step_completed", "profile_method_selected", "topic_suggestions_shown", "topic_suggestions_selected",
+                     "topic_custom_added", "registration_completed"}
+ONBOARDING_PAYLOAD_KEYS = {"attempt": "id", "step": "int", "total": "int", "method": ("manual", "resume"), "role": ("student", "professional"),
+                           "shown": "int", "selected": "int", "custom": "int", "durationMs": "int", "lang": ("en", "es")}
 SUGGESTED_SPECIALTIES = ["AI Marketing", "Consumer Insights", "Brand Strategy", "Customer Segmentation", "Growth Marketing", "Marketing Analytics",
                          "Customer Experience", "Generative AI", "Machine Learning", "Business Intelligence", "Financial Analytics", "Risk Management",
                          "ESG and Sustainability", "Entrepreneurship", "Product Strategy", "Digital Transformation", "International Development"]
@@ -146,6 +151,26 @@ def _specialties(vals: list[str]) -> list[str]:
     return out
 
 
+def _topics(vals: list[str], maxn: int = 12, maxlen: int = 80) -> list[str]:
+    """Free-form topic chips (what a student wants to learn about). Trimmed, validated, de-duplicated case-insensitively."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for v in vals:
+        v = re.sub(r"\s+", " ", (v or "")).strip()
+        if not v:
+            continue
+        if len(v) > maxlen:
+            raise ValueError(f"topic too long (max {maxlen} characters)")
+        if re.search(r"[<>\x00-\x1f]", v):
+            raise ValueError("topic contains invalid characters")
+        if v.lower() not in seen:
+            seen.add(v.lower())
+            out.append(v)
+    if len(out) > maxn:
+        raise ValueError(f"too many topics (max {maxn})")
+    return out
+
+
 def _color(uid: str) -> str:
     return PALETTE[sum(ord(c) for c in uid) % len(PALETTE)]
 
@@ -168,12 +193,17 @@ class StudentIn(BaseModel):
     wantsToLearn: str = Field(default="", max_length=300)
     networkingObjectives: str = Field(default="", max_length=500)
     specialties: list[str] = []
+    learnTopics: list[str] = []
     languages: list[str] = Field(min_length=1)
     preferredLanguage: str = ""
     preferSameLanguage: bool = False
     availabilityDays: list[int] = []
     timeWindows: list[str] = []
     meetingFormat: str = ""
+
+    @field_validator("learnTopics")
+    @classmethod
+    def _lt(cls, v): return _topics(v)
 
     @field_validator("firstName")
     @classmethod
@@ -312,7 +342,7 @@ class ProIn(BaseModel):
 STUDENT_COLS = {
     "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "university": ("university", "s"), "level": ("level", "s"),
     "fieldOfStudy": ("field_of_study", "s"), "background": ("background", "s"), "backgroundField": ("background_field", "s"),
-    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"),
+    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"), "learnTopics": ("learn_topics", "j"),
     "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"), "preferSameLanguage": ("prefer_same_language", "b"),
     "availabilityDays": ("availability_days", "j"), "timeWindows": ("time_windows", "j"), "meetingFormat": ("meeting_format", "s"),
 }
@@ -353,7 +383,7 @@ def student_out(r: sqlite3.Row, self_view: bool = False, synthetic: bool = False
         "backgroundField": r["background_field"], "interests": jl(r["interests"]), "goals": jl(r["goals"]), "wantsToLearn": r["wants_to_learn"],
         "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]), "preferredLanguage": r["preferred_language"],
         "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]), "timeWindows": jl(r["time_windows"]),
-        "meetingFormat": r["meeting_format"], "specialties": jl(r["specialties"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
+        "meetingFormat": r["meeting_format"], "specialties": jl(r["specialties"]), "learnTopics": jl(r["learn_topics"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
     }
 
 
@@ -471,11 +501,35 @@ def identities(con: sqlite3.Connection = Depends(get_con)):
     return [{"id": r["id"], "role": r["role"], "name": r["display_name"], "synthetic": bool(r["is_synthetic"])} for r in rows]
 
 
+KEY_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+
+
+def _existing_registration(con: sqlite3.Connection, key: Optional[str], role: str) -> Optional[str]:
+    """Idempotent registration: the same key (a double click, a retry, a resubmitted form) always maps to the SAME profile."""
+    if not key:
+        return None
+    if not KEY_RE.match(key):
+        raise HTTPException(422, "Invalid idempotency key")
+    r = con.execute("SELECT k.user_id, u.role FROM registration_keys k JOIN users u ON u.id = k.user_id WHERE k.key = ?", (key,)).fetchone()
+    if r and r["role"] != role:
+        raise HTTPException(409, "That registration key was used for another role")
+    return r["user_id"] if r else None
+
+
+def _remember_key(con: sqlite3.Connection, key: Optional[str], uid: str) -> None:
+    if key:
+        con.execute("INSERT INTO registration_keys (key, user_id, created_at) VALUES (?,?,?)", (key, uid, now_ms()))
+
+
 @app.post("/api/register/student", status_code=201)
-def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con)):
+def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con), x_idempotency_key: Optional[str] = Header(default=None)):
+    prior = _existing_registration(con, x_idempotency_key, "student")
+    if prior:
+        return student_out(con.execute("SELECT * FROM student_profiles WHERE user_id = ?", (prior,)).fetchone(), self_view=True)
     _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)
     uid = new_id("u")
     con.execute("INSERT INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,0,?)", (uid, "student", body.firstName, now_ms()))
+    _remember_key(con, x_idempotency_key, uid)
     d = body.model_dump()
     cols = {c: _val(k, d[f]) for f, (c, k) in STUDENT_COLS.items()}
     cols.update(user_id=uid, avatar_color=_color(uid))
@@ -484,15 +538,80 @@ def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con)
 
 
 @app.post("/api/register/professional", status_code=201)
-def register_professional(body: ProIn, con: sqlite3.Connection = Depends(get_con)):
+def register_professional(body: ProIn, con: sqlite3.Connection = Depends(get_con), x_idempotency_key: Optional[str] = Header(default=None)):
+    prior = _existing_registration(con, x_idempotency_key, "professional")
+    if prior:
+        return pro_out(con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (prior,)).fetchone())
     _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)
     uid = new_id("u")
     con.execute("INSERT INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,0,?)", (uid, "professional", body.firstName, now_ms()))
+    _remember_key(con, x_idempotency_key, uid)
     d = body.model_dump()
     cols = {c: _val(k, d[f]) for f, (c, k) in PRO_COLS.items()}
     cols.update(user_id=uid, avatar_color=_color(uid))
     con.execute(f"INSERT INTO professional_profiles ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", list(cols.values()))
     return pro_out(con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (uid,)).fetchone())
+
+
+class LookupIn(BaseModel):
+    firstName: str = Field(min_length=1, max_length=60)
+    lastName: str = Field(default="", max_length=60)
+
+
+@app.post("/api/signin/lookup")
+def signin_lookup(body: LookupIn, con: sqlite3.Connection = Depends(get_con)):
+    """Returning-user flow of the LOCAL PROTOTYPE. The person types the name they registered with; only exact (case-insensitive) matches of
+    REGISTERED profiles come back, as {id, role, name}. Nothing is listed unless it was typed. This is a convenience lookup, NOT authentication:
+    anyone who knows or guesses a name can open that local profile (see docs/phase2-2). Synthetic demo people are never returned here."""
+    fn, ln = body.firstName.strip().lower(), body.lastName.strip().lower()
+    if not fn:
+        raise HTTPException(422, "firstName required")
+    out = []
+    for r in con.execute("SELECT id, role, display_name FROM users WHERE is_synthetic = 0 AND lower(display_name) = ? ORDER BY created_at", (fn,)):
+        last = con.execute(f"SELECT last_name FROM {'student_profiles' if r['role'] == 'student' else 'professional_profiles'} WHERE user_id = ?", (r["id"],)).fetchone()
+        stored = (last["last_name"] if last else "").strip().lower()
+        if ln and stored and stored != ln:
+            continue
+        out.append({"id": r["id"], "role": r["role"], "name": r["display_name"]})
+        if len(out) >= 5:
+            break
+    return {"matches": out}
+
+
+class OnboardingEventIn(BaseModel):
+    type: str
+    payload: dict = {}
+
+
+def _clean_onboarding_payload(p: dict) -> dict:
+    """Keeps only whitelisted keys with the expected shape. Anything else (free text, names, resume content) is dropped, never stored."""
+    out: dict = {}
+    for k, kind in ONBOARDING_PAYLOAD_KEYS.items():
+        v = p.get(k)
+        if v is None:
+            continue
+        if kind == "id" and isinstance(v, str) and KEY_RE.match(v):
+            out[k] = v
+        elif kind == "int" and isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 86_400_000:
+            out[k] = v
+        elif isinstance(kind, tuple) and v in kind:
+            out[k] = v
+    return out
+
+
+@app.post("/api/onboarding/events", status_code=201)
+def onboarding_event(body: OnboardingEventIn, con: sqlite3.Connection = Depends(get_con), x_user_id: Optional[str] = Header(default=None)):
+    """Registration funnel events. Works before an account exists (no identity), and after it for registration_completed. Never stores free text."""
+    if body.type not in ONBOARDING_EVENTS:
+        raise HTTPException(422, "Unknown onboarding event type")
+    uid, role = None, None
+    if x_user_id:
+        u = con.execute("SELECT id, role, is_synthetic FROM users WHERE id = ?", (x_user_id,)).fetchone()
+        if u and not u["is_synthetic"]:
+            uid, role = u["id"], u["role"]
+    payload = _clean_onboarding_payload(body.payload)
+    log_event(con, uid, role or payload.get("role"), body.type, "baseline", payload)
+    return {"ok": True}
 
 
 @app.get("/api/vocab")

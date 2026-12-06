@@ -47,6 +47,7 @@ export interface Student {
   wantsToLearn: string;
   networkingObjectives: string;
   specialties: string[]; // optional focus areas (suggested + custom); NOT used by baseline or Enhanced Rules scoring
+  learnTopics: string[]; // topics the student wants to learn about (Phase 2.2 chips); NOT used by scoring
   languages: string[];
   preferredLanguage: string; // language preferred for a first coffee chat; "" = no preference
   preferSameLanguage: boolean;

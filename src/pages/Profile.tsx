@@ -2,13 +2,15 @@ import { Bookmark, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { Card, Field, SpecialtiesInput, StudentAvailability, TagInput, toggle } from "../components/forms";
+import { TopicPicker } from "../components/TopicPicker";
+import { suggestForProfessional, suggestForStudent } from "../lib/suggestions";
 import { PhotoManager } from "../components/PhotoManager";
 import { LanguagePrefs } from "../components/LanguagePrefs";
 import { priceLabel } from "../components/ProfileCard";
 import { Empty, OriginTag, PageTitle } from "../components/Shell";
 import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
 import { useSession } from "../state/store";
-import { FIELD_ICON, GOAL_META } from "./Onboarding";
+import { FIELD_ICON, GOAL_META } from "../components/meta";
 import type { Professional, Student } from "../types";
 
 export function Saved() {
@@ -71,6 +73,9 @@ export function Profile() {
   const mine = state.identities.find((i) => i.id === me.id);
   const str = (k: string) => (v[k] as string) ?? "";
   const arr = <T,>(k: string) => (v[k] as T[]) ?? [];
+  const sugg = isStudent
+    ? suggestForStudent({ fieldOfStudy: str("fieldOfStudy"), level: str("level"), backgroundField: str("backgroundField"), interests: arr<string>("interests"), goals: arr<string>("goals"), specialties: arr<string>("specialties"), background: str("background") })
+    : suggestForProfessional({ title: str("title"), industry: str("industry"), field: str("field"), years: (v.years as number) ?? 0, specialties: arr<string>("specialties"), background: str("background"), expertise: arr<string>("expertise"), transitionFrom: arr<string>("transitionFrom") });
   const text = (k: string, label: string, props: { rows?: number; max?: number; hint?: string } = {}) => (
     <Field label={label} hint={props.hint}>{props.rows ? <textarea className="field" rows={props.rows} maxLength={props.max} value={str(k)} onChange={(e) => set({ [k]: e.target.value })} /> : <input className="field" maxLength={props.max} value={str(k)} onChange={(e) => set({ [k]: e.target.value })} />}</Field>
   );
@@ -99,6 +104,7 @@ export function Profile() {
           <div><p className="text-sm font-semibold">Background field</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
           <div><p className="text-sm font-semibold">Career goals</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={g} />)}</div></div>
           <div><p className="text-sm font-semibold">Industry interests</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+          <TopicPicker label="Topics I want to learn about" value={arr<string>("learnTopics")} onChange={(x) => set({ learnTopics: x })} suggestions={sugg} idPrefix="edit-learn" />
           {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
           {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
           <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
@@ -114,8 +120,8 @@ export function Profile() {
           {text("background", "Professional background", { rows: 3, max: 400 })}
           {text("bio", "Short bio", { rows: 2, max: 300 })}
           <TagInput label="Areas of expertise" value={arr<string>("expertise")} onChange={(x) => set({ expertise: x })} />
-          <TagInput label="Topics I can help with" value={arr<string>("canHelp")} onChange={(x) => x.length && set({ canHelp: x })} />
-          <div><p className="text-sm font-semibold">Student interests I’d like to meet</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+          <TopicPicker label="Topics I can help with" value={arr<string>("canHelp")} onChange={(x) => { if (x.length) set({ canHelp: x }); }} suggestions={sugg} idPrefix="edit-help" />
+          <div><p className="text-sm font-semibold">Fields I’d like to connect with students in</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
           <div><p className="text-sm font-semibold">I moved into my field from</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={arr<string>("transitionFrom").includes(b)} onClick={() => set({ transitionFrom: toggle(arr<string>("transitionFrom"), b) })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
           {text("interestedIn", "Who I’d enjoy meeting", { rows: 2, max: 300 })}
           {text("networkingObjectives", "My networking objectives", { rows: 2, max: 500 })}

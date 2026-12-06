@@ -9,6 +9,11 @@ const SESSION_KEY = "circl-session-v3";
 const MODE_KEY = "circl-mode-v3";
 const DEMO_KEY = "careeridian-demo-mode";
 const POLL_MS = 8000;
+// Profiles this browser has opened (id, first name, role only). Powers the "Profiles on this device" list on Sign In; it is NOT a login token.
+const KNOWN_KEY = "careeridian-known-v1";
+export interface KnownProfile { id: string; name: string; role: Role }
+const readKnown = (): KnownProfile[] => { try { const v = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === "string" && typeof x.name === "string") : []; } catch { return []; } };
+const writeKnown = (k: KnownProfile[]) => { try { localStorage.setItem(KNOWN_KEY, JSON.stringify(k.slice(0, 8))); } catch { /* storage blocked */ } };
 
 export interface State extends Snapshot {
   role: Role;
@@ -49,8 +54,10 @@ interface Ctx {
   demoMode: boolean;
   setDemoMode: (on: boolean) => void;
   refresh: () => Promise<void>;
-  registerStudent: (b: StudentInput) => Promise<Result>;
-  registerPro: (b: ProInput) => Promise<Result>;
+  registerStudent: (b: StudentInput, key?: string) => Promise<Result>;
+  registerPro: (b: ProInput, key?: string) => Promise<Result>;
+  known: KnownProfile[];
+  forgetKnown: (id: string) => void;
   signIn: (id: string) => Promise<Result>;
   signOut: () => void;
   resetActivity: () => Promise<Result>;
@@ -242,16 +249,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, []);
 
-  const registerStudent = useCallback(async (b: StudentInput): Promise<Result> => {
-    try { const s = await api.registerStudent(b); await start(s.id); return { ok: true }; }
+  const registerStudent = useCallback(async (b: StudentInput, key?: string): Promise<Result> => {
+    try { const s = await api.registerStudent(b, key); await start(s.id); return { ok: true }; }
     catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Registration failed" }; }
   }, [start]);
-  const registerPro = useCallback(async (b: ProInput): Promise<Result> => {
-    try { const p = await api.registerPro(b); await start(p.id); return { ok: true }; }
+  const registerPro = useCallback(async (b: ProInput, key?: string): Promise<Result> => {
+    try { const p = await api.registerPro(b, key); await start(p.id); return { ok: true }; }
     catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Registration failed" }; }
   }, [start]);
   const signIn = useCallback((id: string) => start(id), [start]);
   const signOut = useCallback(() => { writeSession(null); setUserId(null); setSnap(null); setCelebrate(null); setScheduleFor(null); location.hash = ""; }, []);
+  const [known, setKnown] = useState<KnownProfile[]>(readKnown);
+  useEffect(() => {
+    const me = snap?.identities.find((i) => i.id === userId);
+    if (!me || me.synthetic) return;
+    setKnown((k) => { if (k.some((x) => x.id === me.id && x.name === me.name)) return k; const n = [{ id: me.id, name: me.name, role: me.role }, ...k.filter((x) => x.id !== me.id)]; writeKnown(n); return n; });
+  }, [snap, userId]);
+  const forgetKnown = useCallback((id: string) => setKnown((k) => { const n = k.filter((x) => x.id !== id); writeKnown(n); return n; }), []);
   const resetActivity = useCallback(async () => (await run(() => api.resetActivity())).res, [run]);
   const deleteRegistered = useCallback(async (): Promise<Result> => {
     const { res } = await run(() => api.deleteRegistered(), "none");
@@ -260,10 +274,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [run, refresh]);
 
   const value = useMemo<Ctx>(() => ({
-    state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered,
+    state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, known, forgetKnown,
     notice, dismissNotice: () => setNotice(null), celebrate, setCelebrate, scheduleFor, setScheduleFor, page,
     go: (p: string) => { location.hash = "/" + p; },
-  }), [state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, notice, celebrate, scheduleFor, page]);
+  }), [state, loading, fatal, me, dispatch, setMode, demoMode, setDemoMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, known, forgetKnown, notice, celebrate, scheduleFor, page]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

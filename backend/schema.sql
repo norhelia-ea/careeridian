@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
   wants_to_learn       TEXT NOT NULL DEFAULT '',
   networking_objectives TEXT NOT NULL DEFAULT '',
   specialties          TEXT NOT NULL DEFAULT '[]',
+  learn_topics         TEXT NOT NULL DEFAULT '[]',   -- Phase 2.2: topics the student wants to learn about (chips); not used by matching
   languages            TEXT NOT NULL DEFAULT '[]',
   preferred_language   TEXT NOT NULL DEFAULT '',
   prefer_same_language INTEGER NOT NULL DEFAULT 0,
@@ -118,6 +119,13 @@ CREATE TABLE IF NOT EXISTS evaluation_events (
   payload     TEXT NOT NULL DEFAULT '{}',
   created_at  INTEGER NOT NULL,
   simulated   INTEGER NOT NULL DEFAULT 0   -- 1 = produced by the demo-only simulator, kept apart from genuine behaviour
+);
+
+-- Phase 2.2: makes a registration safe to submit twice (double click, retry, refresh): same key -> same profile, never a second one.
+CREATE TABLE IF NOT EXISTS registration_keys (
+  key        TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL
 );
 
 -- In-app notifications (local persistence only: no email/SMS/push). UNIQUE(user_id, kind, ref) prevents duplicates.

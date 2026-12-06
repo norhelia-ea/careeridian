@@ -1,9 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { DAY_NAMES, MEETING_FORMATS, SUGGESTED_SPECIALTIES, TIME_SLOTS, TIME_WINDOWS } from "../data/vocab";
-import { PhotoSlot } from "./Avatar";
-import { Logo } from "./Shell";
-import { HeroFallback } from "../pages/Landing";
 
 export const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`;
 export const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -121,34 +118,5 @@ export function StudentAvailability({ days, windows, format, onChange }: { days:
       </fieldset>
       <p className="text-xs text-muted">Optional. Used to show where your availability overlaps with a professional's open days. Final times are always picked from the professional's own slots.</p>
     </div>
-  );
-}
-
-/** Left brand panel + right content area shared by both onboarding flows. */
-export function OnboardShell({ step, total, title, sub, children, footer, kicker }: { step: number; total: number; title: string; sub: string; children: ReactNode; footer: ReactNode; kicker: string }) {
-  return (
-    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
-      <aside className="relative flex flex-col bg-midnight p-6 text-white lg:min-h-screen lg:w-[42%] lg:p-12">
-        <a href="#/" aria-label="Careeridian home"><Logo light size="md" /></a>
-        <div className="hidden flex-1 flex-col justify-center lg:flex">
-          <h2 className="text-5xl font-extrabold leading-[1.08] tracking-tight">Great careers begin with good conversations.</h2>
-          <p className="mt-4 text-lg text-white/75">{kicker}</p>
-          <PhotoSlot src="/hero-onboarding.jpg" alt="Two people having a coffee chat" className="mt-8 aspect-[4/3] max-h-[340px] w-full rounded-card"><HeroFallback compact /></PhotoSlot>
-        </div>
-        <p className="mt-6 hidden text-sm font-semibold text-peach lg:block">Professional connections without borders.</p>
-      </aside>
-      <section className="flex flex-1 flex-col px-6 py-8 lg:px-16 lg:py-10">
-        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-          <div className="flex items-center justify-between text-sm"><span className="font-bold uppercase tracking-wider text-muted">Step {step + 1} of {total}</span><a className="font-semibold text-lavender underline-offset-2 hover:underline" href="#/">Cancel</a></div>
-          <ol className="mt-3 flex gap-2" aria-label="Progress">{Array.from({ length: total }).map((_, i) => <li key={i} aria-current={i === step ? "step" : undefined} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-lavender" : "bg-lavender-soft"}`} />)}</ol>
-          <div className="flex flex-1 flex-col justify-center py-8">
-            <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">{title}</h1>
-            <p className="mt-2 text-base text-muted">{sub}</p>
-            <div className="mt-7">{children}</div>
-          </div>
-          <div className="border-t border-line pt-5">{footer}</div>
-        </div>
-      </section>
-    </main>
   );
 }

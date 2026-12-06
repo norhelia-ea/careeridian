@@ -1,71 +1,112 @@
-import { ArrowLeft, GraduationCap, Info, Briefcase, UserRound } from "lucide-react";
+import { ArrowLeft, Info, Search, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { Logo } from "../components/Shell";
+import { LangSwitch, Logo } from "../components/Shell";
+import { useI18n } from "../lib/i18n";
 import { useStore } from "../state/store";
 import type { Identity } from "../types";
 
-export function RoleChoice() {
+function Top({ right }: { right?: React.ReactNode }) {
+  const { lang, setLang } = useI18n();
+  return <div className="flex items-center justify-between gap-3"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><div className="flex items-center gap-3">{right}<LangSwitch lang={lang} setLang={setLang} /></div></div>;
+}
+
+/** Returning-user access. Never lists registered people: it offers (1) profiles THIS browser already opened and (2) an exact-name lookup. */
+export function SignIn() {
+  const { signIn, go, known, forgetKnown } = useStore();
+  const { t } = useI18n();
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [res, setRes] = useState<{ id: string; role: string; name: string }[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const open = async (id: string) => { await signIn(id); go(""); };
+  const find = async (e: React.FormEvent) => {
+    e.preventDefault(); if (!first.trim()) return;
+    setBusy(true); setErr(null);
+    try {
+      const { matches } = await api.signinLookup(first.trim(), last.trim());
+      setRes(matches);
+      if (matches.length === 1) await open(matches[0].id);
+    } catch (x) { setErr(x instanceof Error ? x.message : "Error"); } finally { setBusy(false); }
+  };
   return (
     <main className="min-h-screen bg-canvas px-6 py-8">
-      <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><a href="#/identities" className="text-sm font-semibold text-lavender hover:underline">Use an existing demo identity</a></div>
-        <h1 className="mt-12 text-4xl font-extrabold tracking-tight">Create your Careeridian profile</h1>
-        <p className="mt-2 text-lg text-muted">How will you use Careeridian?</p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <a href="#/register/student" className="card group block transition hover:-translate-y-0.5 hover:border-lavender">
-            <span className="grid h-12 w-12 place-items-center rounded-tile bg-lavender-soft text-lavender"><GraduationCap size={26} aria-hidden /></span>
-            <h2 className="mt-4 text-2xl font-extrabold">I’m a student</h2>
-            <p className="mt-1 text-muted">Meet professionals who are open to a short coffee chat about their path.</p>
-            <span className="btn-primary mt-5 inline-flex">Continue as a student</span>
-          </a>
-          <a href="#/register/professional" className="card group block transition hover:-translate-y-0.5 hover:border-lavender">
-            <span className="grid h-12 w-12 place-items-center rounded-tile bg-sage text-sage-dark"><Briefcase size={26} aria-hidden /></span>
-            <h2 className="mt-4 text-2xl font-extrabold">I’m a professional</h2>
-            <p className="mt-1 text-muted">Offer a few conversations a month to students, on your terms.</p>
-            <span className="btn-primary mt-5 inline-flex">Continue as a professional</span>
-          </a>
-        </div>
-        <p className="mt-8 flex items-start gap-2.5 rounded-tile border border-line bg-white p-4 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden /><span><strong className="text-midnight">This creates a real record in the local database,</strong> not a copy of a demo profile. There are no passwords: your profile is kept as a local demo identity on this computer, which is not secure authentication.</span></p>
+      <div className="mx-auto max-w-2xl">
+        <Top right={<a href="#/register" className="text-sm font-semibold text-lavender hover:underline">{t("land.create")}</a>} />
+        <a href="#/" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-muted"><ArrowLeft size={14} aria-hidden />{t("common.back")}</a>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{t("si.title")}</h1>
+        <p className="mt-2 text-lg text-muted">{t("si.sub")}</p>
+
+        {known.length > 0 && (
+          <section className="mt-8" aria-label={t("si.device")}>
+            <h2 className="text-lg font-extrabold">{t("si.device")}</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {known.map((k) => (
+                <li key={k.id} className="card flex items-center gap-3 !p-3">
+                  <button onClick={() => open(k.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" data-testid="known-profile">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lavender-soft text-lavender"><UserRound size={18} aria-hidden /></span>
+                    <span className="min-w-0"><span className="block truncate font-bold">{k.name}</span><span className="block text-xs text-muted">{k.role === "student" ? t("common.student") : t("common.professional")}</span></span>
+                  </button>
+                  <button onClick={() => forgetKnown(k.id)} aria-label={`${t("si.forget")}: ${k.name}`} title={t("si.forget")} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-cloud"><X size={14} /></button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="mt-8 card" aria-label={t("si.findT")}>
+          <h2 className="text-lg font-extrabold">{t("si.findT")}</h2>
+          <form onSubmit={find} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">{t("si.first")}<input className="field mt-1.5" value={first} onChange={(e) => { setFirst(e.target.value); setRes(null); }} autoComplete="given-name" maxLength={60} required /></label>
+            <label className="block text-sm font-semibold">{t("si.last")}<span className="ml-2 text-xs font-medium text-muted">{t("si.lastHint")}</span><input className="field mt-1.5" value={last} onChange={(e) => { setLast(e.target.value); setRes(null); }} autoComplete="family-name" maxLength={60} /></label>
+            <div className="sm:col-span-2"><button className="btn-primary" disabled={busy || !first.trim()}><Search size={16} aria-hidden />{t("si.find")}</button></div>
+          </form>
+          {err && <p role="alert" className="mt-4 rounded-tile bg-peach/60 p-3 text-sm font-semibold">{err}</p>}
+          {res && res.length === 0 && <p role="status" className="mt-4 rounded-tile bg-cloud p-3 text-sm">{t("si.none")}</p>}
+          {res && res.length > 1 && (
+            <div className="mt-4"><p className="text-sm font-semibold">{t("si.pick")}</p>
+              <ul className="mt-2 space-y-2">{res.map((m) => <li key={m.id}><button onClick={() => open(m.id)} className="btn-ghost w-full justify-between"><span>{m.name} · {m.role === "student" ? t("common.student") : t("common.professional")}</span><span className="text-xs text-muted">{t("si.open")}</span></button></li>)}</ul>
+            </div>
+          )}
+        </section>
+        <p className="mt-6 flex items-start gap-2.5 rounded-tile border border-line bg-white p-4 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden /><span>{t("si.warn")}</span></p>
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold"><a href="#/register" className="text-lavender hover:underline">{t("si.create")}</a><a href="#/identities" className="text-muted hover:underline">{t("si.demoLink")}</a></p>
       </div>
     </main>
   );
 }
 
-/** Lists existing demo identities. Registered ones and synthetic seed people are clearly separated. */
+/** Demo entry: ONLY the built-in synthetic people. Registered (real) profiles are never listed here. */
 export function IdentityPicker() {
   const { signIn, go } = useStore();
+  const { t } = useI18n();
   const [ids, setIds] = useState<Identity[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { api.identities().then(setIds).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { api.identities().then((l) => setIds(l.filter((i) => i.synthetic))).catch((e) => setErr(e.message)); }, []);
   const pick = async (id: string) => { await signIn(id); go(""); };
-  const group = (title: string, note: string, list: Identity[]) => (
+  const group = (title: string, list: Identity[]) => (
     <section className="mt-8" aria-label={title}>
-      <h2 className="text-lg font-extrabold">{title}</h2><p className="text-sm text-muted">{note}</p>
-      {list.length === 0 ? <p className="mt-3 text-sm text-muted">None yet.</p> : (
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {list.map((i) => (
-            <li key={i.id}><button onClick={() => pick(i.id)} className="card flex w-full items-center gap-3 !p-3 text-left transition hover:border-lavender">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-lavender-soft text-lavender"><UserRound size={18} aria-hidden /></span>
-              <span className="min-w-0"><span className="block font-bold">{i.name}</span><span className="block text-xs capitalize text-muted">{i.role} · {i.id}</span></span>
-            </button></li>
-          ))}
-        </ul>
-      )}
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {list.map((i) => (
+          <li key={i.id}><button onClick={() => pick(i.id)} className="card flex w-full items-center gap-3 !p-3 text-left transition hover:border-lavender">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-lavender-soft text-lavender"><UserRound size={18} aria-hidden /></span>
+            <span className="min-w-0"><span className="block font-bold">{i.name}</span><span className="block text-xs text-muted">{i.role === "student" ? t("common.student") : t("common.professional")}</span></span>
+          </button></li>
+        ))}
+      </ul>
     </section>
   );
   return (
     <main className="min-h-screen bg-canvas px-6 py-8">
       <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><a href="#/register" className="text-sm font-semibold text-lavender hover:underline">Create a new profile</a></div>
-        <a href="#/" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-muted"><ArrowLeft size={14} aria-hidden />Back</a>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">Switch demo identity</h1>
-        <p className="mt-2 flex items-start gap-2 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden />This only picks which local profile you are acting as. It is not a login: there are no passwords and no security.</p>
+        <Top right={<a href="#/signin" className="text-sm font-semibold text-lavender hover:underline">{t("land.signIn")}</a>} />
+        <a href="#/" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-muted"><ArrowLeft size={14} aria-hidden />{t("common.back")}</a>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{t("demo.title")}</h1>
+        <p className="mt-2 flex items-start gap-2 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden />{t("demo.sub")}</p>
         {err && <p role="alert" className="mt-6 rounded-tile bg-peach/60 p-4 text-sm font-semibold">{err}</p>}
-        {ids && (<>
-          {group("Registered on this computer", "Real records created through registration.", ids.filter((i) => !i.synthetic))}
-          {group("Synthetic demo people", "Built-in fictional profiles used to populate the prototype. None of them exist.", ids.filter((i) => i.synthetic))}
-        </>)}
+        {ids && (<>{group(t("demo.students"), ids.filter((i) => i.role === "student"))}{group(t("demo.pros"), ids.filter((i) => i.role === "professional"))}</>)}
       </div>
     </main>
   );

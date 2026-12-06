@@ -1,23 +1,25 @@
-import { Bell, BarChart3, Bookmark, Calendar, Check, Coffee, Compass, Inbox, Info, RotateCcw, SlidersHorizontal, Trash2, User, UserPlus, Users, X } from "lucide-react";
+import { Bell, BarChart3, ChevronDown, LogOut, Bookmark, Calendar, Check, Coffee, Compass, Inbox, Info, RotateCcw, SlidersHorizontal, Trash2, User, UserPlus, Users, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MODE_LABEL } from "../lib/aiProvider";
+import { useI18n } from "../lib/i18n";
 import { describeNotification } from "../lib/notifications";
 import { useSession, useStore } from "../state/store";
 import type { Role } from "../types";
 import { Avatar } from "./Avatar";
 
 /** Official Careeridian logo, cropped unchanged from the supplied artwork (public/brand). The icon and the wordmark keep their original
- *  proportions; on dark surfaces the lockup sits on the logo's own light tile rather than being recoloured. */
+ *  proportions. On dark surfaces (`light`) the SAME wordmark artwork is used with its glyph colour switched to white (same alpha, same shape,
+ *  no redesign) and no background tile; the purple icon is transparent and works on both. Source resolution is the supplied crop (339x48 wordmark). */
 const LOGO_H = { sm: 30, md: 36, lg: 44 } as const;
 export const Logo = ({ light = false, size = "md" }: { light?: boolean; size?: keyof typeof LOGO_H }) => {
   const h = LOGO_H[size];
   const mark = (
     <span className="inline-flex items-center gap-2.5">
       <img src="/brand/careeridian-icon.png" alt="" width={h} height={h} style={{ height: h, width: h }} draggable={false} />
-      <img src="/brand/careeridian-wordmark.png" alt="Careeridian" style={{ height: Math.round(h * 0.62), width: "auto" }} draggable={false} />
+      <img src={light ? "/brand/careeridian-wordmark-light.png" : "/brand/careeridian-wordmark.png"} alt="Careeridian" style={{ height: Math.round(h * 0.62), width: "auto" }} draggable={false} />
     </span>
   );
-  return light ? <span className="inline-flex rounded-2xl bg-[#EFECF7] px-3 py-2">{mark}</span> : mark;
+  return mark;
 };
 
 interface NavItem { key: string; label: string; short: string; icon: ReactNode }
@@ -101,7 +103,7 @@ function NotificationBell() {
 }
 
 export function TopNav({ page }: { page: string }) {
-  const { state, me, go } = useSession();
+  const { state, go } = useSession();
   const role = state.role;
   const badges = useBadges();
   return (
@@ -116,14 +118,59 @@ export function TopNav({ page }: { page: string }) {
         </nav>
         <div className="flex items-center gap-1">
           <NotificationBell />
-          <button onClick={() => go("profile")} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 hover:bg-cloud" aria-label={`${me.firstName}, open profile`}>
-            <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-9 w-9 rounded-full" />
-            <span className="hidden text-sm font-bold sm:block">{me.firstName}</span>
-          </button>
+          <AccountMenu />
         </div>
       </div>
     </header>
   );
+}
+
+/** Account dropdown (top right). Sign Out only ends the local session on this browser; nothing in the database changes. */
+export function AccountMenu() {
+  const { state, me, go, signOut } = useSession();
+  const { t, lang, setLang } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const full = [me.firstName, me.lastName].filter(Boolean).join(" ");
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label={`${t("acct.menu")}: ${me.firstName}`} data-testid="account-button"
+        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-lavender">
+        <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-9 w-9 rounded-full" />
+        <span className="hidden text-sm font-bold sm:block">{me.firstName}</span>
+        <ChevronDown size={14} className="text-muted" aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" aria-label={t("acct.menu")} data-testid="account-menu" className="pop absolute right-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-24px)] rounded-card border border-line bg-white p-3 shadow-soft">
+          <div className="flex items-center gap-3 border-b border-line px-1 pb-3">
+            <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-12 w-12 shrink-0 rounded-full" />
+            <div className="min-w-0"><p className="truncate font-extrabold">{full}</p><p className="text-xs font-semibold capitalize text-muted">{state.role === "student" ? t("common.student") : t("common.professional")}</p></div>
+          </div>
+          <div className="py-2">
+            <button role="menuitem" onClick={() => { setOpen(false); go("profile"); }} className="flex w-full items-center gap-2.5 rounded-tile px-3 py-2.5 text-left text-sm font-semibold hover:bg-cloud"><User size={16} aria-hidden />{t("acct.profile")}</button>
+            <button role="menuitem" onClick={() => { setOpen(false); signOut(); }} className="flex w-full items-center gap-2.5 rounded-tile px-3 py-2.5 text-left text-sm font-semibold hover:bg-cloud"><LogOut size={16} aria-hidden />{t("acct.signOut")}</button>
+          </div>
+          <div className="flex items-center justify-between border-t border-line px-1 pt-3">
+            <span className="text-xs font-semibold text-muted">{t("common.language")}</span>
+            <LangSwitch lang={lang} setLang={setLang} />
+          </div>
+          <p className="mt-2 px-1 text-[11px] leading-snug text-muted">{t("acct.note")}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function LangSwitch({ lang, setLang, dark = false }: { lang: "en" | "es"; setLang: (l: "en" | "es") => void; dark?: boolean }) {
+  const b = (l: "en" | "es") => `rounded-full px-2.5 py-1 text-xs font-bold ${lang === l ? (dark ? "bg-white text-midnight" : "bg-lavender text-white") : dark ? "text-white/80 hover:text-white" : "text-muted hover:text-midnight"}`;
+  return <div className={`inline-flex gap-0.5 rounded-full p-0.5 ${dark ? "bg-white/10" : "bg-cloud"}`} role="group" aria-label="Language"><button className={b("en")} aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button><button className={b("es")} aria-pressed={lang === "es"} onClick={() => setLang("es")}>ES</button></div>;
 }
 
 export function BottomNav({ page }: { page: string }) {
@@ -148,7 +195,7 @@ export function PresenterDock() {
   const { state, me, setMode, signIn, signOut, go, page, resetActivity, deleteRegistered, demoMode, setDemoMode } = useSession();
   const [open, setOpen] = useState(false);
   const seg = (on: boolean) => `flex-1 rounded-full px-3 py-2 text-xs font-bold transition ${on ? "bg-lavender text-white" : "text-midnight hover:bg-lavender-soft"}`;
-  const registered = state.identities.filter((i) => !i.synthetic);
+  const registered = state.identities.filter((i) => !i.synthetic && i.id === me.id); // other registered people are never listed here
   const synthetic = state.identities.filter((i) => i.synthetic);
   const mine = state.identities.find((i) => i.id === me.id);
   const switchTo = async (id: string) => { if (id && id !== me.id) { await signIn(id); const role = state.identities.find((i) => i.id === id)?.role ?? "student"; go(defaultPage(role)); } };
@@ -170,7 +217,7 @@ export function PresenterDock() {
               <p className="rounded-tile bg-cloud px-3 py-2 text-sm"><strong>{me.firstName}</strong> · <span className="capitalize">{state.role}</span> · {mine?.synthetic ? "synthetic demo person" : "registered here"}<span className="mt-0.5 block break-all text-[11px] text-muted">id: {me.id}</span></p>
               <label className="mt-2 block text-xs font-semibold text-muted">Switch identity (does not log in, only changes who you act as)
                 <select className="field mt-1 !py-2 text-xs" value={me.id} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo identity">
-                  <optgroup label="Registered on this computer">{registered.length ? registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>) : <option disabled>None</option>}</optgroup>
+                  {registered.length > 0 && <optgroup label="You (registered profile)">{registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>}
                   <optgroup label="Synthetic demo people">{synthetic.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>
                 </select>
               </label>

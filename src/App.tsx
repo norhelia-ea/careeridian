@@ -5,11 +5,10 @@ import Discover from "./pages/Discover";
 import Evaluation from "./pages/Evaluation";
 import Landing from "./pages/Landing";
 import Matches from "./pages/Matches";
-import Onboarding from "./pages/Onboarding";
-import ProOnboarding from "./pages/ProOnboarding";
+import Onboard from "./pages/Onboard";
 import { Availability, Requests } from "./pages/ProPages";
 import { Profile, Saved } from "./pages/Profile";
-import { IdentityPicker, RoleChoice } from "./pages/Register";
+import { IdentityPicker, SignIn } from "./pages/Register";
 import { useStore } from "./state/store";
 
 function ApiDown({ message }: { message: string }) {
@@ -30,9 +29,9 @@ export default function App() {
   if (fatal) return <><ApiDown message={fatal} /></>;
   if (loading) return <main className="grid min-h-screen place-items-center bg-canvas"><p className="text-muted" role="status">Loading…</p></main>;
   if (!state || !me) {
-    if (page === "register") return <RoleChoice />;
-    if (page === "register/student") return <><Toast /><Onboarding /></>;
-    if (page === "register/professional") return <><Toast /><ProOnboarding /></>;
+    if (page === "register" || page === "register/student" || page === "register/professional")
+      return <><Toast /><Onboard presetRole={page === "register/student" ? "student" : page === "register/professional" ? "professional" : undefined} /></>;
+    if (page === "signin") return <SignIn />;
     if (page === "identities") return <IdentityPicker />;
     return <Landing />;
   }

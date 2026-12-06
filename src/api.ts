@@ -12,12 +12,12 @@ function detail(j: unknown, fallback: string): string {
   return fallback;
 }
 
-async function call<T>(method: string, path: string, opts: { body?: unknown; userId?: string } = {}): Promise<T> {
+async function call<T>(method: string, path: string, opts: { body?: unknown; userId?: string; key?: string } = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
       method,
-      headers: { ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(opts.userId ? { "X-User-Id": opts.userId } : {}) },
+      headers: { ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(opts.userId ? { "X-User-Id": opts.userId } : {}), ...(opts.key ? { "X-Idempotency-Key": opts.key } : {}) },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
@@ -34,8 +34,10 @@ export type ProInput = Omit<Professional, "id" | "role" | "avatar" | "synthetic"
 export const api = {
   health: () => call<{ ok: boolean; liveAI: boolean; auth: string }>("GET", "/api/health"),
   identities: () => call<Identity[]>("GET", "/api/identities"),
-  registerStudent: (b: StudentInput) => call<Student>("POST", "/api/register/student", { body: b }),
-  registerPro: (b: ProInput) => call<Professional>("POST", "/api/register/professional", { body: b }),
+  registerStudent: (b: StudentInput, key?: string) => call<Student>("POST", "/api/register/student", { body: b, key }),
+  registerPro: (b: ProInput, key?: string) => call<Professional>("POST", "/api/register/professional", { body: b, key }),
+  signinLookup: (firstName: string, lastName: string) => call<{ matches: { id: string; role: "student" | "professional"; name: string }[] }>("POST", "/api/signin/lookup", { body: { firstName, lastName } }),
+  onboardingEvent: (type: string, payload: Record<string, unknown>, userId?: string) => call<{ ok: true }>("POST", "/api/onboarding/events", { body: { type, payload }, userId }).catch(() => ({ ok: true as const })),
   bootstrap: (userId: string) => call<Snapshot>("GET", `/api/bootstrap?user_id=${encodeURIComponent(userId)}`),
   uploadPhoto: async (u: string, file: File): Promise<{ ok: true; photo: number }> => {
     let res: Response;
