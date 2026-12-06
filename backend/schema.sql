@@ -1,0 +1,118 @@
+-- Circl. v3 schema (SQLite). Arrays/objects are stored as JSON text.
+-- is_synthetic = 1 marks the built-in demo seed people. Registered users always have is_synthetic = 0.
+-- Identity is a local DEMO identity (no passwords): this is not production authentication.
+
+CREATE TABLE IF NOT EXISTS users (
+  id            TEXT PRIMARY KEY,
+  role          TEXT NOT NULL CHECK (role IN ('student','professional')),
+  display_name  TEXT NOT NULL,
+  is_synthetic  INTEGER NOT NULL DEFAULT 0,
+  created_at    INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS student_profiles (
+  user_id              TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  first_name           TEXT NOT NULL,
+  last_name            TEXT NOT NULL DEFAULT '',
+  university           TEXT NOT NULL DEFAULT '',
+  level                TEXT NOT NULL DEFAULT '',
+  field_of_study       TEXT NOT NULL DEFAULT '',
+  background           TEXT NOT NULL DEFAULT '',
+  background_field     TEXT NOT NULL DEFAULT '',
+  interests            TEXT NOT NULL DEFAULT '[]',
+  goals                TEXT NOT NULL DEFAULT '[]',
+  wants_to_learn       TEXT NOT NULL DEFAULT '',
+  networking_objectives TEXT NOT NULL DEFAULT '',
+  languages            TEXT NOT NULL DEFAULT '[]',
+  preferred_language   TEXT NOT NULL DEFAULT '',
+  prefer_same_language INTEGER NOT NULL DEFAULT 0,
+  availability_days    TEXT NOT NULL DEFAULT '[]',
+  time_windows         TEXT NOT NULL DEFAULT '[]',
+  meeting_format       TEXT NOT NULL DEFAULT '',
+  avatar_color         TEXT NOT NULL DEFAULT '#6850C9'
+);
+
+CREATE TABLE IF NOT EXISTS professional_profiles (
+  user_id              TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  first_name           TEXT NOT NULL,
+  last_name            TEXT NOT NULL DEFAULT '',
+  title                TEXT NOT NULL DEFAULT '',
+  industry             TEXT NOT NULL DEFAULT '',
+  field                TEXT NOT NULL DEFAULT '',
+  years                INTEGER NOT NULL DEFAULT 0,
+  background           TEXT NOT NULL DEFAULT '',
+  bio                  TEXT NOT NULL DEFAULT '',
+  expertise            TEXT NOT NULL DEFAULT '[]',
+  can_help             TEXT NOT NULL DEFAULT '[]',
+  interested_in        TEXT NOT NULL DEFAULT '',
+  interests            TEXT NOT NULL DEFAULT '[]',
+  transition_from      TEXT NOT NULL DEFAULT '[]',
+  networking_objectives TEXT NOT NULL DEFAULT '',
+  languages            TEXT NOT NULL DEFAULT '[]',
+  preferred_language   TEXT NOT NULL DEFAULT '',
+  prefer_same_language INTEGER NOT NULL DEFAULT 0,
+  availability_days    TEXT NOT NULL DEFAULT '[]',
+  times                TEXT NOT NULL DEFAULT '[]',
+  monthly_capacity     INTEGER NOT NULL DEFAULT 2,
+  price                INTEGER NOT NULL DEFAULT 0,
+  avatar_color         TEXT NOT NULL DEFAULT '#6850C9'
+);
+
+-- One row per student/professional pair, whoever initiated. This prevents duplicate and crossed requests.
+CREATE TABLE IF NOT EXISTS connection_requests (
+  id            TEXT PRIMARY KEY,
+  student_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pro_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  initiated_by  TEXT NOT NULL CHECK (initiated_by IN ('student','professional')),
+  status        TEXT NOT NULL CHECK (status IN ('pending','accepted','passed')),
+  mode          TEXT NOT NULL DEFAULT 'baseline',
+  demo_seed     INTEGER NOT NULL DEFAULT 0,
+  created_at    INTEGER NOT NULL,
+  responded_at  INTEGER,
+  CHECK (student_id <> pro_id),
+  UNIQUE (student_id, pro_id)
+);
+
+CREATE TABLE IF NOT EXISTS matches (
+  id                   TEXT PRIMARY KEY,
+  student_id           TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pro_id               TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at           INTEGER NOT NULL,
+  coach_variant        INTEGER NOT NULL DEFAULT 0,
+  celebrated_student   INTEGER NOT NULL DEFAULT 0,
+  celebrated_pro       INTEGER NOT NULL DEFAULT 0,
+  CHECK (student_id <> pro_id),
+  UNIQUE (student_id, pro_id)
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id             TEXT PRIMARY KEY,
+  match_id       TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+  student_id     TEXT NOT NULL,
+  pro_id         TEXT NOT NULL,
+  date           TEXT NOT NULL,            -- YYYY-MM-DD
+  time           TEXT NOT NULL,            -- HH:MM
+  tz             TEXT NOT NULL DEFAULT '',
+  status         TEXT NOT NULL CHECK (status IN ('scheduled','completed','cancelled')),
+  notes          TEXT NOT NULL DEFAULT '',
+  reflection     TEXT NOT NULL DEFAULT '',
+  follow_up_draft TEXT NOT NULL DEFAULT '',
+  reminder_date  TEXT NOT NULL DEFAULT '',
+  created_at     INTEGER NOT NULL
+);
+-- A professional cannot be double-booked, and a match has at most one active booking.
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_pro_slot ON bookings(pro_id, date, time) WHERE status = 'scheduled';
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_match_active ON bookings(match_id) WHERE status = 'scheduled';
+
+CREATE TABLE IF NOT EXISTS evaluation_events (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT,
+  role        TEXT,
+  type        TEXT NOT NULL,
+  mode        TEXT NOT NULL DEFAULT 'baseline',
+  payload     TEXT NOT NULL DEFAULT '{}',
+  created_at  INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS saves  (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
+CREATE TABLE IF NOT EXISTS passes (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));

@@ -1,13 +1,13 @@
+// Student registration + onboarding. Nothing is saved until the last step; then a NEW student record is created.
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, BarChart3, Briefcase, Check, Compass, Cpu, Globe, Handshake, Landmark, Layers, Lightbulb, Megaphone, MessagesSquare, PieChart, Route, Users } from "lucide-react";
-import { PhotoSlot } from "../components/Avatar";
+import { ArrowLeft, ArrowRight, BarChart3, Briefcase, Check, Compass, Cpu, Globe, GraduationCap, Handshake, Landmark, Layers, Lightbulb, Megaphone, MessagesSquare, PieChart, Route, Users } from "lucide-react";
+import { Card, Field, OnboardShell, StudentAvailability, toggle } from "../components/forms";
 import { LanguagePrefs } from "../components/LanguagePrefs";
-import { Logo } from "../components/Shell";
-import { GOALS, INTERESTS } from "../data/seed";
+import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
 import { useStore } from "../state/store";
-import { HeroFallback } from "./Landing";
+import type { StudentInput } from "../api";
 
-const GOAL_META: Record<string, { icon: ReactNode; sub: string }> = {
+export const GOAL_META: Record<string, { icon: ReactNode; sub: string }> = {
   "Explore career paths": { icon: <Compass size={20} />, sub: "Discover what’s possible." },
   "Understand the U.S. job market": { icon: <Briefcase size={20} />, sub: "Learn how things work here." },
   "Learn about an industry": { icon: <Lightbulb size={20} />, sub: "Get an insider’s perspective." },
@@ -15,90 +15,98 @@ const GOAL_META: Record<string, { icon: ReactNode; sub: string }> = {
   "Build meaningful connections": { icon: <Users size={20} />, sub: "Grow your professional circle." },
   "Explore career transitions": { icon: <Route size={20} />, sub: "Find your next direction." },
 };
-const INTEREST_ICON: Record<string, ReactNode> = {
+export const FIELD_ICON: Record<string, ReactNode> = {
   "Data Analytics": <BarChart3 size={18} />, "Business Intelligence": <PieChart size={18} />, Finance: <Landmark size={18} />, Technology: <Cpu size={18} />,
   Marketing: <Megaphone size={18} />, Consulting: <Handshake size={18} />, "Product Management": <Layers size={18} />, "Other industries": <Globe size={18} />,
+  Healthcare: <Lightbulb size={18} />, Education: <GraduationCap size={18} />,
 };
 
-function Card({ on, onClick, icon, title, sub }: { on: boolean; onClick: () => void; icon: ReactNode; title: string; sub?: string }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`relative flex flex-col items-start gap-3 rounded-tile border p-4 text-left transition ${on ? "border-lavender bg-lavender-soft/50" : "border-line bg-white hover:border-lavender-soft"}`}>
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-lavender-soft text-lavender">{icon}</span>
-      <span><span className="block text-[15px] font-bold leading-snug">{title}</span>{sub && <span className="mt-0.5 block text-sm text-muted">{sub}</span>}</span>
-      {on && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-lavender text-white"><Check size={14} aria-hidden /></span>}
-    </button>
-  );
-}
+const EMPTY: StudentInput = {
+  firstName: "", lastName: "", university: "", level: "Master’s", fieldOfStudy: "", background: "", backgroundField: "", interests: [], goals: [], wantsToLearn: "",
+  networkingObjectives: "", languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], timeWindows: [], meetingFormat: "",
+};
+const TITLES = ["Let’s get to know you.", "Where are you coming from?", "What brings you here?", "What are you curious about?", "Connect in your comfort zone.", "When can you meet?"];
+const SUBS = ["A little about you goes a long way.", "Your professional background helps people relate to your story.", "Choose what matters most to you.", "Pick the industries you’d like to explore.", "Great conversations start with feeling understood.", "Optional, and you can change it any time."];
 
 export default function Onboarding() {
-  const { me, dispatch, go } = useStore();
+  const { registerStudent, go } = useStore();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({
-    firstName: me.firstName, university: me.university, fieldOfStudy: me.fieldOfStudy, background: me.background, goals: me.goals, interests: me.interests,
-    languages: me.languages, preferredLanguage: me.preferredLanguage, preferSameLanguage: me.preferSameLanguage, wantsToLearn: me.wantsToLearn,
-  });
-  const tog = (k: "goals" | "interests", v: string) => setF((p) => ({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] }));
-  const finish = () => { dispatch({ t: "onboard", patch: f }); go("discover"); };
-  const titles = ["Let’s get to know you.", "What brings you here?", "What are you curious about?", "Connect in your comfort zone."];
-  const subs = ["A little about you goes a long way.", "Choose what matters most to you.", "Pick the areas you’d like to explore.", "Great conversations start with feeling understood."];
+  const [f, setF] = useState<StudentInput>(EMPTY);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = (p: Partial<StudentInput>) => setF((x) => ({ ...x, ...p }));
+  const last = TITLES.length;
+
+  const missing: string[] = [];
+  if (step === 0) { if (!f.firstName.trim()) missing.push("first name"); if (!f.fieldOfStudy.trim()) missing.push("field of study"); }
+  if (step === 2 && f.goals.length === 0) missing.push("at least one goal");
+  if (step === 3 && f.interests.length === 0) missing.push("at least one interest");
+  if (step === 4 && f.languages.length === 0) missing.push("at least one language");
+
+  const finish = async () => {
+    setBusy(true); setErr(null);
+    const r = await registerStudent({ ...f, firstName: f.firstName.trim() });
+    setBusy(false);
+    if (!r.ok) setErr(r.error ?? "Could not create your profile"); else go("discover");
+  };
 
   return (
-    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
-      <aside className="relative flex flex-col bg-midnight p-6 text-white lg:min-h-screen lg:w-[42%] lg:p-12">
-        <Logo light size="text-3xl" />
-        <div className="hidden flex-1 flex-col justify-center lg:flex">
-          <h2 className="text-5xl font-extrabold leading-[1.08] tracking-tight">Great careers begin with good conversations.</h2>
-          <p className="mt-4 text-lg text-white/75">Let’s find people who understand your journey.</p>
-          <PhotoSlot src="/hero-onboarding.jpg" alt="Two people having a coffee chat" className="mt-8 aspect-[4/3] max-h-[340px] w-full rounded-card"><HeroFallback compact /></PhotoSlot>
+    <OnboardShell step={Math.min(step, last - 1)} total={last} kicker="Let’s find people who understand your journey."
+      title={step < last ? TITLES[step] : "Your next connection is waiting."} sub={step < last ? SUBS[step] : "You choose who to reach out to, and they choose too."}
+      footer={step < last ? (
+        <div>
+          {missing.length > 0 && <p className="mb-3 text-xs text-muted" aria-live="polite">Still needed: {missing.join(", ")}.</p>}
+          <div className="flex items-center justify-between">
+            <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}><ArrowLeft size={16} aria-hidden />Back</button>
+            <button className="btn-primary !px-8" disabled={missing.length > 0} onClick={() => setStep(step + 1)}>{step === last - 1 ? "Review" : "Continue"} <ArrowRight size={16} aria-hidden /></button>
+          </div>
         </div>
-        <p className="mt-6 hidden text-sm font-semibold text-peach lg:block">Less pressure. More connection.</p>
-      </aside>
-
-      <section className="flex flex-1 flex-col px-6 py-8 lg:px-16 lg:py-10">
-        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-          {step < 4 ? (
-            <>
-              <div className="flex items-center justify-between text-sm"><span className="font-bold uppercase tracking-wider text-muted">Step {step + 1} of 4</span><button className="font-semibold text-lavender underline-offset-2 hover:underline" onClick={finish}>Skip</button></div>
-              <ol className="mt-3 flex gap-2" aria-label="Progress">{[0, 1, 2, 3].map((i) => <li key={i} aria-current={i === step ? "step" : undefined} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-lavender" : "bg-lavender-soft"}`} />)}</ol>
-              <div className="flex flex-1 flex-col justify-center py-8">
-                <h1 className="text-4xl font-extrabold tracking-tight">{titles[step]}</h1>
-                <p className="mt-2 text-base text-muted">{subs[step]}</p>
-                <div className="mt-7">
-                  {step === 0 && (
-                    <div className="space-y-4">
-                      <label className="block text-sm font-semibold">First name<input className="field mt-1.5" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} /></label>
-                      <label className="block text-sm font-semibold">University<input className="field mt-1.5" value={f.university} onChange={(e) => setF({ ...f, university: e.target.value })} /></label>
-                      <label className="block text-sm font-semibold">Field of study<input className="field mt-1.5" value={f.fieldOfStudy} onChange={(e) => setF({ ...f, fieldOfStudy: e.target.value })} /></label>
-                      <label className="block text-sm font-semibold">Professional background<input className="field mt-1.5" value={f.background} onChange={(e) => setF({ ...f, background: e.target.value })} /></label>
-                    </div>
-                  )}
-                  {step === 1 && (
-                    <>
-                      <div className="grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={f.goals.includes(g)} onClick={() => tog("goals", g)} icon={GOAL_META[g].icon} title={g} sub={GOAL_META[g].sub} />)}</div>
-                      <p className="mt-3 text-sm text-muted" aria-live="polite">{f.goals.length} {f.goals.length === 1 ? "goal" : "goals"} selected</p>
-                    </>
-                  )}
-                  {step === 2 && <div className="grid grid-cols-2 gap-3">{INTERESTS.map((g) => <Card key={g} on={f.interests.includes(g)} onClick={() => tog("interests", g)} icon={INTEREST_ICON[g]} title={g} />)}</div>}
-                  {step === 3 && <LanguagePrefs value={f} onChange={(p) => setF({ ...f, ...p })} />}
-                </div>
-              </div>
-              <div className="flex items-center justify-between border-t border-line pt-5">
-                <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}><ArrowLeft size={16} aria-hidden />Back</button>
-                <button className="btn-primary !px-8" onClick={() => setStep(step + 1)}>Continue <ArrowRight size={16} aria-hidden /></button>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <span className="grid h-20 w-20 place-items-center rounded-full bg-sage text-sage-dark"><Check size={38} aria-hidden /></span>
-              <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-lavender">Your next connection is waiting.</h1>
-              <p className="mt-3 max-w-md text-base text-muted">You choose who to reach out to, and they choose too. No pressure, just good conversations.</p>
-              <ul className="mt-6 flex flex-wrap justify-center gap-2"><li className="chip">{f.goals.length} goals</li><li className="chip">{f.interests.length} interests</li><li className="chip">{f.preferredLanguage ? `First chat in ${f.preferredLanguage}` : "No language preference"}</li></ul>
-              <button className="btn-primary mt-8 !px-10 !py-4 text-lg" onClick={finish}>Find your people <ArrowRight size={18} aria-hidden /></button>
-              <button className="mt-4 text-sm font-semibold text-muted" onClick={() => setStep(3)}>Back</button>
-            </div>
-          )}
+      ) : (
+        <div className="flex items-center justify-between">
+          <button className="btn-ghost" onClick={() => setStep(last - 1)}><ArrowLeft size={16} aria-hidden />Back</button>
+          <button className="btn-primary !px-8" disabled={busy} onClick={finish}>{busy ? "Creating…" : "Create my profile"} <ArrowRight size={16} aria-hidden /></button>
         </div>
-      </section>
-    </main>
+      )}>
+      {step === 0 && (
+        <div className="space-y-4">
+          <Field label="First name"><input className="field" value={f.firstName} onChange={(e) => set({ firstName: e.target.value })} autoComplete="given-name" maxLength={60} /></Field>
+          <Field label="Last name" hint="Optional. Only you can see it."><input className="field" value={f.lastName} onChange={(e) => set({ lastName: e.target.value })} autoComplete="family-name" maxLength={60} /></Field>
+          <Field label="University"><input className="field" value={f.university} onChange={(e) => set({ university: e.target.value })} maxLength={120} /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Level"><select className="field" value={f.level} onChange={(e) => set({ level: e.target.value })}>{["Bachelor’s", "Master’s", "PhD", "Other"].map((l) => <option key={l}>{l}</option>)}</select></Field>
+            <Field label="Field of study"><input className="field" value={f.fieldOfStudy} onChange={(e) => set({ fieldOfStudy: e.target.value })} maxLength={120} /></Field>
+          </div>
+        </div>
+      )}
+      {step === 1 && (
+        <div className="space-y-5">
+          <Field label="Professional background" hint="Optional"><textarea className="field" rows={3} maxLength={300} value={f.background} onChange={(e) => set({ background: e.target.value })} placeholder="e.g. 3 years in marketing at a retail company" /></Field>
+          <div>
+            <p className="text-sm font-semibold">Which field was that in?</p>
+            <div className="mt-2 grid grid-cols-2 gap-3">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={f.backgroundField === b} onClick={() => set({ backgroundField: f.backgroundField === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div>
+          </div>
+        </div>
+      )}
+      {step === 2 && (
+        <div className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={f.goals.includes(g)} onClick={() => set({ goals: toggle(f.goals, g) })} icon={GOAL_META[g].icon} title={g} sub={GOAL_META[g].sub} />)}</div>
+          <p className="text-sm text-muted" aria-live="polite">{f.goals.length} {f.goals.length === 1 ? "goal" : "goals"} selected</p>
+          <Field label="What do you want to learn?" hint="Optional"><textarea className="field" rows={2} maxLength={300} value={f.wantsToLearn} onChange={(e) => set({ wantsToLearn: e.target.value })} placeholder="e.g. How marketers move into analytics roles" /></Field>
+          <Field label="Anything else you’d like from networking?" hint="Optional, in your own words"><textarea className="field" rows={2} maxLength={500} value={f.networkingObjectives} onChange={(e) => set({ networkingObjectives: e.target.value })} /></Field>
+        </div>
+      )}
+      {step === 3 && <div className="grid grid-cols-2 gap-3">{INTERESTS.map((g) => <Card key={g} on={f.interests.includes(g)} onClick={() => set({ interests: toggle(f.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div>}
+      {step === 4 && <LanguagePrefs value={f} onChange={(p) => set(p)} />}
+      {step === 5 && <StudentAvailability days={f.availabilityDays} windows={f.timeWindows} format={f.meetingFormat} onChange={(p) => set(p)} />}
+      {step === last && (
+        <div className="text-center">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage text-sage-dark"><Check size={32} aria-hidden /></span>
+          <p className="mt-4 text-lg font-bold">{f.firstName}, you’re ready.</p>
+          <ul className="mt-4 flex flex-wrap justify-center gap-2"><li className="chip">{f.goals.length} goals</li><li className="chip">{f.interests.length} interests</li><li className="chip">{f.languages.join(" · ")}</li><li className="chip">{f.preferredLanguage ? `First chat in ${f.preferredLanguage}` : "No language preference"}</li></ul>
+          <p className="mt-5 rounded-tile bg-cloud p-3 text-xs text-muted">This creates a new student record in the local database. It will not overwrite any existing profile.</p>
+          {err && <p role="alert" className="mt-4 rounded-tile bg-peach/60 p-3 text-sm font-semibold">{err}</p>}
+        </div>
+      )}
+    </OnboardShell>
   );
 }

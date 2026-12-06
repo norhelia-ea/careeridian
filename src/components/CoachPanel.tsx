@@ -2,18 +2,18 @@ import { useEffect, useState } from "react";
 import { Copy, RefreshCw, Sparkles } from "lucide-react";
 import { conversationTopics, genericTopics, type Lang } from "../lib/coach";
 import { SIMULATION_LABEL } from "../lib/aiProvider";
-import { proById, studentById, useStore } from "../state/store";
+import { proById, studentById, useSession } from "../state/store";
 import type { Match } from "../types";
 import { SimBadge } from "./Shell";
 
 export function CoachPanel({ match }: { match: Match }) {
-  const { state, dispatch } = useStore();
-  const [lang, setLang] = useState<Lang>(() => (state.students.find((s) => s.id === match.studentId)?.languages[0] === "Spanish" ? "es" : "en"));
+  const { state, dispatch } = useSession();
+  const [lang, setLang] = useState<Lang>(() => ((state.role === "student" ? studentById(state, match.studentId) : proById(state, match.proId)).languages[0] === "Spanish" ? "es" : "en"));
   const [copied, setCopied] = useState(false);
   const stu = studentById(state, match.studentId);
   const pro = proById(state, match.proId);
-  useEffect(() => { dispatch({ t: "topicsViewed", matchId: match.id }); }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ai = state.mode === "ai";
+  useEffect(() => { void dispatch({ t: "topicsViewed", matchId: match.id }); }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ai = state.mode === "enhanced";
   const topics = ai ? conversationTopics(stu, pro, match.coachVariant, lang) : genericTopics(lang);
   const copy = async () => {
     try { await navigator.clipboard.writeText(topics.map((t, i) => `${i + 1}. ${t}`).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard unavailable */ }
@@ -28,7 +28,7 @@ export function CoachPanel({ match }: { match: Match }) {
           ))}
         </div>
       </div>
-      <p className="mt-1 text-sm text-muted">{ai ? "Three ideas based on both profiles. Use them as a starting point, not a script." : "Baseline mode shows general-purpose topics. Switch to AI-enhanced mode for personalized ones."}</p>
+      <p className="mt-1 text-sm text-muted">{ai ? "Three ideas based on both profiles. Use them as a starting point, not a script." : "Baseline mode shows general-purpose topics. Switch to Enhanced Rules (simulated) for personalized ones."}</p>
       <ol className="mt-4 space-y-2.5">
         {topics.map((t, i) => (
           <li key={t} className="flex gap-3 rounded-tile bg-white p-3.5 text-[15px]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-extrabold text-lavender-dark">{i + 1}</span>{t}</li>

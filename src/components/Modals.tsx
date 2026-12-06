@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CalendarCheck, Clock, Globe2, X } from "lucide-react";
 import { fmtDate, fmtTime, slotsFor, userTz } from "../lib/slots";
-import { ME_ID, proById, studentById, useStore } from "../state/store";
+import { proById, studentById, useSession } from "../state/store";
 import { Avatar } from "./Avatar";
 import { defaultPage } from "./Shell";
 import { priceLabel } from "./ProfileCard";
@@ -32,7 +32,7 @@ function Overlay({ children, onClose, label }: { children: ReactNode; onClose: (
 const CONFETTI = ["#6850C9", "#D5E9D9", "#FFDBBA", "#E7DCF8", "#29223E"];
 
 export function MatchModal() {
-  const { state, dispatch, celebrate, setCelebrate, setScheduleFor, go } = useStore();
+  const { state, dispatch, celebrate, setCelebrate, setScheduleFor, go } = useSession();
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus(); }, [celebrate?.matchId]);
   if (!celebrate) return null;
@@ -40,8 +40,9 @@ export function MatchModal() {
   if (!m) return null;
   const pro = proById(state, m.proId);
   const stu = studentById(state, m.studentId);
-  const close = () => { dispatch({ t: "celebrated", matchId: m.id, side: celebrate.side }); setCelebrate(null); };
-  const other = celebrate.side === "student" ? pro.firstName : stu.firstName;
+  const side = state.role;
+  const close = () => { void dispatch({ t: "celebrated", matchId: m.id }); setCelebrate(null); };
+  const other = side === "student" ? pro.firstName : stu.firstName;
   return (
     <Overlay onClose={close} label="It's a match">
       <div className="pop relative overflow-hidden rounded-card bg-white p-8 text-center shadow-soft">
@@ -51,12 +52,12 @@ export function MatchModal() {
           ))}
         </div>
         <div className="relative flex items-center justify-center">
-          <Avatar style={stu.avatar} name={stu.firstName} className="h-32 w-32 rounded-full border-4 border-white shadow-soft" />
-          <Avatar style={pro.avatar} photo={pro.photo} name={`${pro.firstName} ${pro.lastName}`} className="-ml-10 h-32 w-32 rounded-full border-4 border-white shadow-soft" />
+          <Avatar id={stu.id} style={stu.avatar} name={stu.firstName} className="h-32 w-32 rounded-full border-4 border-white shadow-soft" />
+          <Avatar id={pro.id} style={pro.avatar} name={`${pro.firstName} ${pro.lastName}`} className="-ml-10 h-32 w-32 rounded-full border-4 border-white shadow-soft" />
         </div>
         <h2 className="relative mt-6 text-4xl font-extrabold tracking-tight text-lavender">It’s a match!</h2>
         <p className="relative mt-2 text-lg">You both want to connect.</p>
-        <p className="relative mt-1 text-sm text-muted">{celebrate.side === "student" ? `${other} said yes to meeting you.` : `You and ${other} can now plan a 20-minute coffee chat.`}</p>
+        <p className="relative mt-1 text-sm text-muted">You and {other} can now plan a 20-minute coffee chat.</p>
         <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button ref={btn} className="btn-primary" onClick={() => { close(); setScheduleFor(m.id); }}>Schedule a coffee chat</button>
           <button className="btn-ghost" onClick={() => { close(); go(defaultPage(state.role)); }}>Keep exploring</button>
@@ -67,7 +68,7 @@ export function MatchModal() {
 }
 
 export function Scheduler() {
-  const { state, dispatch, scheduleFor, setScheduleFor, go } = useStore();
+  const { state, dispatch, scheduleFor, setScheduleFor, go } = useSession();
   const [pick, setPick] = useState<{ date: string; time: string } | null>(null);
   const [done, setDone] = useState<null | { date: string; time: string; tz: string; reschedule: boolean }>(null);
   useEffect(() => { setPick(null); setDone(null); }, [scheduleFor]);
@@ -76,13 +77,14 @@ export function Scheduler() {
   if (!m) return null;
   const pro = proById(state, m.proId);
   const existing = state.bookings.find((b) => b.matchId === m.id && b.status === "scheduled");
-  const days = slotsFor(pro, state.bookings.filter((b) => b.id !== existing?.id));
+  const takenSlots = state.proSlots.filter((t) => !(existing && t.proId === existing.proId && t.date === existing.date && t.time === existing.time));
+  const days = slotsFor(pro, takenSlots);
   const close = () => setScheduleFor(null);
-  const confirm = () => {
+  const confirm = async () => {
     if (!pick) return;
-    if (existing) dispatch({ t: "reschedule", bookingId: existing.id, ...pick });
-    else dispatch({ t: "book", matchId: m.id, ...pick });
-    setDone({ ...pick, tz: userTz(), reschedule: !!existing });
+    // The server validates availability, capacity of the slot and duplicates; only show success when it accepts.
+    const r = existing ? await dispatch({ t: "reschedule", bookingId: existing.id, ...pick }) : await dispatch({ t: "book", matchId: m.id, ...pick });
+    if (r.ok) setDone({ ...pick, tz: userTz(), reschedule: !!existing }); else setPick(null);
   };
   return (
     <Overlay onClose={close} label="Schedule a coffee chat">
@@ -103,7 +105,7 @@ export function Scheduler() {
         ) : (
           <>
             <div className="flex items-center gap-4">
-              <Avatar style={pro.avatar} photo={pro.photo} name={pro.firstName} className="h-16 w-16 rounded-full" />
+              <Avatar id={pro.id} style={pro.avatar} name={pro.firstName} className="h-16 w-16 rounded-full" />
               <div>
                 <h2 className="text-2xl font-extrabold">{existing ? "Reschedule" : "Schedule"} your coffee chat</h2>
                 <p className="text-sm text-muted">with {pro.firstName} {pro.lastName}</p>
@@ -134,7 +136,7 @@ export function Scheduler() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-muted">Availability is simulated for the demo.</p>
+            <p className="mt-3 text-[11px] text-muted">Times come from the professional’s own weekly availability. Booked slots are taken for everyone.</p>
             <button className="btn-primary mt-4 w-full" disabled={!pick} onClick={confirm}>{existing ? "Confirm new time" : "Confirm booking"}</button>
           </>
         )}
@@ -143,4 +145,3 @@ export function Scheduler() {
   );
 }
 
-export { ME_ID };

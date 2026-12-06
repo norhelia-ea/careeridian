@@ -1,189 +1,223 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { ME_ID, PROFESSIONALS, STUDENTS, seedRequests } from "../data/seed";
-import type {
-  AppEvent, Booking, ConnectionRequest, EventType, Match, Professional, RecMode, Role, Student, Survey,
-} from "../types";
-import { userTz } from "../lib/slots";
+// API-backed store. The database is the source of truth; the browser keeps only the chosen demo identity (circl-session-v3)
+// and the recommendation mode. Every action calls the API, then re-fetches the user's snapshot.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, ApiError, type ProInput, type StudentInput } from "../api";
+import type { AppEvent, Booking, EventType, Person, Professional, RecMode, Role, Snapshot, Student, Survey } from "../types";
 
-const KEY = "circl-demo-v2";
-const uid = (p: string) => `${p}-${Math.random().toString(36).slice(2, 9)}`;
+const SESSION_KEY = "circl-session-v3";
+const MODE_KEY = "circl-mode-v3";
 
-export interface State {
-  started: boolean;
-  onboarded: boolean;
+export interface State extends Snapshot {
   role: Role;
   mode: RecMode;
-  students: Student[];
-  pros: Professional[];
-  actingProId: string;
-  requests: ConnectionRequest[];
-  matches: Match[];
-  bookings: Booking[];
-  passedByStudent: string[];
-  saved: string[];
-  events: AppEvent[];
   surveys: Survey[];
 }
 
-const fresh = (): State => ({
-  started: false, onboarded: false, role: "student", mode: "ai",
-  students: STUDENTS.map((s) => ({ ...s })),
-  pros: PROFESSIONALS.map((p) => ({ ...p })),
-  actingProId: "p-sarah",
-  requests: seedRequests(Date.now()),
-  matches: [], bookings: [], passedByStudent: [], saved: [], events: [], surveys: [],
-});
-
-function load(): State {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...(JSON.parse(raw) as State) };
-  } catch { /* ignore corrupted storage */ }
-  return fresh();
-}
-
-type Action =
-  | { t: "start" }
-  | { t: "onboard"; patch: Partial<Student> }
-  | { t: "role"; role: Role }
-  | { t: "mode"; mode: RecMode }
-  | { t: "actAs"; proId: string }
-  | { t: "viewed"; proId: string }
-  | { t: "pass"; proId: string }
-  | { t: "save"; proId: string }
-  | { t: "connect"; proId: string }
+export type Action =
+  | { t: "viewed"; targetId: string }
+  | { t: "pass"; targetId: string }
+  | { t: "save"; targetId: string }
+  | { t: "connect"; targetId: string }
   | { t: "respond"; requestId: string; accept: boolean }
-  | { t: "celebrated"; matchId: string; side: "student" | "professional" }
+  | { t: "celebrated"; matchId: string }
   | { t: "book"; matchId: string; date: string; time: string }
   | { t: "reschedule"; bookingId: string; date: string; time: string }
   | { t: "cancel"; bookingId: string }
   | { t: "complete"; bookingId: string; notes: string; reflection: string }
-  | { t: "bookingPatch"; bookingId: string; patch: Partial<Booking> }
+  | { t: "bookingPatch"; bookingId: string; patch: Pick<Partial<Booking>, "followUpDraft" | "reminderDate"> }
   | { t: "followUp"; bookingId: string; draft: string }
   | { t: "regen"; matchId: string }
   | { t: "topicsViewed"; matchId: string }
-  | { t: "updatePro"; proId: string; patch: Partial<Professional> }
-  | { t: "updateMe"; patch: Partial<Student> }
-  | { t: "survey"; survey: Omit<Survey, "id" | "at"> }
-  | { t: "reset" };
+  | { t: "updateMe"; patch: Record<string, unknown> }
+  | { t: "survey"; survey: Omit<Survey, "id" | "at"> };
 
-function ev(s: State, type: EventType, payload?: AppEvent["payload"]): AppEvent[] {
-  return [...s.events, { id: uid("e"), type, at: Date.now(), mode: s.mode, role: s.role, payload }];
-}
-
-function reduce(s: State, a: Action): State {
-  switch (a.t) {
-    case "start": return { ...s, started: true };
-    case "onboard": return { ...s, onboarded: true, students: s.students.map((x) => (x.id === ME_ID ? { ...x, ...a.patch } : x)) };
-    case "updateMe": return { ...s, students: s.students.map((x) => (x.id === ME_ID ? { ...x, ...a.patch } : x)) };
-    case "role": {
-      // when switching to the professional side, act as the professional with the newest pending request
-      if (a.role === "professional") {
-        const latest = [...s.requests].filter((r) => r.status === "pending" && !r.demoSeed).sort((x, y) => y.createdAt - x.createdAt)[0];
-        return { ...s, role: a.role, actingProId: latest ? latest.proId : s.actingProId };
-      }
-      return { ...s, role: a.role };
-    }
-    case "mode": return { ...s, mode: a.mode, events: ev({ ...s, mode: a.mode }, "mode_changed", { mode: a.mode }) };
-    case "actAs": return { ...s, actingProId: a.proId };
-    case "viewed": {
-      const last = s.events[s.events.length - 1];
-      if (last && last.type === "profile_viewed" && last.payload?.proId === a.proId && last.mode === s.mode) return s;
-      return { ...s, events: ev(s, "profile_viewed", { proId: a.proId }) };
-    }
-    case "pass": return { ...s, passedByStudent: [...s.passedByStudent, a.proId], events: ev(s, "profile_passed", { proId: a.proId }) };
-    case "save": {
-      const has = s.saved.includes(a.proId);
-      return { ...s, saved: has ? s.saved.filter((x) => x !== a.proId) : [...s.saved, a.proId], events: has ? s.events : ev(s, "profile_saved", { proId: a.proId }) };
-    }
-    case "connect": {
-      if (s.requests.some((r) => r.studentId === ME_ID && r.proId === a.proId)) return s;
-      const r: ConnectionRequest = { id: uid("r"), studentId: ME_ID, proId: a.proId, status: "pending", createdAt: Date.now(), mode: s.mode };
-      return { ...s, requests: [...s.requests, r], events: ev(s, "connection_requested", { proId: a.proId }) };
-    }
-    case "respond": {
-      const r = s.requests.find((x) => x.id === a.requestId);
-      if (!r || r.status !== "pending") return s;
-      const requests = s.requests.map((x) => (x.id === r.id ? { ...x, status: a.accept ? ("accepted" as const) : ("passed" as const) } : x));
-      if (!a.accept) return { ...s, requests, events: ev(s, "connection_passed", { requestId: r.id }) };
-      let events = ev(s, "connection_accepted", { requestId: r.id });
-      const exists = s.matches.some((m) => m.studentId === r.studentId && m.proId === r.proId);
-      const matches = exists ? s.matches : [...s.matches, { id: uid("m"), studentId: r.studentId, proId: r.proId, createdAt: Date.now(), coachVariant: 0, celebrated: { student: false, professional: false } }];
-      if (!exists) events = [...events, { id: uid("e"), type: "match_created", at: Date.now(), mode: s.mode, role: s.role, payload: { studentId: r.studentId, proId: r.proId } }];
-      return { ...s, requests, matches, events };
-    }
-    case "celebrated": return { ...s, matches: s.matches.map((m) => (m.id === a.matchId ? { ...m, celebrated: { ...m.celebrated, [a.side]: true } } : m)) };
-    case "book": {
-      const m = s.matches.find((x) => x.id === a.matchId);
-      if (!m) return s;
-      if (s.bookings.some((b) => b.matchId === a.matchId && b.status === "scheduled")) return s; // no duplicate booking
-      if (s.bookings.some((b) => b.proId === m.proId && b.status === "scheduled" && b.date === a.date && b.time === a.time)) return s; // slot taken
-      const b: Booking = { id: uid("b"), matchId: m.id, proId: m.proId, date: a.date, time: a.time, tz: userTz(), status: "scheduled", notes: "", reflection: "", followUpDraft: "", reminderDate: "", createdAt: Date.now() };
-      return { ...s, bookings: [...s.bookings, b], events: ev(s, "coffee_chat_scheduled", { matchId: m.id }) };
-    }
-    case "reschedule": {
-      const b = s.bookings.find((x) => x.id === a.bookingId);
-      if (!b) return s;
-      if (s.bookings.some((x) => x.id !== b.id && x.proId === b.proId && x.status === "scheduled" && x.date === a.date && x.time === a.time)) return s;
-      return { ...s, bookings: s.bookings.map((x) => (x.id === b.id ? { ...x, date: a.date, time: a.time } : x)), events: ev(s, "coffee_chat_rescheduled", { bookingId: b.id }) };
-    }
-    case "cancel": return { ...s, bookings: s.bookings.map((x) => (x.id === a.bookingId ? { ...x, status: "cancelled" as const } : x)), events: ev(s, "coffee_chat_cancelled", { bookingId: a.bookingId }) };
-    case "complete": return { ...s, bookings: s.bookings.map((x) => (x.id === a.bookingId ? { ...x, status: "completed" as const, notes: a.notes, reflection: a.reflection } : x)), events: ev(s, "coffee_chat_completed", { bookingId: a.bookingId }) };
-    case "bookingPatch": return { ...s, bookings: s.bookings.map((x) => (x.id === a.bookingId ? { ...x, ...a.patch } : x)) };
-    case "followUp": return { ...s, bookings: s.bookings.map((x) => (x.id === a.bookingId ? { ...x, followUpDraft: a.draft } : x)), events: ev(s, "follow_up_created", { bookingId: a.bookingId }) };
-    case "regen": return { ...s, matches: s.matches.map((m) => (m.id === a.matchId ? { ...m, coachVariant: m.coachVariant + 1 } : m)), events: ev(s, "topics_regenerated", { matchId: a.matchId }) };
-    case "topicsViewed": {
-      const seen = s.events.some((e) => e.type === "topics_viewed" && e.payload?.matchId === a.matchId);
-      return seen ? s : { ...s, events: ev(s, "topics_viewed", { matchId: a.matchId }) };
-    }
-    case "updatePro": return { ...s, pros: s.pros.map((p) => (p.id === a.proId ? { ...p, ...a.patch } : p)) };
-    case "survey": return { ...s, surveys: [...s.surveys, { ...a.survey, id: uid("sv"), at: Date.now() }] };
-    case "reset": return fresh();
-  }
-}
+export interface Result { ok: boolean; error?: string; mutual?: boolean }
+export interface Notice { id: number; kind: "error" | "info"; text: string }
 
 interface Ctx {
-  state: State;
-  dispatch: (a: Action) => void;
-  me: Student;
-  celebrate: { matchId: string; side: "student" | "professional" } | null;
+  state: State | null;
+  loading: boolean;
+  fatal: string | null; // API unreachable
+  me: Person | null;
+  dispatch: (a: Action) => Promise<Result>;
+  setMode: (m: RecMode) => void;
+  refresh: () => Promise<void>;
+  registerStudent: (b: StudentInput) => Promise<Result>;
+  registerPro: (b: ProInput) => Promise<Result>;
+  signIn: (id: string) => Promise<Result>;
+  signOut: () => void;
+  resetActivity: () => Promise<Result>;
+  deleteRegistered: () => Promise<Result>;
+  notice: Notice | null;
+  dismissNotice: () => void;
+  celebrate: { matchId: string } | null;
   setCelebrate: (c: Ctx["celebrate"]) => void;
-  scheduleFor: string | null; // matchId whose scheduler is open
+  scheduleFor: string | null;
   setScheduleFor: (m: string | null) => void;
   page: string;
   go: (p: string) => void;
 }
 const C = createContext<Ctx | null>(null);
 
+const readSession = () => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } };
+const writeSession = (id: string | null) => { try { id ? localStorage.setItem(SESSION_KEY, id) : localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ } };
+const readMode = (): RecMode => { try { return localStorage.getItem(MODE_KEY) === "baseline" ? "baseline" : "enhanced"; } catch { return "enhanced"; } };
+
+function surveysFrom(events: AppEvent[], uid: string): Survey[] {
+  return events.filter((e) => e.type === "survey" && e.userId === uid).map((e) => ({ id: e.id, at: e.at, mode: e.mode, ...(e.payload as Omit<Survey, "id" | "at" | "mode">) }));
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatchRaw] = useReducer(reduce, undefined, load);
+  const [userId, setUserId] = useState<string | null>(readSession);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [mode, setModeState] = useState<RecMode>(readMode);
+  const [loading, setLoading] = useState<boolean>(!!readSession());
+  const [fatal, setFatal] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [celebrate, setCelebrate] = useState<Ctx["celebrate"]>(null);
   const [scheduleFor, setScheduleFor] = useState<string | null>(null);
   const [page, setPage] = useState<string>(() => location.hash.replace("#/", "") || "");
+  const seq = useRef(0);
+  const draftTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const lastViewed = useRef("");
+  const topicsSeen = useRef<Set<string>>(new Set());
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ } }, [state]);
+  const notify = useCallback((text: string, kind: Notice["kind"] = "error") => setNotice({ id: ++seq.current, kind, text }), []);
+
+  const load = useCallback(async (id: string) => {
+    try {
+      const s = await api.bootstrap(id);
+      setSnap(s); setFatal(null);
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 401)) { writeSession(null); setUserId(null); setSnap(null); }
+      else setFatal(e instanceof Error ? e.message : "Cannot reach the API");
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { if (userId) { setLoading(true); void load(userId); } else { setSnap(null); setLoading(false); } }, [userId, load]);
   useEffect(() => {
     const h = () => setPage(location.hash.replace("#/", "") || "");
     window.addEventListener("hashchange", h);
     return () => window.removeEventListener("hashchange", h);
   }, []);
+  useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(null), 6000); return () => clearTimeout(t); }, [notice]);
+
+  const refresh = useCallback(async () => { if (userId) await load(userId); }, [userId, load]);
+
+  const state = useMemo<State | null>(() => {
+    if (!snap || !userId) return null;
+    return { ...snap, role: snap.me.role, mode, surveys: surveysFrom(snap.events, userId) };
+  }, [snap, mode, userId]);
+
+  const me = useMemo<Person | null>(() => {
+    if (!snap) return null;
+    return snap.me.role === "student" ? snap.students.find((s) => s.id === snap.me.id) ?? null : snap.pros.find((p) => p.id === snap.me.id) ?? null;
+  }, [snap]);
 
   // Show the match celebration to each side the first time they see the match.
   useEffect(() => {
-    if (celebrate) return;
-    const side = state.role === "student" ? "student" : "professional";
-    const m = state.matches.find((x) => !x.celebrated[side] && (side === "student" ? x.studentId === ME_ID : x.proId === state.actingProId));
-    if (m) setCelebrate({ matchId: m.id, side });
-  }, [state.matches, state.role, state.actingProId, celebrate]);
+    if (celebrate || !snap) return;
+    const side = snap.me.role === "student" ? "student" : "professional";
+    const m = snap.matches.find((x) => !x.celebrated[side]);
+    if (m) setCelebrate({ matchId: m.id });
+  }, [snap, celebrate]);
+
+  const run = useCallback(async <T,>(fn: () => Promise<T>, after: "refresh" | "none" = "refresh"): Promise<{ r?: T; res: Result }> => {
+    try {
+      const r = await fn();
+      if (after === "refresh") await refresh();
+      return { r, res: { ok: true } };
+    } catch (e) {
+      const error = e instanceof Error ? e.message : "Something went wrong";
+      notify(error);
+      if (after === "refresh") await refresh(); // re-sync so the UI never shows state the server rejected
+      return { res: { ok: false, error } };
+    }
+  }, [refresh, notify]);
+
+  const dispatch = useCallback(async (a: Action): Promise<Result> => {
+    if (!userId || !snap) return { ok: false, error: "No active identity" };
+    const u = userId;
+    switch (a.t) {
+      case "viewed": {
+        const key = `${a.targetId}|${mode}`;
+        if (lastViewed.current === key) return { ok: true };
+        lastViewed.current = key;
+        return (await run(() => api.event(u, "profile_viewed", mode, { targetId: a.targetId }), "none")).res;
+      }
+      case "topicsViewed": {
+        if (topicsSeen.current.has(a.matchId)) return { ok: true };
+        topicsSeen.current.add(a.matchId);
+        return (await run(() => api.event(u, "topics_viewed", mode, { matchId: a.matchId }), "none")).res;
+      }
+      case "pass": return (await run(() => api.pass(u, a.targetId, mode))).res;
+      case "save": return (await run(() => api.toggleSave(u, a.targetId, mode))).res;
+      case "connect": {
+        const { r, res } = await run(() => api.connect(u, a.targetId, mode));
+        return res.ok ? { ok: true, mutual: r?.mutual } : res;
+      }
+      case "respond": return (await run(() => api.respond(u, a.requestId, a.accept, mode))).res;
+      case "celebrated": {
+        // mark as seen locally first so the modal cannot re-open while the API call is in flight
+        const side = snap.me.role === "student" ? "student" : "professional";
+        setSnap((x) => (x ? { ...x, matches: x.matches.map((m) => (m.id === a.matchId ? { ...m, celebrated: { ...m.celebrated, [side]: true } } : m)) } : x));
+        return (await run(() => api.celebrated(u, a.matchId), "none")).res;
+      }
+      case "book": return (await run(() => api.book(u, a.matchId, a.date, a.time, Intl.DateTimeFormat().resolvedOptions().timeZone))).res;
+      case "reschedule": return (await run(() => api.reschedule(u, a.bookingId, a.date, a.time))).res;
+      case "cancel": return (await run(() => api.cancel(u, a.bookingId))).res;
+      case "complete": return (await run(() => api.complete(u, a.bookingId, a.notes, a.reflection))).res;
+      case "followUp": return (await run(() => api.patchBooking(u, a.bookingId, { followUpDraft: a.draft, logFollowUp: true }))).res;
+      case "regen": return (await run(() => api.regen(u, a.matchId, mode))).res;
+      case "bookingPatch": {
+        // optimistic local edit, saved to the API after a short pause so typing does not fire a request per keystroke
+        setSnap((s) => (s ? { ...s, bookings: s.bookings.map((b) => (b.id === a.bookingId ? { ...b, ...a.patch } : b)) } : s));
+        clearTimeout(draftTimers.current[a.bookingId]);
+        draftTimers.current[a.bookingId] = setTimeout(() => { api.patchBooking(u, a.bookingId, a.patch).catch((e) => notify(e.message)); }, 500);
+        return { ok: true };
+      }
+      case "updateMe": return (await run(() => api.updateProfile(u, a.patch))).res;
+      case "survey": {
+        const { mode: m, ...rest } = a.survey;
+        return (await run(() => api.event(u, "survey", m, rest as unknown as Record<string, unknown>))).res;
+      }
+    }
+  }, [userId, snap, mode, run, notify]);
+
+  const setMode = useCallback((m: RecMode) => {
+    setModeState(m);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ }
+    if (userId) api.event(userId, "mode_changed" satisfies EventType, m, { mode: m }).catch(() => undefined);
+  }, [userId]);
+
+  const start = useCallback(async (id: string): Promise<Result> => {
+    writeSession(id); lastViewed.current = ""; topicsSeen.current = new Set(); setCelebrate(null); setScheduleFor(null);
+    setUserId(id);
+    return { ok: true };
+  }, []);
+
+  const registerStudent = useCallback(async (b: StudentInput): Promise<Result> => {
+    try { const s = await api.registerStudent(b); await start(s.id); return { ok: true }; }
+    catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Registration failed" }; }
+  }, [start]);
+  const registerPro = useCallback(async (b: ProInput): Promise<Result> => {
+    try { const p = await api.registerPro(b); await start(p.id); return { ok: true }; }
+    catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Registration failed" }; }
+  }, [start]);
+  const signIn = useCallback((id: string) => start(id), [start]);
+  const signOut = useCallback(() => { writeSession(null); setUserId(null); setSnap(null); setCelebrate(null); setScheduleFor(null); location.hash = ""; }, []);
+  const resetActivity = useCallback(async () => (await run(() => api.resetActivity())).res, [run]);
+  const deleteRegistered = useCallback(async (): Promise<Result> => {
+    const { res } = await run(() => api.deleteRegistered(), "none");
+    if (res.ok) { await refresh(); }
+    return res;
+  }, [run, refresh]);
 
   const value = useMemo<Ctx>(() => ({
-    state,
-    dispatch: dispatchRaw,
-    me: state.students.find((s) => s.id === ME_ID)!,
-    celebrate, setCelebrate, scheduleFor, setScheduleFor,
-    page,
+    state, loading, fatal, me, dispatch, setMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered,
+    notice, dismissNotice: () => setNotice(null), celebrate, setCelebrate, scheduleFor, setScheduleFor, page,
     go: (p: string) => { location.hash = "/" + p; },
-  }), [state, celebrate, scheduleFor, page]);
+  }), [state, loading, fatal, me, dispatch, setMode, refresh, registerStudent, registerPro, signIn, signOut, resetActivity, deleteRegistered, notice, celebrate, scheduleFor, page]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 
@@ -193,6 +227,13 @@ export function useStore(): Ctx {
   return c;
 }
 
+/** For pages that only render with an active identity (App guarantees it). */
+export function useSession() {
+  const c = useStore();
+  if (!c.state || !c.me) throw new Error("useSession without an active identity");
+  const state = c.state;
+  return { ...c, state, me: c.me, student: state.role === "student" ? (c.me as Student) : null, pro: state.role === "professional" ? (c.me as Professional) : null };
+}
+
 export const proById = (s: State, id: string) => s.pros.find((p) => p.id === id)!;
 export const studentById = (s: State, id: string) => s.students.find((x) => x.id === id)!;
-export { ME_ID };

@@ -5,11 +5,11 @@ import { CoachPanel } from "../components/CoachPanel";
 import { Empty, PageTitle, SimBadge } from "../components/Shell";
 import { followUpDraft } from "../lib/coach";
 import { fmtDate, fmtTime } from "../lib/slots";
-import { ME_ID, proById, studentById, useStore } from "../state/store";
+import { proById, studentById, useSession } from "../state/store";
 import type { Match } from "../types";
 
 function ChatCard({ match }: { match: Match }) {
-  const { state, dispatch, setScheduleFor, go } = useStore();
+  const { state, dispatch, setScheduleFor, go } = useSession();
   const student = state.role === "student";
   const pro = proById(state, match.proId);
   const stu = studentById(state, match.studentId);
@@ -24,7 +24,7 @@ function ChatCard({ match }: { match: Match }) {
   return (
     <li className="card space-y-5">
       <div className="flex items-center gap-4">
-        <Avatar style={student ? pro.avatar : stu.avatar} photo={student ? pro.photo : undefined} name={name} className="h-16 w-16 shrink-0 rounded-full" />
+        <Avatar id={student ? pro.id : stu.id} style={student ? pro.avatar : stu.avatar} name={name} className="h-16 w-16 shrink-0 rounded-full" />
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold">{name}</h2>
           <p className="truncate text-sm text-muted">{student ? `${pro.title} · ${pro.industry}` : `${stu.fieldOfStudy} · ${stu.university}`}</p>
@@ -100,9 +100,9 @@ function ChatCard({ match }: { match: Match }) {
 }
 
 export default function Chats() {
-  const { state, go } = useStore();
+  const { state, go } = useSession();
   const student = state.role === "student";
-  const mine = state.matches.filter((m) => (student ? m.studentId === ME_ID : m.proId === state.actingProId));
+  const mine = state.matches;
   return (
     <div>
       <PageTitle title="Coffee Chats" sub="Schedule, prepare, and follow up. Twenty minutes is plenty." />

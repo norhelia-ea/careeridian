@@ -29,10 +29,12 @@ function pool(student: Student, pro: Professional): Cand[] {
     en: "Which skills turned out to be more valuable than you expected in your first years?",
     es: "¿Qué habilidades resultaron más valiosas de lo que esperabas en tus primeros años?",
   });
-  c.push({
-    en: `I come from ${lc(student.background)}. How would you tell that story to people in your field?`,
-    es: `Vengo de ${lc(student.background.replace("years of", "años de").replace("financial-sector experience", "experiencia en el sector financiero"))}. ¿Cómo contarías esa historia a las personas de tu campo?`,
-  });
+  if (student.background.trim()) {
+    c.push({
+      en: `I come from ${lc(student.background)}. How would you tell that story to people in your field?`,
+      es: `Vengo de ${lc(student.background.replace("years of", "años de").replace("financial-sector experience", "experiencia en el sector financiero"))}. ¿Cómo contarías esa historia a las personas de tu campo?`,
+    });
+  }
   c.push({
     en: "What does a good week look like for you, and what is hardest about it?",
     es: "¿Cómo es una buena semana para ti y qué es lo más difícil de ella?",

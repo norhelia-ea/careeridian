@@ -1,54 +1,62 @@
 export type Role = "student" | "professional";
-export type RecMode = "baseline" | "ai";
+export type RecMode = "baseline" | "enhanced";
 
-export interface AvatarStyle {
-  bg: string; // background color
-  skin: string;
-  hair: string;
-  top: string; // clothing color
-  hairStyle: "long" | "short" | "bun" | "curly" | "bald";
-}
+export interface AvatarStyle { top: string } // color used by the monogram fallback
 
 export interface Professional {
   id: string;
+  role: "professional";
   firstName: string;
   lastName: string;
-  title: string; // "Senior Data Analyst"
-  industry: string; // "FinTech"
-  field: string; // matching field: Data Analytics | Finance | Technology | ...
+  title: string;
+  industry: string;
+  field: string; // functional area (same vocabulary as student interests)
   years: number;
-  languages: string[];
+  background: string;
   bio: string;
+  expertise: string[];
   canHelp: string[];
   interestedIn: string;
-  interests: string[]; // same vocabulary as student interests
-  transitionFrom: string[]; // fields they moved from, if any (used only when true)
+  interests: string[]; // types of students / interests they want to connect with
+  transitionFrom: string[];
+  networkingObjectives: string;
+  languages: string[];
+  preferredLanguage: string; // "" = no preference
+  preferSameLanguage: boolean;
   availabilityDays: number[]; // 0 = Sunday
-  times: string[]; // "09:00"
+  times: string[];
   monthlyCapacity: number;
   price: number; // 0 = free
-  photo?: string; // optional path under /public, e.g. "/portraits/sarah.jpg"
   avatar: AvatarStyle;
-  demo: true;
+  synthetic: boolean; // true only for built-in demo people
 }
 
 export interface Student {
   id: string;
+  role: "student";
   firstName: string;
+  lastName: string; // only returned for the user's own profile
   university: string;
   level: string;
   fieldOfStudy: string;
-  background: string; // "7 years of financial-sector experience"
-  backgroundField: string; // "Finance"
+  background: string;
+  backgroundField: string;
   interests: string[];
   goals: string[];
   wantsToLearn: string;
+  networkingObjectives: string;
   languages: string[];
   preferredLanguage: string; // language preferred for a first coffee chat; "" = no preference
-  preferSameLanguage: boolean; // prioritize professionals who speak preferredLanguage
+  preferSameLanguage: boolean;
+  availabilityDays: number[];
+  timeWindows: string[];
+  meetingFormat: string;
   avatar: AvatarStyle;
-  demo: true;
+  synthetic: boolean;
 }
+
+export type Person = Student | Professional;
+export interface Identity { id: string; role: Role; name: string; synthetic: boolean }
 
 export type RequestStatus = "pending" | "accepted" | "passed";
 
@@ -56,10 +64,11 @@ export interface ConnectionRequest {
   id: string;
   studentId: string;
   proId: string;
+  initiatedBy: Role;
   status: RequestStatus;
   createdAt: number;
-  mode: RecMode; // recommendation mode that surfaced the professional
-  demoSeed?: boolean; // pre-loaded demo request (not real activity)
+  mode: RecMode; // recommendation mode in use when it was sent
+  demoSeed?: boolean; // pre-loaded demo request between synthetic people
 }
 
 export interface Match {
@@ -74,6 +83,7 @@ export interface Match {
 export interface Booking {
   id: string;
   matchId: string;
+  studentId: string;
   proId: string;
   date: string; // YYYY-MM-DD
   time: string; // HH:mm
@@ -101,14 +111,16 @@ export type EventType =
   | "topics_viewed"
   | "topics_regenerated"
   | "follow_up_created"
-  | "mode_changed";
+  | "mode_changed"
+  | "survey";
 
 export interface AppEvent {
   id: string;
+  userId?: string | null;
   type: EventType;
   at: number;
   mode: RecMode;
-  role: Role;
+  role: Role | null;
   payload?: Record<string, string | number | boolean>;
 }
 
@@ -136,4 +148,29 @@ export interface ScoredPro {
   score: number;
   signals: string[];
   explanation: Explanation | null; // null in baseline mode
+}
+
+export interface ScoredStudent {
+  student: Student;
+  score: number;
+  signals: string[];
+  explanation: Explanation | null; // null in baseline mode
+}
+
+export interface ProSlot { proId: string; date: string; time: string }
+
+/** Everything the API returns for one signed-in demo identity (GET /api/bootstrap). */
+export interface Snapshot {
+  me: { id: string; role: Role };
+  students: Student[];
+  pros: Professional[];
+  requests: ConnectionRequest[];
+  matches: Match[];
+  bookings: Booking[];
+  proSlots: ProSlot[];
+  saved: string[];
+  passed: string[];
+  eligible: string[]; // ids of counterparts this user may still contact
+  events: AppEvent[];
+  identities: Identity[];
 }

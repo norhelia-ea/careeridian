@@ -1,0 +1,55 @@
+// Thin client for the Circl. FastAPI backend. Identity = X-User-Id header (local demo identities, NOT secure authentication).
+import type { Booking, ConnectionRequest, Match, Professional, Snapshot, Student, Identity } from "./types";
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
+function detail(j: unknown, fallback: string): string {
+  const d = (j as { detail?: unknown } | null)?.detail;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d)) return d.map((e: { loc?: unknown[]; msg?: string }) => `${(e.loc ?? []).slice(1).join(".")}: ${e.msg ?? "invalid"}`).join("; ");
+  return fallback;
+}
+
+async function call<T>(method: string, path: string, opts: { body?: unknown; userId?: string } = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: { ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(opts.userId ? { "X-User-Id": opts.userId } : {}) },
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new ApiError("Cannot reach the Circl. API. Start it with: npm run api", 0);
+  }
+  const j = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(detail(j, `Request failed (${res.status})`), res.status);
+  return j as T;
+}
+
+export type StudentInput = Omit<Student, "id" | "role" | "avatar" | "synthetic">;
+export type ProInput = Omit<Professional, "id" | "role" | "avatar" | "synthetic">;
+
+export const api = {
+  health: () => call<{ ok: boolean; liveAI: boolean; auth: string }>("GET", "/api/health"),
+  identities: () => call<Identity[]>("GET", "/api/identities"),
+  registerStudent: (b: StudentInput) => call<Student>("POST", "/api/register/student", { body: b }),
+  registerPro: (b: ProInput) => call<Professional>("POST", "/api/register/professional", { body: b }),
+  bootstrap: (userId: string) => call<Snapshot>("GET", `/api/bootstrap?user_id=${encodeURIComponent(userId)}`),
+  updateProfile: (u: string, patch: Record<string, unknown>) => call<{ ok: true }>("PUT", "/api/profile", { body: patch, userId: u }),
+  connect: (u: string, toUserId: string, mode: string) => call<{ request: ConnectionRequest; match: Match | null; mutual: boolean }>("POST", "/api/requests", { body: { toUserId, mode }, userId: u }),
+  respond: (u: string, id: string, accept: boolean, mode: string) => call<{ ok: true; match: Match | null }>("POST", `/api/requests/${id}/respond`, { body: { accept, mode }, userId: u }),
+  celebrated: (u: string, matchId: string) => call<{ ok: true }>("POST", `/api/matches/${matchId}/celebrated`, { userId: u }),
+  regen: (u: string, matchId: string, mode: string) => call<{ ok: true }>("POST", `/api/matches/${matchId}/regen?mode=${mode}`, { userId: u }),
+  toggleSave: (u: string, target: string, mode: string) => call<{ saved: boolean }>("POST", `/api/saves/${target}?mode=${mode}`, { userId: u }),
+  pass: (u: string, target: string, mode: string) => call<{ ok: true }>("POST", `/api/passes/${target}?mode=${mode}`, { userId: u }),
+  event: (u: string, type: string, mode: string, payload: Record<string, unknown> = {}) => call<{ ok: true }>("POST", "/api/events", { body: { type, mode, payload }, userId: u }),
+  book: (u: string, matchId: string, date: string, time: string, tz: string) => call<Booking>("POST", "/api/bookings", { body: { matchId, date, time, tz }, userId: u }),
+  reschedule: (u: string, id: string, date: string, time: string) => call<{ ok: true }>("POST", `/api/bookings/${id}/reschedule`, { body: { date, time }, userId: u }),
+  cancel: (u: string, id: string) => call<{ ok: true }>("POST", `/api/bookings/${id}/cancel`, { userId: u }),
+  complete: (u: string, id: string, notes: string, reflection: string) => call<{ ok: true }>("POST", `/api/bookings/${id}/complete`, { body: { notes, reflection }, userId: u }),
+  patchBooking: (u: string, id: string, patch: { followUpDraft?: string; reminderDate?: string; logFollowUp?: boolean }) => call<{ ok: true }>("PATCH", `/api/bookings/${id}`, { body: patch, userId: u }),
+  resetActivity: () => call<{ ok: true }>("POST", "/api/demo/reset-activity", { body: { confirm: true } }),
+  deleteRegistered: () => call<{ ok: true; deleted: number }>("POST", "/api/demo/delete-registered", { body: { confirm: true } }),
+};

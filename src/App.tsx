@@ -1,19 +1,41 @@
 import { MatchModal, Scheduler } from "./components/Modals";
-import { BottomNav, NAV, PresenterDock, TopNav, defaultPage } from "./components/Shell";
+import { BottomNav, NAV, PresenterDock, Toast, TopNav, defaultPage } from "./components/Shell";
 import Chats from "./pages/Chats";
 import Discover from "./pages/Discover";
 import Evaluation from "./pages/Evaluation";
 import Landing from "./pages/Landing";
 import Matches from "./pages/Matches";
 import Onboarding from "./pages/Onboarding";
+import ProOnboarding from "./pages/ProOnboarding";
 import { Availability, Requests } from "./pages/ProPages";
 import { Profile, Saved } from "./pages/Profile";
+import { IdentityPicker, RoleChoice } from "./pages/Register";
 import { useStore } from "./state/store";
 
+function ApiDown({ message }: { message: string }) {
+  return (
+    <main className="grid min-h-screen place-items-center bg-canvas p-6">
+      <div className="card max-w-lg space-y-3" role="alert">
+        <h1 className="text-2xl font-extrabold">Can’t reach the Circl. API</h1>
+        <p className="text-sm text-muted">{message}</p>
+        <p className="text-sm">In a second terminal, from the project folder, run <code className="rounded bg-cloud px-1.5 py-0.5">npm run api</code> (it listens on port 8765), then reload this page.</p>
+        <button className="btn-primary" onClick={() => location.reload()}>Reload</button>
+      </div>
+    </main>
+  );
+}
+
 export default function App() {
-  const { state, page } = useStore();
-  if (!state.started) return <Landing />;
-  if (!state.onboarded) return <Onboarding />;
+  const { state, me, loading, fatal, page } = useStore();
+  if (fatal) return <><ApiDown message={fatal} /></>;
+  if (loading) return <main className="grid min-h-screen place-items-center bg-canvas"><p className="text-muted" role="status">Loading…</p></main>;
+  if (!state || !me) {
+    if (page === "register") return <RoleChoice />;
+    if (page === "register/student") return <><Toast /><Onboarding /></>;
+    if (page === "register/professional") return <><Toast /><ProOnboarding /></>;
+    if (page === "identities") return <IdentityPicker />;
+    return <Landing />;
+  }
   const valid = page === "evaluation" || NAV[state.role].some((n) => n.key === page);
   const cur = valid ? page : defaultPage(state.role);
   const view = {
@@ -23,11 +45,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas">
       <TopNav page={cur} />
-      <main className="mx-auto max-w-6xl px-5 pb-32 pt-6 lg:px-8 lg:pb-24">{view}</main>
+      <main className="mx-auto max-w-6xl px-5 pb-32 pt-6 lg:px-8 lg:pb-24" key={`${me.id}:${cur}`}>{view}</main>
       <BottomNav page={cur} />
       <PresenterDock />
       <MatchModal />
       <Scheduler />
+      <Toast />
     </div>
   );
 }

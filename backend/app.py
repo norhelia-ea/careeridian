@@ -1,0 +1,770 @@
+"""Circl. API (FastAPI + SQLite).
+
+Identity model: LOCAL DEMO IDENTITIES. Registration creates a persistent user record; requests identify the acting
+user with an `X-User-Id` header. There are no passwords or tokens, so this is NOT secure authentication and must not
+be used in production. JSON uses camelCase to match the frontend types.
+"""
+import json
+import re
+import sqlite3
+from datetime import date as _date, datetime, timezone
+from zoneinfo import ZoneInfo
+from typing import Any, Literal, Optional
+
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
+from starlette.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field, field_validator
+
+from .db import connect, init_db, jd, jl, new_id, now_ms, seed_requests
+
+INTERESTS = ["Data Analytics", "Business Intelligence", "Finance", "Technology", "Marketing", "Consulting", "Product Management", "Other industries"]
+GOALS = ["Explore career paths", "Understand the U.S. job market", "Learn about an industry", "Improve professional communication", "Build meaningful connections", "Explore career transitions"]
+LANGUAGES = ["English", "Spanish", "Mandarin", "Hindi", "Korean", "Portuguese", "French", "Arabic"]
+BACKGROUND_FIELDS = ["Finance", "Marketing", "Technology", "Consulting", "Data Analytics", "Healthcare", "Education", "Other industries"]
+TIME_WINDOWS = ["morning", "afternoon", "evening"]
+MEETING_FORMATS = ["", "video", "phone", "in-person"]
+EVENT_TYPES = {
+    "profile_viewed", "profile_passed", "profile_saved", "connection_requested", "connection_accepted", "connection_passed", "match_created",
+    "coffee_chat_scheduled", "coffee_chat_rescheduled", "coffee_chat_cancelled", "coffee_chat_completed", "topics_viewed", "topics_regenerated",
+    "follow_up_created", "mode_changed", "survey",
+}
+MODES = ("baseline", "enhanced")
+PALETTE = ["#6850C9", "#29223E", "#4A5A86", "#3B6B5A", "#B45F7A", "#8A5A36"]
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+@asynccontextmanager
+async def lifespan(_app):
+    init_db()
+    yield
+
+
+app = FastAPI(title="Circl. API", version="3.0.0-phase1", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
+
+
+def get_con(request: Request) -> sqlite3.Connection:
+    """One connection and one explicit transaction per request. Writers take the write lock up front (BEGIN IMMEDIATE) so concurrent
+    requests queue instead of failing with 'database is locked'; readers get a consistent snapshot. The commit happens in TxRoute,
+    BEFORE the response is sent (a yield-dependency would commit after the client already has its answer)."""
+    con = connect()
+    try:
+        con.execute("BEGIN" if request.method == "GET" else "BEGIN IMMEDIATE")
+    except BaseException:
+        con.close()
+        raise
+    request.state.con = con
+    return con
+
+
+class TxRoute(APIRoute):
+    """Commits the request's transaction before the response leaves the server, and rolls back on any error (including 4xx)."""
+
+    def get_route_handler(self):
+        original = super().get_route_handler()
+
+        async def handler(request: Request):
+            request.state.con = None
+            try:
+                response = await original(request)
+            except BaseException:
+                await run_in_threadpool(_finish, getattr(request.state, "con", None), False)
+                raise
+            await run_in_threadpool(_finish, getattr(request.state, "con", None), True)
+            return response
+        return handler
+
+
+def _finish(con: Optional[sqlite3.Connection], commit: bool) -> None:
+    if con is None:
+        return
+    try:
+        if con.in_transaction:
+            con.execute("COMMIT" if commit else "ROLLBACK")
+    finally:
+        con.close()
+
+
+app.router.route_class = TxRoute
+
+
+# ---------------------------------------------------------------- helpers
+
+def _list(vals: list[str], allowed: Optional[list[str]] = None, maxn: int = 16, maxlen: int = 80, label: str = "value") -> list[str]:
+    out: list[str] = []
+    for v in vals:
+        v = (v or "").strip()
+        if not v:
+            continue
+        if len(v) > maxlen:
+            raise ValueError(f"{label} too long")
+        if allowed is not None and v not in allowed:
+            raise ValueError(f"unknown {label}: {v}")
+        if v not in out:
+            out.append(v)
+    if len(out) > maxn:
+        raise ValueError(f"too many {label}s")
+    return out
+
+
+def _color(uid: str) -> str:
+    return PALETTE[sum(ord(c) for c in uid) % len(PALETTE)]
+
+
+def month_start_ms() -> int:
+    n = datetime.now(timezone.utc)
+    return int(datetime(n.year, n.month, 1, tzinfo=timezone.utc).timestamp() * 1000)
+
+
+class StudentIn(BaseModel):
+    firstName: str = Field(min_length=1, max_length=60)
+    lastName: str = Field(default="", max_length=60)
+    university: str = Field(default="", max_length=120)
+    level: str = Field(default="Master's", max_length=40)
+    fieldOfStudy: str = Field(default="", max_length=120)
+    background: str = Field(default="", max_length=300)
+    backgroundField: str = ""
+    interests: list[str] = []
+    goals: list[str] = []
+    wantsToLearn: str = Field(default="", max_length=300)
+    networkingObjectives: str = Field(default="", max_length=500)
+    languages: list[str] = Field(min_length=1)
+    preferredLanguage: str = ""
+    preferSameLanguage: bool = False
+    availabilityDays: list[int] = []
+    timeWindows: list[str] = []
+    meetingFormat: str = ""
+
+    @field_validator("firstName")
+    @classmethod
+    def _fn(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("firstName required")
+        return v
+
+    @field_validator("interests")
+    @classmethod
+    def _i(cls, v): return _list(v, INTERESTS, label="interest")
+
+    @field_validator("goals")
+    @classmethod
+    def _g(cls, v): return _list(v, GOALS, label="goal")
+
+    @field_validator("languages")
+    @classmethod
+    def _l(cls, v):
+        out = _list(v, LANGUAGES, label="language")
+        if not out:
+            raise ValueError("at least one language")
+        return out
+
+    @field_validator("backgroundField")
+    @classmethod
+    def _bf(cls, v):
+        if v and v not in BACKGROUND_FIELDS:
+            raise ValueError("unknown backgroundField")
+        return v
+
+    @field_validator("availabilityDays")
+    @classmethod
+    def _d(cls, v):
+        if any(d < 0 or d > 6 for d in v):
+            raise ValueError("days must be 0-6")
+        return sorted(set(v))
+
+    @field_validator("timeWindows")
+    @classmethod
+    def _w(cls, v): return _list(v, TIME_WINDOWS, label="time window")
+
+    @field_validator("meetingFormat")
+    @classmethod
+    def _m(cls, v):
+        if v not in MEETING_FORMATS:
+            raise ValueError("unknown meetingFormat")
+        return v
+
+
+class ProIn(BaseModel):
+    firstName: str = Field(min_length=1, max_length=60)
+    lastName: str = Field(default="", max_length=60)
+    title: str = Field(min_length=1, max_length=120)
+    industry: str = Field(min_length=1, max_length=120)
+    field: str
+    years: int = Field(ge=0, le=60)
+    background: str = Field(default="", max_length=400)
+    bio: str = Field(default="", max_length=300)
+    expertise: list[str] = []
+    canHelp: list[str] = Field(min_length=1)
+    interestedIn: str = Field(default="", max_length=300)
+    interests: list[str] = []
+    transitionFrom: list[str] = []
+    networkingObjectives: str = Field(default="", max_length=500)
+    languages: list[str] = Field(min_length=1)
+    preferredLanguage: str = ""
+    preferSameLanguage: bool = False
+    availabilityDays: list[int] = Field(min_length=1)
+    times: list[str] = Field(min_length=1)
+    monthlyCapacity: int = Field(ge=1, le=20)
+    price: int = Field(default=0, ge=0, le=200)
+
+    @field_validator("firstName", "title", "industry")
+    @classmethod
+    def _req(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("required")
+        return v
+
+    @field_validator("field")
+    @classmethod
+    def _f(cls, v):
+        if v not in INTERESTS:
+            raise ValueError("unknown functional area")
+        return v
+
+    @field_validator("interests")
+    @classmethod
+    def _i(cls, v): return _list(v, INTERESTS, label="interest")
+
+    @field_validator("transitionFrom")
+    @classmethod
+    def _t(cls, v): return _list(v, BACKGROUND_FIELDS, label="field")
+
+    @field_validator("expertise", "canHelp")
+    @classmethod
+    def _free(cls, v): return _list(v, None, maxn=12, maxlen=80, label="topic")
+
+    @field_validator("languages")
+    @classmethod
+    def _l(cls, v):
+        out = _list(v, LANGUAGES, label="language")
+        if not out:
+            raise ValueError("at least one language")
+        return out
+
+    @field_validator("availabilityDays")
+    @classmethod
+    def _d(cls, v):
+        if any(d < 0 or d > 6 for d in v):
+            raise ValueError("days must be 0-6")
+        return sorted(set(v))
+
+    @field_validator("times")
+    @classmethod
+    def _tm(cls, v):
+        out = sorted(set(v))
+        if not out or len(out) > 16 or any(not TIME_RE.match(t) for t in out):
+            raise ValueError("times must be HH:MM")
+        return out
+
+
+# camelCase field -> (column, kind). Only these columns can be updated through PUT /api/profile.
+STUDENT_COLS = {
+    "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "university": ("university", "s"), "level": ("level", "s"),
+    "fieldOfStudy": ("field_of_study", "s"), "background": ("background", "s"), "backgroundField": ("background_field", "s"),
+    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"),
+    "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"), "preferSameLanguage": ("prefer_same_language", "b"),
+    "availabilityDays": ("availability_days", "j"), "timeWindows": ("time_windows", "j"), "meetingFormat": ("meeting_format", "s"),
+}
+PRO_COLS = {
+    "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "title": ("title", "s"), "industry": ("industry", "s"), "field": ("field", "s"),
+    "years": ("years", "i"), "background": ("background", "s"), "bio": ("bio", "s"), "expertise": ("expertise", "j"), "canHelp": ("can_help", "j"),
+    "interestedIn": ("interested_in", "s"), "interests": ("interests", "j"), "transitionFrom": ("transition_from", "j"),
+    "networkingObjectives": ("networking_objectives", "s"), "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"),
+    "preferSameLanguage": ("prefer_same_language", "b"), "availabilityDays": ("availability_days", "j"), "times": ("times", "j"),
+    "monthlyCapacity": ("monthly_capacity", "i"), "price": ("price", "i"),
+}
+
+
+def _val(kind: str, v: Any):
+    return jd(v) if kind == "j" else int(bool(v)) if kind == "b" else int(v) if kind == "i" else v
+
+
+def _check_lang_pref(languages: list[str], preferred: str, prefer_same: bool) -> None:
+    if preferred and preferred not in languages:
+        raise HTTPException(422, "preferredLanguage must be one of the spoken languages")
+    if prefer_same and not preferred:
+        raise HTTPException(422, "preferSameLanguage requires a preferredLanguage")
+
+
+# ---------------------------------------------------------------- serializers
+
+def student_out(r: sqlite3.Row, self_view: bool = False, synthetic: bool = False) -> dict:
+    return {
+        "id": r["user_id"], "role": "student", "firstName": r["first_name"], "lastName": r["last_name"] if self_view else "",
+        "university": r["university"], "level": r["level"], "fieldOfStudy": r["field_of_study"], "background": r["background"],
+        "backgroundField": r["background_field"], "interests": jl(r["interests"]), "goals": jl(r["goals"]), "wantsToLearn": r["wants_to_learn"],
+        "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]), "preferredLanguage": r["preferred_language"],
+        "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]), "timeWindows": jl(r["time_windows"]),
+        "meetingFormat": r["meeting_format"], "avatar": {"top": r["avatar_color"]}, "synthetic": synthetic,
+    }
+
+
+def pro_out(r: sqlite3.Row, synthetic: bool = False) -> dict:
+    return {
+        "id": r["user_id"], "role": "professional", "firstName": r["first_name"], "lastName": r["last_name"], "title": r["title"],
+        "industry": r["industry"], "field": r["field"], "years": r["years"], "background": r["background"], "bio": r["bio"],
+        "expertise": jl(r["expertise"]), "canHelp": jl(r["can_help"]), "interestedIn": r["interested_in"], "interests": jl(r["interests"]),
+        "transitionFrom": jl(r["transition_from"]), "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]),
+        "preferredLanguage": r["preferred_language"], "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]),
+        "times": jl(r["times"]), "monthlyCapacity": r["monthly_capacity"], "price": r["price"], "avatar": {"top": r["avatar_color"]}, "synthetic": synthetic,
+    }
+
+
+def request_out(r: sqlite3.Row) -> dict:
+    return {"id": r["id"], "studentId": r["student_id"], "proId": r["pro_id"], "initiatedBy": r["initiated_by"], "status": r["status"],
+            "mode": r["mode"], "demoSeed": bool(r["demo_seed"]), "createdAt": r["created_at"], "respondedAt": r["responded_at"]}
+
+
+def match_out(r: sqlite3.Row) -> dict:
+    return {"id": r["id"], "studentId": r["student_id"], "proId": r["pro_id"], "createdAt": r["created_at"], "coachVariant": r["coach_variant"],
+            "celebrated": {"student": bool(r["celebrated_student"]), "professional": bool(r["celebrated_pro"])}}
+
+
+def booking_out(r: sqlite3.Row) -> dict:
+    return {"id": r["id"], "matchId": r["match_id"], "studentId": r["student_id"], "proId": r["pro_id"], "date": r["date"], "time": r["time"], "tz": r["tz"],
+            "status": r["status"], "notes": r["notes"], "reflection": r["reflection"], "followUpDraft": r["follow_up_draft"],
+            "reminderDate": r["reminder_date"], "createdAt": r["created_at"]}
+
+
+# ---------------------------------------------------------------- core rules
+
+class Actor(BaseModel):
+    id: str
+    role: Literal["student", "professional"]
+
+
+def actor(x_user_id: Optional[str] = Header(default=None), con: sqlite3.Connection = Depends(get_con)) -> Actor:
+    if not x_user_id:
+        raise HTTPException(401, "Missing X-User-Id (demo identity)")
+    u = con.execute("SELECT id, role FROM users WHERE id = ?", (x_user_id,)).fetchone()
+    if not u:
+        raise HTTPException(401, "Unknown demo identity")
+    return Actor(id=u["id"], role=u["role"])
+
+
+def log_event(con: sqlite3.Connection, user_id: Optional[str], role: Optional[str], type_: str, mode: str = "baseline", payload: Optional[dict] = None) -> None:
+    con.execute("INSERT INTO evaluation_events (id, user_id, role, type, mode, payload, created_at) VALUES (?,?,?,?,?,?,?)",
+                (new_id("e"), user_id, role, type_, mode if mode in MODES else "baseline", jd(payload or {}), now_ms()))
+
+
+def pro_matches_this_month(con: sqlite3.Connection, pro_id: str) -> int:
+    return con.execute("SELECT COUNT(*) c FROM matches WHERE pro_id = ? AND created_at >= ?", (pro_id, month_start_ms())).fetchone()["c"]
+
+
+def pro_at_capacity(con: sqlite3.Connection, pro_id: str) -> bool:
+    cap = con.execute("SELECT monthly_capacity c FROM professional_profiles WHERE user_id = ?", (pro_id,)).fetchone()
+    return bool(cap) and pro_matches_this_month(con, pro_id) >= cap["c"]
+
+
+def eligible_ids(con: sqlite3.Connection, uid: str, role: str) -> list[str]:
+    """Counterparts this user may still contact: opposite role, no existing request/match with them, not passed, pro not at capacity."""
+    if role == "student":
+        rows = con.execute(
+            "SELECT p.user_id FROM professional_profiles p WHERE p.user_id NOT IN (SELECT pro_id FROM connection_requests WHERE student_id = ?)"
+            " AND p.user_id NOT IN (SELECT target_id FROM passes WHERE user_id = ?)", (uid, uid)).fetchall()
+        return [r["user_id"] for r in rows if not pro_at_capacity(con, r["user_id"])]
+    if pro_at_capacity(con, uid):
+        return []
+    rows = con.execute(
+        "SELECT s.user_id FROM student_profiles s WHERE s.user_id NOT IN (SELECT student_id FROM connection_requests WHERE pro_id = ?)"
+        " AND s.user_id NOT IN (SELECT target_id FROM passes WHERE user_id = ?)", (uid, uid)).fetchall()
+    return [r["user_id"] for r in rows]
+
+
+def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str) -> dict:
+    if pro_at_capacity(con, req["pro_id"]):
+        raise HTTPException(409, "This professional has reached their monthly capacity")
+    if con.execute("SELECT 1 FROM matches WHERE student_id = ? AND pro_id = ?", (req["student_id"], req["pro_id"])).fetchone():
+        raise HTTPException(409, "Already matched")
+    t = now_ms()
+    con.execute("UPDATE connection_requests SET status = 'accepted', responded_at = ? WHERE id = ?", (t, req["id"]))
+    mid = new_id("m")
+    con.execute("INSERT INTO matches (id, student_id, pro_id, created_at) VALUES (?,?,?,?)", (mid, req["student_id"], req["pro_id"], t))
+    log_event(con, acting.id, acting.role, "connection_accepted", mode, {"requestId": req["id"]})
+    log_event(con, acting.id, acting.role, "match_created", mode, {"studentId": req["student_id"], "proId": req["pro_id"]})
+    return match_out(con.execute("SELECT * FROM matches WHERE id = ?", (mid,)).fetchone())
+
+
+# ---------------------------------------------------------------- routes: health, identities, registration
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "service": "circl-api", "auth": "demo identities only (not secure authentication)", "liveAI": False}
+
+
+@app.get("/api/identities")
+def identities(con: sqlite3.Connection = Depends(get_con)):
+    rows = con.execute("SELECT id, role, display_name, is_synthetic, created_at FROM users ORDER BY is_synthetic DESC, created_at").fetchall()
+    return [{"id": r["id"], "role": r["role"], "name": r["display_name"], "synthetic": bool(r["is_synthetic"])} for r in rows]
+
+
+@app.post("/api/register/student", status_code=201)
+def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con)):
+    _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)
+    uid = new_id("u")
+    con.execute("INSERT INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,0,?)", (uid, "student", body.firstName, now_ms()))
+    d = body.model_dump()
+    cols = {c: _val(k, d[f]) for f, (c, k) in STUDENT_COLS.items()}
+    cols.update(user_id=uid, avatar_color=_color(uid))
+    con.execute(f"INSERT INTO student_profiles ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", list(cols.values()))
+    return student_out(con.execute("SELECT * FROM student_profiles WHERE user_id = ?", (uid,)).fetchone(), self_view=True)
+
+
+@app.post("/api/register/professional", status_code=201)
+def register_professional(body: ProIn, con: sqlite3.Connection = Depends(get_con)):
+    _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)
+    uid = new_id("u")
+    con.execute("INSERT INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,0,?)", (uid, "professional", body.firstName, now_ms()))
+    d = body.model_dump()
+    cols = {c: _val(k, d[f]) for f, (c, k) in PRO_COLS.items()}
+    cols.update(user_id=uid, avatar_color=_color(uid))
+    con.execute(f"INSERT INTO professional_profiles ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", list(cols.values()))
+    return pro_out(con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (uid,)).fetchone())
+
+
+@app.put("/api/profile")
+def update_profile(body: dict, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    """Partial update of the acting user's OWN profile. Unknown fields are rejected; values are validated with the registration models."""
+    table, cols, model = (("student_profiles", STUDENT_COLS, StudentIn) if who.role == "student" else ("professional_profiles", PRO_COLS, ProIn))
+    unknown = [k for k in body if k not in cols]
+    if unknown:
+        raise HTTPException(422, f"Unknown or read-only fields: {unknown}")
+    cur = con.execute(f"SELECT * FROM {table} WHERE user_id = ?", (who.id,)).fetchone()
+    current = student_out(cur, True) if who.role == "student" else pro_out(cur)
+    merged = {k: current[k] for k in cols}
+    merged.update(body)
+    try:
+        clean = model(**merged).model_dump()
+    except Exception as e:  # pydantic ValidationError -> 422 with readable message
+        raise HTTPException(422, str(e))
+    _check_lang_pref(clean["languages"], clean["preferredLanguage"], clean["preferSameLanguage"])
+    sets = {cols[k][0]: _val(cols[k][1], clean[k]) for k in body}
+    if sets:
+        con.execute(f"UPDATE {table} SET {', '.join(c + ' = ?' for c in sets)} WHERE user_id = ?", [*sets.values(), who.id])
+        if "firstName" in body:
+            con.execute("UPDATE users SET display_name = ? WHERE id = ?", (clean["firstName"], who.id))
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- routes: snapshot & discovery
+
+def snapshot(con: sqlite3.Connection, uid: str) -> dict:
+    u = con.execute("SELECT id, role FROM users WHERE id = ?", (uid,)).fetchone()
+    if not u:
+        raise HTTPException(404, "Unknown user")
+    synth = {r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 1")}
+    students = [student_out(r, r["user_id"] == uid, r["user_id"] in synth) for r in con.execute("SELECT * FROM student_profiles")]
+    pros = [pro_out(r, r["user_id"] in synth) for r in con.execute("SELECT * FROM professional_profiles")]
+    mine = (uid, uid)
+    return {
+        "me": {"id": u["id"], "role": u["role"]},
+        "students": students, "pros": pros,
+        "requests": [request_out(r) for r in con.execute("SELECT * FROM connection_requests WHERE student_id = ? OR pro_id = ? ORDER BY created_at", mine)],
+        "matches": [match_out(r) for r in con.execute("SELECT * FROM matches WHERE student_id = ? OR pro_id = ? ORDER BY created_at", mine)],
+        "bookings": [booking_out(r) for r in con.execute("SELECT * FROM bookings WHERE student_id = ? OR pro_id = ? ORDER BY created_at", mine)],
+        "proSlots": [{"proId": r["pro_id"], "date": r["date"], "time": r["time"]} for r in con.execute("SELECT pro_id, date, time FROM bookings WHERE status = 'scheduled'")],
+        "saved": [r["target_id"] for r in con.execute("SELECT target_id FROM saves WHERE user_id = ?", (uid,))],
+        "passed": [r["target_id"] for r in con.execute("SELECT target_id FROM passes WHERE user_id = ?", (uid,))],
+        "eligible": eligible_ids(con, uid, u["role"]),
+        "events": [{"id": r["id"], "userId": r["user_id"], "role": r["role"], "type": r["type"], "mode": r["mode"], "at": r["created_at"], "payload": json.loads(r["payload"])}
+                   for r in con.execute("SELECT * FROM evaluation_events ORDER BY created_at DESC LIMIT 5000")][::-1],
+        "identities": [{"id": r["id"], "role": r["role"], "name": r["display_name"], "synthetic": bool(r["is_synthetic"])} for r in con.execute("SELECT * FROM users ORDER BY is_synthetic DESC, created_at")],
+    }
+
+
+@app.get("/api/bootstrap")
+def bootstrap(user_id: str, con: sqlite3.Connection = Depends(get_con)):
+    return snapshot(con, user_id)
+
+
+@app.get("/api/discover")
+def discover(who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    """Profiles of the opposite role this user is eligible to contact. Ranking happens client-side (see src/lib/matching.ts)."""
+    ids = eligible_ids(con, who.id, who.role)
+    synth = {r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 1")}
+    if who.role == "student":
+        rows = [pro_out(r, r["user_id"] in synth) for r in con.execute("SELECT * FROM professional_profiles") if r["user_id"] in ids]
+    else:
+        rows = [student_out(r, False, r["user_id"] in synth) for r in con.execute("SELECT * FROM student_profiles") if r["user_id"] in ids]
+    return {"role": "professional" if who.role == "student" else "student", "profiles": rows}
+
+
+# ---------------------------------------------------------------- routes: requests & matches
+
+class RequestIn(BaseModel):
+    toUserId: str
+    mode: str = "baseline"
+
+
+@app.post("/api/requests", status_code=201)
+def create_request(body: RequestIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    target = con.execute("SELECT id, role FROM users WHERE id = ?", (body.toUserId,)).fetchone()
+    if not target:
+        raise HTTPException(404, "Unknown target")
+    if target["id"] == who.id:
+        raise HTTPException(400, "You cannot connect with yourself")
+    if target["role"] == who.role:
+        raise HTTPException(400, "Connections are between a student and a professional")
+    mode = body.mode if body.mode in MODES else "baseline"
+    sid, pid = (who.id, target["id"]) if who.role == "student" else (target["id"], who.id)
+    if con.execute("SELECT 1 FROM matches WHERE student_id = ? AND pro_id = ?", (sid, pid)).fetchone():
+        raise HTTPException(409, "Already matched")
+    existing = con.execute("SELECT * FROM connection_requests WHERE student_id = ? AND pro_id = ?", (sid, pid)).fetchone()
+    if existing:
+        if existing["status"] == "pending" and existing["initiated_by"] != who.role:
+            # The other side already asked: connecting back is mutual consent, so it becomes a match.
+            return {"request": request_out(con.execute("SELECT * FROM connection_requests WHERE id = ?", (existing["id"],)).fetchone()),
+                    "match": _accept(con, existing, who, mode), "mutual": True}
+        raise HTTPException(409, "A request already exists for this pair" if existing["status"] == "pending" else f"This request was {existing['status']}")
+    if pro_at_capacity(con, pid):
+        raise HTTPException(409, "This professional has reached their monthly capacity")
+    rid = new_id("r")
+    con.execute("INSERT INTO connection_requests (id, student_id, pro_id, initiated_by, status, mode, created_at) VALUES (?,?,?,?,?,?,?)",
+                (rid, sid, pid, who.role, "pending", mode, now_ms()))
+    log_event(con, who.id, who.role, "connection_requested", mode, {"proId": pid, "studentId": sid})
+    return {"request": request_out(con.execute("SELECT * FROM connection_requests WHERE id = ?", (rid,)).fetchone()), "match": None, "mutual": False}
+
+
+class RespondIn(BaseModel):
+    accept: bool
+    mode: str = "baseline"
+
+
+@app.post("/api/requests/{rid}/respond")
+def respond(rid: str, body: RespondIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    req = con.execute("SELECT * FROM connection_requests WHERE id = ?", (rid,)).fetchone()
+    if not req:
+        raise HTTPException(404, "Unknown request")
+    if who.id not in (req["student_id"], req["pro_id"]):
+        raise HTTPException(403, "Not your request")
+    if req["initiated_by"] == who.role:
+        raise HTTPException(403, "Only the other person can respond to a request")
+    if req["status"] != "pending":
+        raise HTTPException(409, f"Request already {req['status']}")
+    mode = body.mode if body.mode in MODES else "baseline"
+    if not body.accept:
+        con.execute("UPDATE connection_requests SET status = 'passed', responded_at = ? WHERE id = ?", (now_ms(), rid))
+        log_event(con, who.id, who.role, "connection_passed", mode, {"requestId": rid})
+        return {"ok": True, "match": None}
+    return {"ok": True, "match": _accept(con, req, who, mode)}
+
+
+def _member_match(con: sqlite3.Connection, mid: str, who: Actor) -> sqlite3.Row:
+    m = con.execute("SELECT * FROM matches WHERE id = ?", (mid,)).fetchone()
+    if not m:
+        raise HTTPException(404, "Unknown match")
+    if who.id not in (m["student_id"], m["pro_id"]):
+        raise HTTPException(403, "Not your match")
+    return m
+
+
+@app.post("/api/matches/{mid}/celebrated")
+def celebrated(mid: str, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    _member_match(con, mid, who)
+    col = "celebrated_student" if who.role == "student" else "celebrated_pro"
+    con.execute(f"UPDATE matches SET {col} = 1 WHERE id = ?", (mid,))
+    return {"ok": True}
+
+
+@app.post("/api/matches/{mid}/regen")
+def regen(mid: str, mode: str = "baseline", who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    _member_match(con, mid, who)
+    con.execute("UPDATE matches SET coach_variant = coach_variant + 1 WHERE id = ?", (mid,))
+    log_event(con, who.id, who.role, "topics_regenerated", mode, {"matchId": mid})
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- routes: saves, passes, events
+
+@app.post("/api/saves/{target}")
+def toggle_save(target: str, mode: str = "baseline", who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    if not con.execute("SELECT 1 FROM users WHERE id = ?", (target,)).fetchone():
+        raise HTTPException(404, "Unknown target")
+    if con.execute("SELECT 1 FROM saves WHERE user_id = ? AND target_id = ?", (who.id, target)).fetchone():
+        con.execute("DELETE FROM saves WHERE user_id = ? AND target_id = ?", (who.id, target))
+        return {"saved": False}
+    con.execute("INSERT INTO saves (user_id, target_id, created_at) VALUES (?,?,?)", (who.id, target, now_ms()))
+    log_event(con, who.id, who.role, "profile_saved", mode, {"targetId": target})
+    return {"saved": True}
+
+
+@app.post("/api/passes/{target}")
+def add_pass(target: str, mode: str = "baseline", who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    t = con.execute("SELECT role FROM users WHERE id = ?", (target,)).fetchone()
+    if not t:
+        raise HTTPException(404, "Unknown target")
+    if t["role"] == who.role:
+        raise HTTPException(400, "Invalid target")
+    con.execute("INSERT OR IGNORE INTO passes (user_id, target_id, created_at) VALUES (?,?,?)", (who.id, target, now_ms()))
+    log_event(con, who.id, who.role, "profile_passed", mode, {"targetId": target})
+    return {"ok": True}
+
+
+class EventIn(BaseModel):
+    type: str
+    mode: str = "baseline"
+    payload: dict = {}
+
+
+@app.post("/api/events", status_code=201)
+def post_event(body: EventIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    if body.type not in EVENT_TYPES:
+        raise HTTPException(422, "Unknown event type")
+    if len(jd(body.payload)) > 4000:
+        raise HTTPException(413, "Payload too large")
+    log_event(con, who.id, who.role, body.type, body.mode, body.payload)
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- routes: bookings
+
+class BookIn(BaseModel):
+    matchId: str
+    date: str
+    time: str
+    tz: str = ""
+
+
+def _today(tz: str = "") -> _date:
+    """'Today' in the caller's IANA timezone (falls back to UTC), so an evening in the Americas can still book 'tomorrow'."""
+    try:
+        return datetime.now(ZoneInfo(tz)).date() if tz else datetime.now(timezone.utc).date()
+    except Exception:
+        return datetime.now(timezone.utc).date()
+
+
+def _validate_slot(con: sqlite3.Connection, pro_id: str, d: str, t: str, ignore_booking: Optional[str] = None, tz: str = "") -> None:
+    try:
+        day = _date.fromisoformat(d)
+    except ValueError:
+        raise HTTPException(422, "date must be YYYY-MM-DD")
+    if not TIME_RE.match(t):
+        raise HTTPException(422, "time must be HH:MM")
+    if day <= _today(tz):
+        raise HTTPException(422, "Choose a future date")
+    p = con.execute("SELECT availability_days, times FROM professional_profiles WHERE user_id = ?", (pro_id,)).fetchone()
+    if day.isoweekday() % 7 not in jl(p["availability_days"]) or t not in jl(p["times"]):
+        raise HTTPException(422, "That time is outside the professional's availability")
+    q = "SELECT 1 FROM bookings WHERE pro_id = ? AND date = ? AND time = ? AND status = 'scheduled'" + (" AND id <> ?" if ignore_booking else "")
+    if con.execute(q, (pro_id, d, t, *([ignore_booking] if ignore_booking else []))).fetchone():
+        raise HTTPException(409, "That slot is already taken")
+
+
+@app.post("/api/bookings", status_code=201)
+def book(body: BookIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    m = _member_match(con, body.matchId, who)
+    if con.execute("SELECT 1 FROM bookings WHERE match_id = ? AND status = 'scheduled'", (m["id"],)).fetchone():
+        raise HTTPException(409, "This match already has a scheduled coffee chat")
+    _validate_slot(con, m["pro_id"], body.date, body.time, tz=body.tz)
+    bid = new_id("b")
+    con.execute("INSERT INTO bookings (id, match_id, student_id, pro_id, date, time, tz, status, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (bid, m["id"], m["student_id"], m["pro_id"], body.date, body.time, body.tz[:60], "scheduled", now_ms()))
+    log_event(con, who.id, who.role, "coffee_chat_scheduled", "baseline", {"matchId": m["id"]})
+    return booking_out(con.execute("SELECT * FROM bookings WHERE id = ?", (bid,)).fetchone())
+
+
+def _member_booking(con: sqlite3.Connection, bid: str, who: Actor) -> sqlite3.Row:
+    b = con.execute("SELECT * FROM bookings WHERE id = ?", (bid,)).fetchone()
+    if not b:
+        raise HTTPException(404, "Unknown booking")
+    if who.id not in (b["student_id"], b["pro_id"]):
+        raise HTTPException(403, "Not your booking")
+    return b
+
+
+class RescheduleIn(BaseModel):
+    date: str
+    time: str
+
+
+@app.post("/api/bookings/{bid}/reschedule")
+def reschedule(bid: str, body: RescheduleIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    b = _member_booking(con, bid, who)
+    if b["status"] != "scheduled":
+        raise HTTPException(409, "Only scheduled chats can be rescheduled")
+    _validate_slot(con, b["pro_id"], body.date, body.time, ignore_booking=bid, tz=b["tz"])
+    con.execute("UPDATE bookings SET date = ?, time = ? WHERE id = ?", (body.date, body.time, bid))
+    log_event(con, who.id, who.role, "coffee_chat_rescheduled", "baseline", {"bookingId": bid})
+    return {"ok": True}
+
+
+@app.post("/api/bookings/{bid}/cancel")
+def cancel(bid: str, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    b = _member_booking(con, bid, who)
+    if b["status"] != "scheduled":
+        raise HTTPException(409, "Only scheduled chats can be cancelled")
+    con.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (bid,))
+    log_event(con, who.id, who.role, "coffee_chat_cancelled", "baseline", {"bookingId": bid})
+    return {"ok": True}
+
+
+class CompleteIn(BaseModel):
+    notes: str = Field(default="", max_length=2000)
+    reflection: str = Field(default="", max_length=2000)
+
+
+@app.post("/api/bookings/{bid}/complete")
+def complete(bid: str, body: CompleteIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    b = _member_booking(con, bid, who)
+    if b["status"] != "scheduled":
+        raise HTTPException(409, "Only scheduled chats can be completed")
+    con.execute("UPDATE bookings SET status = 'completed', notes = ?, reflection = ? WHERE id = ?", (body.notes, body.reflection, bid))
+    log_event(con, who.id, who.role, "coffee_chat_completed", "baseline", {"bookingId": bid})
+    return {"ok": True}
+
+
+class BookingPatch(BaseModel):
+    followUpDraft: Optional[str] = Field(default=None, max_length=4000)
+    reminderDate: Optional[str] = Field(default=None, max_length=10)
+    logFollowUp: bool = False
+
+
+@app.patch("/api/bookings/{bid}")
+def patch_booking(bid: str, body: BookingPatch, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    _member_booking(con, bid, who)
+    if body.followUpDraft is not None:
+        con.execute("UPDATE bookings SET follow_up_draft = ? WHERE id = ?", (body.followUpDraft, bid))
+    if body.reminderDate is not None:
+        con.execute("UPDATE bookings SET reminder_date = ? WHERE id = ?", (body.reminderDate, bid))
+    if body.logFollowUp:
+        log_event(con, who.id, who.role, "follow_up_created", "baseline", {"bookingId": bid})
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- routes: demo maintenance (explicit, confirmed)
+
+class Confirm(BaseModel):
+    confirm: bool = False
+
+
+@app.post("/api/demo/reset-activity")
+def reset_activity(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
+    """Clears requests, matches, bookings, events, saves and passes. Keeps ALL users (synthetic and registered). Re-adds the synthetic demo requests."""
+    if not body.confirm:
+        raise HTTPException(400, "confirm=true required")
+    for t in ("bookings", "matches", "connection_requests", "evaluation_events", "saves", "passes"):
+        con.execute(f"DELETE FROM {t}")
+    seed_requests(con)
+    return {"ok": True}
+
+
+@app.post("/api/demo/delete-registered")
+def delete_registered(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
+    """Deletes every REGISTERED (non-synthetic) user and their data. Synthetic seed people are untouched."""
+    if not body.confirm:
+        raise HTTPException(400, "confirm=true required")
+    ids = [r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 0")]
+    for uid in ids:
+        con.execute("DELETE FROM bookings WHERE student_id = ? OR pro_id = ?", (uid, uid))
+        con.execute("DELETE FROM matches WHERE student_id = ? OR pro_id = ?", (uid, uid))
+        con.execute("DELETE FROM connection_requests WHERE student_id = ? OR pro_id = ?", (uid, uid))
+        con.execute("DELETE FROM saves WHERE user_id = ? OR target_id = ?", (uid, uid))
+        con.execute("DELETE FROM passes WHERE user_id = ? OR target_id = ?", (uid, uid))
+        con.execute("DELETE FROM evaluation_events WHERE user_id = ?", (uid,))
+        con.execute("DELETE FROM users WHERE id = ?", (uid,))
+    return {"ok": True, "deleted": len(ids)}

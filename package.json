@@ -1,13 +1,15 @@
 {
   "name": "circl",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "api": "python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 8765",
+    "test:api": "python3 -m pytest backend/tests -q"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.0.0",

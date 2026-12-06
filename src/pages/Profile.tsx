@@ -1,14 +1,20 @@
-import { Bookmark } from "lucide-react";
-import { Avatar } from "../components/Avatar";
-import { priceLabel } from "../components/ProfileCard";
-import { Empty, PageTitle } from "../components/Shell";
+import { Bookmark, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Avatar, portraitUrl } from "../components/Avatar";
+import { Card, Field, StudentAvailability, TagInput, toggle } from "../components/forms";
 import { LanguagePrefs } from "../components/LanguagePrefs";
-import { ME_ID, proById, useStore } from "../state/store";
+import { priceLabel } from "../components/ProfileCard";
+import { Empty, OriginTag, PageTitle } from "../components/Shell";
+import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
+import { useSession } from "../state/store";
+import { FIELD_ICON, GOAL_META } from "./Onboarding";
+import type { Professional, Student } from "../types";
 
 export function Saved() {
-  const { state, dispatch, go } = useStore();
-  const saved = state.pros.filter((p) => state.saved.includes(p.id));
-  const requested = (id: string) => state.requests.some((r) => r.studentId === ME_ID && r.proId === id);
+  const { state, dispatch, go } = useSession();
+  const student = state.role === "student";
+  const saved = state.saved.map((id) => (student ? state.pros.find((p) => p.id === id) : state.students.find((s) => s.id === id))).filter(Boolean) as (Professional | Student)[];
+  const requestedWith = (id: string) => state.requests.some((r) => r.studentId === id || r.proId === id) || state.matches.some((m) => m.studentId === id || m.proId === id);
   return (
     <div>
       <PageTitle title="Saved Profiles" sub="People you want to come back to." />
@@ -17,54 +23,108 @@ export function Saved() {
           <button className="btn-primary" onClick={() => go("discover")}>Go to Discover</button>
         </Empty>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {saved.map((p) => (
-            <li key={p.id} className="card flex flex-col gap-4">
-              <div className="flex items-center gap-4">
-                <Avatar style={p.avatar} photo={p.photo} name={p.firstName} className="h-16 w-16 rounded-full" />
-                <div className="min-w-0"><p className="text-lg font-extrabold">{p.firstName} {p.lastName}</p><p className="truncate text-sm text-muted">{p.title} · {p.industry}</p></div>
-                <span className="ml-auto text-xs font-bold text-muted">{priceLabel(p)}</span>
-              </div>
-              <ul className="flex flex-wrap gap-2">{p.canHelp.map((c) => <li key={c} className="chip">{c}</li>)}</ul>
-              <div className="flex gap-3">
-                <button className="btn-primary flex-1" disabled={requested(p.id)} onClick={() => dispatch({ t: "connect", proId: p.id })}>{requested(p.id) ? "Request sent" : "Let’s connect"}</button>
-                <button className="btn-ghost" onClick={() => dispatch({ t: "save", proId: p.id })} aria-label={`Remove ${p.firstName} from saved`}><Bookmark size={16} fill="currentColor" aria-hidden /></button>
-              </div>
-            </li>
-          ))}
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+          {saved.map((p) => {
+            const isPro = p.role === "professional";
+            return (
+              <li key={p.id} className="card flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                  <Avatar id={p.id} style={p.avatar} name={isPro ? `${p.firstName} ${p.lastName}` : p.firstName} className="h-16 w-16 rounded-full" />
+                  <div className="min-w-0"><p className="text-lg font-extrabold">{isPro ? `${p.firstName} ${p.lastName}` : p.firstName}</p><p className="truncate text-sm text-muted">{isPro ? `${p.title} · ${p.industry}` : p.fieldOfStudy}</p></div>
+                  {isPro && <span className="ml-auto text-xs font-bold text-muted">{priceLabel(p)}</span>}
+                </div>
+                <ul className="flex flex-wrap gap-2">{(isPro ? p.canHelp : p.interests).map((c) => <li key={c} className="chip">{c}</li>)}</ul>
+                <div className="flex gap-3">
+                  <button className="btn-primary flex-1" disabled={requestedWith(p.id)} onClick={() => dispatch({ t: "connect", targetId: p.id })}>{requestedWith(p.id) ? "Already in touch" : isPro ? "Let’s connect" : "Offer to meet"}</button>
+                  <button className="btn-ghost" onClick={() => dispatch({ t: "save", targetId: p.id })} aria-label={`Remove ${p.firstName} from saved`}><Bookmark size={16} fill="currentColor" aria-hidden /></button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
   );
 }
 
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Editable profile with an explicit Save: nothing is written until the user presses it, and only their own record can change. */
 export function Profile() {
-  const { state, me, dispatch } = useStore();
-  if (state.role === "professional") {
-    const p = proById(state, state.actingProId);
-    return (
-      <div className="max-w-3xl">
-        <PageTitle title="My Profile" sub="This is how students see you." />
-        <div className="card space-y-4">
-          <div className="flex items-center gap-4"><Avatar style={p.avatar} photo={p.photo} name={p.firstName} className="h-20 w-20 rounded-full" /><div><p className="text-2xl font-extrabold">{p.firstName} {p.lastName}</p><p className="text-sm text-muted">{p.title} · {p.industry} · {p.years} years</p></div></div>
-          <p className="text-[15px]">“{p.bio}”</p>
-          <div><p className="label">I can help with</p><ul className="mt-2 flex flex-wrap gap-2">{p.canHelp.map((c) => <li key={c} className="chip">{c}</li>)}</ul></div>
-          <div><p className="label">Languages</p><p className="mt-1 text-sm">{p.languages.join(" · ")}</p></div>
-          <p className="text-xs text-muted">Demo profile (synthetic). Availability and pricing can be changed under Availability.</p>
+  const { state, me, dispatch } = useSession();
+  const [draft, setDraft] = useState<Record<string, unknown>>({});
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setDraft({}); setSaved(false); }, [me.id]);
+  const v = { ...(me as unknown as Record<string, unknown>), ...draft };
+  const set = (p: Record<string, unknown>) => { setSaved(false); setDraft((d) => ({ ...d, ...p })); };
+  const dirtyKeys = Object.keys(draft).filter((k) => !sameJson(draft[k], (me as unknown as Record<string, unknown>)[k]));
+  const save = async () => {
+    setSaving(true);
+    const patch = Object.fromEntries(dirtyKeys.map((k) => [k, draft[k]]));
+    const r = await dispatch({ t: "updateMe", patch });
+    setSaving(false);
+    if (r.ok) { setDraft({}); setSaved(true); }
+  };
+  const isStudent = state.role === "student";
+  const mine = state.identities.find((i) => i.id === me.id);
+  const str = (k: string) => (v[k] as string) ?? "";
+  const arr = <T,>(k: string) => (v[k] as T[]) ?? [];
+  const text = (k: string, label: string, props: { rows?: number; max?: number; hint?: string } = {}) => (
+    <Field label={label} hint={props.hint}>{props.rows ? <textarea className="field" rows={props.rows} maxLength={props.max} value={str(k)} onChange={(e) => set({ [k]: e.target.value })} /> : <input className="field" maxLength={props.max} value={str(k)} onChange={(e) => set({ [k]: e.target.value })} />}</Field>
+  );
+
+  return (
+    <div className="max-w-3xl pb-8">
+      <PageTitle title="My Profile" sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
+      <div className="card space-y-6">
+        <div className="flex items-center gap-4">
+          <Avatar id={me.id} style={me.avatar} name={me.firstName} className="h-20 w-20 rounded-full" />
+          <div className="min-w-0">
+            <p className="text-2xl font-extrabold">{me.firstName}{!isStudent && ` ${(me as Professional).lastName}`}</p>
+            <p className="text-sm text-muted">{isStudent ? `${(me as Student).fieldOfStudy} · ${(me as Student).university}` : `${(me as Professional).title} · ${(me as Professional).industry}`}</p>
+            <div className="mt-1"><OriginTag synthetic={!!mine?.synthetic} className="!bg-cloud" /></div>
+          </div>
+        </div>
+        <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Profile id: <code className="break-all">{me.id}</code>. To add a portrait, save a JPG as <code>{portraitUrl(me.id).replace("%2F", "/")}</code> in the app’s <code>public</code> folder. It is matched by this id, so it only ever belongs to this profile.{mine?.synthetic ? " This is a synthetic demo profile." : ""}</p>
+
+        {isStudent ? (<>
+          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120 })}{text("fieldOfStudy", "Field of study", { max: 120 })}</div>
+          {text("background", "Professional background", { rows: 3, max: 300 })}
+          <div><p className="text-sm font-semibold">Background field</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
+          <div><p className="text-sm font-semibold">Career goals</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={g} />)}</div></div>
+          <div><p className="text-sm font-semibold">Industry interests</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+          {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
+          {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
+          <LanguagePrefs value={v as never} onChange={(p) => set(p)} />
+          <StudentAvailability days={arr<number>("availabilityDays")} windows={arr<string>("timeWindows")} format={str("meetingFormat")} onChange={(p) => set(p)} />
+        </>) : (<>
+          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60 })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">{text("title", "Current role", { max: 120 })}{text("industry", "Industry", { max: 120 })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Functional area"><select className="field" value={str("field")} onChange={(e) => set({ field: e.target.value })}>{INTERESTS.map((i) => <option key={i}>{i}</option>)}</select></Field>
+            <Field label="Years of experience"><input type="number" min={0} max={60} className="field" value={(v.years as number) ?? 0} onChange={(e) => set({ years: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></Field>
+          </div>
+          {text("background", "Professional background", { rows: 3, max: 400 })}
+          {text("bio", "Short bio", { rows: 2, max: 300 })}
+          <TagInput label="Areas of expertise" value={arr<string>("expertise")} onChange={(x) => set({ expertise: x })} />
+          <TagInput label="Topics I can help with" value={arr<string>("canHelp")} onChange={(x) => x.length && set({ canHelp: x })} />
+          <div><p className="text-sm font-semibold">Student interests I’d like to meet</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+          <div><p className="text-sm font-semibold">I moved into my field from</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={arr<string>("transitionFrom").includes(b)} onClick={() => set({ transitionFrom: toggle(arr<string>("transitionFrom"), b) })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
+          {text("interestedIn", "Who I’d enjoy meeting", { rows: 2, max: 300 })}
+          {text("networkingObjectives", "My networking objectives", { rows: 2, max: 500 })}
+          <LanguagePrefs value={v as never} onChange={(p) => set(p)} variant="professional" />
+          <p className="text-xs text-muted">Open days, time slots, monthly capacity and price are under Availability.</p>
+        </>)}
+
+        <div className="sticky bottom-24 z-10 flex items-center gap-3 rounded-tile border border-line bg-white/95 p-3 shadow-soft backdrop-blur lg:bottom-4">
+          <button className="btn-primary" disabled={dirtyKeys.length === 0 || saving} onClick={save}><Save size={16} aria-hidden />{saving ? "Saving…" : "Save changes"}</button>
+          {dirtyKeys.length > 0 && <button className="btn-ghost" onClick={() => setDraft({})}>Discard</button>}
+          <span className="text-xs text-muted" aria-live="polite">{saved ? "Saved." : dirtyKeys.length ? `${dirtyKeys.length} unsaved ${dirtyKeys.length === 1 ? "change" : "changes"}` : "No changes"}</span>
         </div>
       </div>
-    );
-  }
-  return (
-    <div className="max-w-3xl">
-      <PageTitle title="My Profile" sub="Changes here shape your recommendations." />
-      <div className="card space-y-5">
-        <div className="flex items-center gap-4"><Avatar style={me.avatar} name={me.firstName} className="h-20 w-20 rounded-full" /><div><p className="text-2xl font-extrabold">{me.firstName}</p><p className="text-sm text-muted">{me.fieldOfStudy} · {me.university}</p><p className="text-sm text-muted">{me.background}</p></div></div>
-        <label className="block text-sm font-semibold">What I want to learn
-          <textarea className="field mt-1" rows={3} value={me.wantsToLearn} onChange={(e) => dispatch({ t: "updateMe", patch: { wantsToLearn: e.target.value } })} />
-        </label>
-        <LanguagePrefs value={me} onChange={(patch) => dispatch({ t: "updateMe", patch })} />
-      </div>
+      
     </div>
   );
 }
