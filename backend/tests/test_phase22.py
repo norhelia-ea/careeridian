@@ -164,8 +164,6 @@ def test_every_translation_key_used_in_code_exists():
     assert not missing, missing
 
 
-def test_resume_capability_is_off_and_no_upload_endpoint_exists(c):
-    assert "resumeAssisted: false" in (ROOT / "src/lib/capabilities.ts").read_text(encoding="utf-8")
-    paths = {r.path for r in c.app.routes}
-    assert not any("resume" in p or "extract" in p for p in paths)
+def test_health_reports_no_live_ai_without_a_key(c):
+    """Superseded Phase 2.2 test (resume flag/endpoints): Phase 3 legitimately adds resume endpoints; see test_phase3b."""
     assert c.get("/api/health").json()["liveAI"] is False

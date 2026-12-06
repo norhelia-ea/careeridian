@@ -31,7 +31,32 @@ async function call<T>(method: string, path: string, opts: { body?: unknown; use
 export type StudentInput = Omit<Student, "id" | "role" | "avatar" | "synthetic">;
 export type ProInput = Omit<Professional, "id" | "role" | "avatar" | "synthetic">;
 
+export type AIStatus = { configured: boolean; model: string; features: Record<"profile" | "matching" | "coach", { available: boolean; reason: string; spentUsd: number; budgetUsd: number }>; totalSpentUsd: number; totalBudgetUsd: number; remainingUsd: number };
+export type ProfileDraft = {
+  facts: { currentRole: string; currentOrg: string; jobs: { title: string; org: string; start: string | null; end: string | null }[]; education: { school: string; program: string }[]; skills: string[]; languages: string[] };
+  inferred: { industry: string; functionalArea: string; seniority: string };
+  suggestions: { specialties: string[]; interests: string[]; industries: string[]; functionalAreas: string[]; bio: string; helpWith: string[]; learn: string[]; networkingObjectives: string[]; peopleToMeet: string[] };
+  missing: string[]; ambiguous: string[]; excerpts: string[];
+};
+export type SuggestResult =
+  | { available: false; kind: string; message: string; label: "rule_based_fallback" }
+  | { available: true; label: "live_ai" | "cached_ai"; source: "live" | "cache"; usage: { inputTokens: number; outputTokens: number; costUsd: number; latencyMs: number; model: string }; draft: ProfileDraft;
+      computed: { years: number; months: number; jobsCounted: number; jobsSkipped: number; industryCategory: string; backgroundField: string }; truncated: boolean };
+
+async function aiForm(path: string, form: FormData): Promise<{ resumeId: string; fileType: string; characters: number; truncated: boolean; redactions: Record<string, number> }> {
+  let res: Response;
+  try { res = await fetch(path, { method: "POST", body: form }); } catch { throw new ApiError("Cannot reach the Careeridian API. Start it with: npm run api", 0); }
+  const j = await res.json().catch(() => null);
+  if (!res.ok) { const d = (j as { detail?: { message?: string; code?: string } } | null)?.detail; throw new ApiError(typeof d === "object" && d?.message ? d.message : `Request failed (${res.status})`, res.status); }
+  return j;
+}
+
 export const api = {
+  aiStatus: () => call<AIStatus>("GET", "/api/ai/status"),
+  resumeUpload: (file: File) => { const f = new FormData(); f.append("file", file); f.append("consent", "yes"); return aiForm("/api/ai/resume/upload", f); },
+  resumeDiscard: (id: string) => call<{ ok: true }>("DELETE", `/api/ai/resume/${encodeURIComponent(id)}`).catch(() => ({ ok: true as const })),
+  profileSuggest: (b: { resumeId: string; role: "student" | "professional"; firstName: string; intents: string[]; target: string; lang: string; refresh?: boolean }) =>
+    call<SuggestResult>("POST", "/api/ai/profile/suggest", { body: { ...b, consent: true } }),
   health: () => call<{ ok: boolean; liveAI: boolean; auth: string }>("GET", "/api/health"),
   identities: () => call<Identity[]>("GET", "/api/identities"),
   registerStudent: (b: StudentInput, key?: string) => call<Student>("POST", "/api/register/student", { body: b, key }),

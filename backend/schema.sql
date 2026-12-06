@@ -143,3 +143,30 @@ CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, read_at)
 
 CREATE TABLE IF NOT EXISTS saves  (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
 CREATE TABLE IF NOT EXISTS passes (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
+
+-- Phase 3: AI usage ledger (metadata only: never prompts, resumes or profile text) and result cache.
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id            TEXT PRIMARY KEY,
+  feature       TEXT NOT NULL,
+  model         TEXT NOT NULL,
+  prompt_version TEXT NOT NULL DEFAULT '',
+  status        TEXT NOT NULL,            -- ok | cache_hit | error:<kind> | budget_blocked | invalid_response | not_configured
+  cache_status  TEXT NOT NULL DEFAULT 'miss',  -- miss | hit | n/a
+  input_tokens  INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  latency_ms    INTEGER NOT NULL DEFAULT 0,
+  cost_usd      REAL NOT NULL DEFAULT 0,
+  user_id       TEXT,
+  synthetic     INTEGER NOT NULL DEFAULT 0,   -- 1 = scripted/synthetic/test caller, kept apart from genuine use
+  created_at    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_usage_feature ON ai_usage(feature, created_at);
+
+CREATE TABLE IF NOT EXISTS ai_cache (
+  cache_key     TEXT PRIMARY KEY,         -- sha256 of (feature, prompt version, model, language, canonical inputs)
+  feature       TEXT NOT NULL,
+  model         TEXT NOT NULL,
+  prompt_version TEXT NOT NULL,
+  value         TEXT NOT NULL,            -- validated structured output (no raw resume text)
+  created_at    INTEGER NOT NULL
+);

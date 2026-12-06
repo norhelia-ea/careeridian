@@ -1,5 +1,6 @@
 -r requirements.txt
 pytest>=8
+reportlab>=4
 httpx>=0.27
 numpy>=1.26
 Pillow>=10

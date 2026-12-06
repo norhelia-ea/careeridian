@@ -36,9 +36,12 @@ EVENT_TYPES = {
 }
 # Phase 2.2 onboarding instrumentation. Payloads are whitelisted below: counts, enums and durations only, never free text.
 ONBOARDING_EVENTS = {"onboarding_started", "onboarding_step_completed", "profile_method_selected", "topic_suggestions_shown", "topic_suggestions_selected",
-                     "topic_custom_added", "registration_completed"}
+                     "topic_custom_added", "registration_completed",
+                     "resume_consent_shown", "resume_consent_given", "resume_processing_attempted", "resume_extraction_succeeded", "resume_extraction_failed",
+                     "resume_suggestions_reviewed", "resume_suggestions_accepted", "resume_suggestions_rejected", "career_intent_selected"}
 ONBOARDING_PAYLOAD_KEYS = {"attempt": "id", "step": "int", "total": "int", "method": ("manual", "resume"), "role": ("student", "professional"),
-                           "shown": "int", "selected": "int", "custom": "int", "durationMs": "int", "lang": ("en", "es")}
+                           "shown": "int", "selected": "int", "custom": "int", "durationMs": "int", "lang": ("en", "es"),
+                           "accepted": "int", "rejected": "int", "edited": "int", "source": ("live", "cache", "fallback"), "reason": "id", "intents": "int"}
 SUGGESTED_SPECIALTIES = ["AI Marketing", "Consumer Insights", "Brand Strategy", "Customer Segmentation", "Growth Marketing", "Marketing Analytics",
                          "Customer Experience", "Generative AI", "Machine Learning", "Business Intelligence", "Financial Analytics", "Risk Management",
                          "ESG and Sustainability", "Entrepreneurship", "Product Strategy", "Digital Transformation", "International Development"]
@@ -108,6 +111,9 @@ def _finish(con: Optional[sqlite3.Connection], commit: bool) -> None:
 
 
 app.router.route_class = TxRoute
+
+from .ai_routes import router as ai_router  # noqa: E402  (Phase 3 AI endpoints; own connections, no request-wide transaction)
+app.include_router(ai_router)
 
 
 # ---------------------------------------------------------------- helpers
@@ -492,7 +498,8 @@ def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str,
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "service": "careeridian-api", "auth": "demo identities only (not secure authentication)", "liveAI": False}
+    from .ai.config import get_config
+    return {"ok": True, "service": "careeridian-api", "auth": "demo identities only (not secure authentication)", "liveAI": get_config().configured}
 
 
 @app.get("/api/identities")

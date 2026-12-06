@@ -4,14 +4,15 @@
 import { ArrowLeft, ArrowRight, Check, Coffee, FileText, GraduationCap, Briefcase, Lock, Minus, Pencil, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ProInput, StudentInput } from "../api";
+import type { AIStatus } from "../api";
 import { api } from "../api";
+import { ResumeAssist, type Applied } from "../components/ResumeAssist";
 import { Card, DayPicker, Field, SpecialtiesInput, StudentAvailability, TagInput, TimePicker, pill, toggle } from "../components/forms";
 import { LanguagePrefs } from "../components/LanguagePrefs";
 import { FIELD_ICON, GOAL_META } from "../components/meta";
 import { LangSwitch, Logo } from "../components/Shell";
 import { TopicPicker, type TopicEvent } from "../components/TopicPicker";
 import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
-import { CAPABILITIES } from "../lib/capabilities";
 import { useI18n } from "../lib/i18n";
 import { suggestForProfessional, suggestForStudent } from "../lib/suggestions";
 import { useStore } from "../state/store";
@@ -38,6 +39,8 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
   const [method, setMethod] = useState<"manual" | "resume" | null>(null);
   const [s, setS] = useState<StudentInput>(STUDENT0);
   const [p, setP] = useState<ProInput>(PRO0);
+  const [ai, setAi] = useState<AIStatus | null>(null);        // live capability status from the backend (never contains a key)
+  const [applied, setApplied] = useState(false);               // resume suggestions reviewed and applied by the person
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const key = useRef(newKey());      // one idempotency key per onboarding attempt: a double submit can never create a second profile
@@ -51,6 +54,15 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
   }, []);
   const topicEv = useCallback((type: TopicEvent, payload: Record<string, number>) => ev(type, payload), [ev]);
 
+  useEffect(() => { api.aiStatus().then(setAi).catch(() => setAi(null)); }, []);
+  const resumeOk = !!ai?.features.profile.available;
+  const resumeWhy = ai ? (ai.features.profile.reason === "budget" ? t("ob2.unavailBudget") : t("ob2.unavailNoKey")) : t("ob2.unavailNoKey");
+  const onApply = (a: Applied) => {
+    if (a.student) setS((v) => ({ ...v, ...Object.fromEntries(Object.entries(a.student!).filter(([, x]) => x !== "" && !(Array.isArray(x) && x.length === 0))) }));
+    if (a.pro) setP((v) => ({ ...v, ...Object.fromEntries(Object.entries(a.pro!).filter(([, x]) => x !== "" && !(Array.isArray(x) && x.length === 0))) }));
+    setApplied(true); setStep(2);
+  };
+
   const setStu = (x: Partial<StudentInput>) => setS((v) => ({ ...v, ...x }));
   const setPro = (x: Partial<ProInput>) => setP((v) => ({ ...v, ...x }));
   const isStu = role === "student";
@@ -62,7 +74,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
 
   const missing: string[] = [];
   if (step === 0) { if (!first.trim()) missing.push(t("ob1.needName")); if (!role) missing.push(t("ob1.needRole")); }
-  if (step === 1 && method !== "manual") missing.push(t("ob2.manualT"));
+  if (step === 1 && method !== "manual" && !(method === "resume" && applied)) missing.push(method === "resume" ? t("ra.needApply") : t("ob2.manualT"));
   if (step === 2) {
     if (isStu) { if (!s.fieldOfStudy.trim()) missing.push(t("ob3.needProgram")); }
     else { if (!p.title.trim()) missing.push(t("ob3.needRole")); if (!p.industry.trim()) missing.push(t("ob3.needIndustry")); if (!p.field) missing.push(t("ob3.needArea")); }
@@ -151,13 +163,23 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
 
               {step === 1 && (
                 <div className="grid gap-4 md:grid-cols-2">
-                  {/* Path A: resume-assisted. Unavailable until Phase 3: no upload control, no extraction, nothing collected. */}
-                  <div className={`relative flex flex-col gap-3 rounded-tile border p-5 ${CAPABILITIES.resumeAssisted ? "border-line" : "border-dashed border-line bg-cloud/60"}`} data-testid="method-resume" aria-disabled={!CAPABILITIES.resumeAssisted}>
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-muted"><FileText size={22} aria-hidden /></span>
-                    <div><p className="text-lg font-extrabold text-midnight/80">{t("ob2.resumeT")}</p><p className="mt-0.5 text-sm text-muted">{t("ob2.resumeD")}</p></div>
-                    <p className="mt-auto inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-muted"><Lock size={12} aria-hidden />{t("ob2.soon")}</p>
-                    <p className="text-xs text-muted">{t("ob2.soonNote")}</p>
-                  </div>
+                  {/* Path A: resume-assisted (optional). Enabled only when the backend reports live AI is configured and within budget. */}
+                  {resumeOk ? (
+                    <button type="button" onClick={() => { setMethod("resume"); ev("profile_method_selected", { method: "resume" }); }} aria-pressed={method === "resume"} data-testid="method-resume"
+                      className={`relative flex flex-col items-start gap-3 rounded-tile border p-5 text-left transition ${method === "resume" ? "border-lavender bg-lavender-soft/50" : "border-line bg-white hover:border-lavender-soft"}`}>
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-lavender-soft text-lavender"><FileText size={22} aria-hidden /></span>
+                      <span><span className="block text-lg font-extrabold">{t("ob2.resumeT")}</span><span className="mt-0.5 block text-sm text-muted">{t("ob2.resumeD")}</span></span>
+                      <span className="mt-auto inline-flex rounded-full bg-sage px-3 py-1 text-xs font-bold text-sage-dark">{t("ob2.available")}</span>
+                      {method === "resume" && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-lavender text-white"><Check size={14} aria-hidden /></span>}
+                    </button>
+                  ) : (
+                    <div className="relative flex flex-col gap-3 rounded-tile border border-dashed border-line bg-cloud/60 p-5" data-testid="method-resume" aria-disabled="true">
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-muted"><FileText size={22} aria-hidden /></span>
+                      <div><p className="text-lg font-extrabold text-midnight/80">{t("ob2.resumeT")}</p><p className="mt-0.5 text-sm text-muted">{t("ob2.resumeD")}</p></div>
+                      <p className="mt-auto inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-muted"><Lock size={12} aria-hidden />{t("ob2.soon")}</p>
+                      <p className="text-xs text-muted">{resumeWhy}</p>
+                    </div>
+                  )}
                   <button type="button" onClick={() => { setMethod("manual"); ev("profile_method_selected", { method: "manual" }); }} aria-pressed={method === "manual"} data-testid="method-manual"
                     className={`relative flex flex-col items-start gap-3 rounded-tile border p-5 text-left transition ${method === "manual" ? "border-lavender bg-lavender-soft/50" : "border-line bg-white hover:border-lavender-soft"}`}>
                     <span className="grid h-11 w-11 place-items-center rounded-xl bg-lavender-soft text-lavender"><Coffee size={22} aria-hidden /></span>
@@ -167,6 +189,10 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   </button>
                 </div>
               )}
+              {step === 1 && method === "resume" && resumeOk && role && (
+                <div className="mt-6"><ResumeAssist role={role} first={first} onApply={onApply} ev={ev} onFallback={() => { setMethod("manual"); ev("profile_method_selected", { method: "manual", reason: "resume_declined" }); }} /></div>
+              )}
+              {step >= 2 && step <= 3 && method === "resume" && applied && <p className="mb-5 rounded-tile bg-lavender-soft/50 p-3 text-sm font-semibold" data-testid="prefill-note">{t("ra.prefilled")}</p>}
 
               {step === 2 && isStu && (
                 <div className="space-y-5">
@@ -266,7 +292,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                 const rows: [string, string, number][] = [
                   [t("ob6.name"), [first.trim(), last.trim()].filter(Boolean).join(" "), 0],
                   [t("ob6.joining"), isStu ? t("common.student") : t("common.professional"), 0],
-                  [t("ob6.method"), t("ob6.manual"), 1],
+                  [t("ob6.method"), method === "resume" ? t("ob6.resume") : t("ob6.manual"), 1],
                   ...(isStu
                     ? [[t("f.program"), [s.university, s.level, s.fieldOfStudy].filter(Boolean).join(" · "), 2], [t("ob6.topics"), s.learnTopics.join(", ") || t("ob6.none"), 3], [t("ob4.goals"), s.goals.join(", "), 3], [t("ob4.interests"), s.interests.join(", "), 3], [t("ob6.langs"), s.languages.join(" · "), 4]] as [string, string, number][]
                     : [[t("f.role"), [p.title, p.industry, p.field, `${p.years}y`].filter(Boolean).join(" · "), 2], [t("ob6.topics"), p.canHelp.join(", "), 3], [t("ob6.langs"), p.languages.join(" · "), 4], [t("ob6.avail"), `${p.availabilityDays.length} days · ${p.times.length} slots · ${p.monthlyCapacity}/mo · ${p.price ? `$${p.price}` : t("common.free")}`, 4]] as [string, string, number][]),
