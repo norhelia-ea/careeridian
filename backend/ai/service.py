@@ -71,10 +71,11 @@ class AnthropicProvider:
             raise AIUnavailable("not_configured", "anthropic package not installed") from e
         try:
             r = self._get().messages.create(
-                model=model, max_tokens=max_tokens, system=system, timeout=timeout,
+                model=model, max_tokens=max_tokens, timeout=timeout,
+                system=system + f"\n\nRespond ONLY by calling the `{tool_name}` tool exactly once with the complete result. Do not write any other text.",
                 messages=[{"role": "user", "content": user}],
                 tools=[{"name": tool_name, "description": tool_description, "input_schema": schema}],
-                tool_choice={"type": "tool", "name": tool_name},
+                tool_choice={"type": "auto"},  # claude-sonnet-5-5 rejects forced tool_choice (HTTP 400); one tool + instruction + pydantic validation instead
             )
         except anthropic.AuthenticationError as e:
             raise AIUnavailable("auth") from e
@@ -87,13 +88,18 @@ class AnthropicProvider:
         except anthropic.APIConnectionError as e:
             raise AIUnavailable("network") from e
         except anthropic.BadRequestError as e:
-            raise AIUnavailable("credits" if "credit" in str(e).lower() else "provider") from e
+            raise AIUnavailable("credits" if "credit" in str(e).lower() else "provider", _diag(e)) from e
         except anthropic.APIStatusError as e:
-            raise AIUnavailable("provider") from e
+            raise AIUnavailable("provider", _diag(e)) from e
         block = next((b for b in r.content if getattr(b, "type", "") == "tool_use"), None)
         if block is None or not isinstance(block.input, dict):
             raise _Invalid(r.usage.input_tokens, r.usage.output_tokens)
         return ProviderResult(dict(block.input), r.usage.input_tokens, r.usage.output_tokens)
+
+
+def _diag(e) -> str:
+    """Safe diagnostic for the owner: HTTP status and the provider's own error message (never contains the key). Not returned to browsers."""
+    return f"HTTP {getattr(e, 'status_code', '?')} {type(e).__name__}: {str(getattr(e, 'message', e))[:300]}"
 
 
 class _Invalid(Exception):
