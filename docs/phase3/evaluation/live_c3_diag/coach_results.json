@@ -1,0 +1,19 @@
+[
+ {
+  "scenario": "C3",
+  "kind": "limited_info",
+  "available": true,
+  "kind_fail": "",
+  "diagnostic": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 3,
+  "promise_flags": 0,
+  "input_tokens": 1173,
+  "output_tokens": 431,
+  "latency_ms": 4230,
+  "cost_usd": 0.006656,
+  "provider": "live"
+ }
+]

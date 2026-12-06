@@ -1,0 +1,2 @@
+scenario,kind,available,kind_fail,diagnostic,n_questions,distinct,overlap_with_rule_based,questions_sharing_profile_words,promise_flags,input_tokens,output_tokens,latency_ms,cost_usd,provider
+C3,limited_info,True,,,3,3,0,3,0,1173,431,4230,0.006656,live

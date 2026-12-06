@@ -5,6 +5,8 @@ Privacy: the ledger stores metadata only (feature, model, tokens, latency, cost,
 The API key is read from the environment inside AnthropicProvider and never leaves it."""
 from __future__ import annotations
 
+import logging
+
 import hashlib
 import json
 import sqlite3
@@ -91,9 +93,11 @@ class AnthropicProvider:
             raise AIUnavailable("credits" if "credit" in str(e).lower() else "provider", _diag(e)) from e
         except anthropic.APIStatusError as e:
             raise AIUnavailable("provider", _diag(e)) from e
+        if getattr(r, "stop_reason", "") == "max_tokens":      # cut off mid-answer: never trust a partial structured result
+            raise _Invalid(r.usage.input_tokens, r.usage.output_tokens, f"truncated at max_tokens ({max_tokens})")
         block = next((b for b in r.content if getattr(b, "type", "") == "tool_use"), None)
         if block is None or not isinstance(block.input, dict):
-            raise _Invalid(r.usage.input_tokens, r.usage.output_tokens)
+            raise _Invalid(r.usage.input_tokens, r.usage.output_tokens, f"no tool call returned: stop_reason={getattr(r, 'stop_reason', '?')} content_types={[getattr(b, 'type', '?') for b in r.content]}")
         return ProviderResult(dict(block.input), r.usage.input_tokens, r.usage.output_tokens)
 
 
@@ -103,8 +107,8 @@ def _diag(e) -> str:
 
 
 class _Invalid(Exception):
-    def __init__(self, i: int = 0, o: int = 0):
-        self.i, self.o = i, o
+    def __init__(self, i: int = 0, o: int = 0, detail: str = ""):
+        self.i, self.o, self.detail = i, o, detail
 
 
 @dataclass
@@ -129,6 +133,7 @@ class AIService:
         self._gate = threading.Lock()
         self._inflight: dict[str, threading.Lock] = {}
         self._sem: Optional[threading.Semaphore] = None
+        self.last_detail = ""      # safe owner diagnostics for the last invalid response (field/rule names only)
 
     # ------------------------------------------------------------ status / budget
     def cfg(self) -> AIConfig:
@@ -259,6 +264,8 @@ class AIService:
                     except _Invalid as e:
                         lat = int((time.time() - t0) * 1000)
                         self._log(feature, cfg.model, pv, "invalid_response", "miss", e.i, e.o, lat, self._cost(cfg, e.i, e.o), user_id, synthetic)
+                        self.last_detail = e.detail
+                        logging.getLogger("careeridian.ai").warning("invalid_response feature=%s detail=%s", feature, e.detail)
                         raise AIUnavailable("invalid_response")
                     except AIUnavailable as e:
                         self._log(feature, cfg.model, pv, f"error:{e.kind}", "miss", latency=int((time.time() - t0) * 1000), user_id=user_id, synthetic=synthetic)
@@ -269,8 +276,11 @@ class AIService:
                     data = schema_model.model_validate(res.data)
                     if post_validate:
                         post_validate(data)
-                except (ValidationError, ValueError):
+                except (ValidationError, ValueError) as ve:
                     self._log(feature, cfg.model, pv, "invalid_response", "miss", res.input_tokens, res.output_tokens, lat, cost, user_id, synthetic)
+                    # Owner diagnostics only: which field/rule failed. Never the model's text or any profile content.
+                    self.last_detail = ("; ".join(f"{'.'.join(map(str, x['loc']))}:{x['type']}" for x in ve.errors()) if isinstance(ve, ValidationError) else f"rule:{ve}")[:300]
+                    logging.getLogger("careeridian.ai").warning("invalid_response feature=%s detail=%s", feature, self.last_detail)
                     raise AIUnavailable("invalid_response")
                 self._log(feature, cfg.model, pv, "ok", "miss", res.input_tokens, res.output_tokens, lat, cost, user_id, synthetic)
                 if cacheable:

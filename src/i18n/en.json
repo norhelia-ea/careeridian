@@ -39,7 +39,7 @@
  "land.p2d": "Short, focused coffee chats with ideas for what to talk about.",
  "land.p3t": "Personalized discovery",
  "land.p3d": "Find people aligned with your goals, interests and preferred language.",
- "land.disclosure": "Local prototype. Accounts are local demo identities stored in a SQLite file on this computer. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Recommendations are rule-based; no AI model is connected.",
+ "land.disclosure": "Local prototype. Accounts are local demo identities stored in a SQLite file on this computer. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Default recommendations are rule-based. Optional AI features (resume suggestions, re-ranking, coaching) work only when an API key is configured on this computer, and they are always labelled \"Live AI\".",
  "land.portraits": "Synthetic demo portraits connected by shared interests",
  "si.title": "Welcome back",
  "si.sub": "Open a profile you already created on this computer.",

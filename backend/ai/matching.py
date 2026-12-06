@@ -18,6 +18,17 @@ class RankItem(BaseModel):
     mutualValue: str = Field(default="", max_length=240)
     limitations: str = Field(default="", max_length=240)
 
+    @field_validator("mutualValue", "limitations", mode="before")
+    @classmethod
+    def _none_to_empty(cls, v):
+        # The model sometimes returns null for "nothing to add"; that is not a failure.
+        return "" if v is None else v
+
+    @field_validator("evidence", mode="before")
+    @classmethod
+    def _ev_none(cls, v):
+        return [] if v is None else v
+
     @field_validator("evidence", mode="after")
     @classmethod
     def _ev(cls, v):

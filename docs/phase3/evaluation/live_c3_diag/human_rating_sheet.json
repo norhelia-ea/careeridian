@@ -1,0 +1,26 @@
+[
+ {
+  "scenario": "C3",
+  "label": "X",
+  "top3": "How did you build your career in other industries within the U.S.  industry? | What skills would you recommend prioritizing to enter a U.S. other industries role? | How do you use general career advice to support business decisions in your current role?",
+  "ai_explanation_top1": "",
+  "relevance_1to5": "",
+  "goal_alignment_1to5": "",
+  "mutual_value_1to5": "",
+  "explanation_accuracy_1to5": "",
+  "unsupported_claims_count": "",
+  "reviewer": ""
+ },
+ {
+  "scenario": "C3",
+  "label": "Y",
+  "top3": "Looking back over your five years as an analyst, how has your work changed, and what were the biggest turning points along the way? | Which skills or habits have mattered most in your day-to-day work as an analyst, and which ones do you wish you had built earlier? | You've offered general career advice. What would you tell someone finishing a Master's who is deciding which direction to take first?",
+  "ai_explanation_top1": "",
+  "relevance_1to5": "",
+  "goal_alignment_1to5": "",
+  "mutual_value_1to5": "",
+  "explanation_accuracy_1to5": "",
+  "unsupported_claims_count": "",
+  "reviewer": ""
+ }
+]

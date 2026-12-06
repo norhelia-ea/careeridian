@@ -1,0 +1,127 @@
+[
+ {
+  "scenario": "M1",
+  "label": "X",
+  "method": "A"
+ },
+ {
+  "scenario": "M1",
+  "label": "Y",
+  "method": "C"
+ },
+ {
+  "scenario": "M1",
+  "label": "Z",
+  "method": "B"
+ },
+ {
+  "scenario": "M2",
+  "label": "X",
+  "method": "C"
+ },
+ {
+  "scenario": "M2",
+  "label": "Y",
+  "method": "B"
+ },
+ {
+  "scenario": "M2",
+  "label": "Z",
+  "method": "A"
+ },
+ {
+  "scenario": "M3",
+  "label": "X",
+  "method": "C"
+ },
+ {
+  "scenario": "M3",
+  "label": "Y",
+  "method": "A"
+ },
+ {
+  "scenario": "M3",
+  "label": "Z",
+  "method": "B"
+ },
+ {
+  "scenario": "M4",
+  "label": "X",
+  "method": "B"
+ },
+ {
+  "scenario": "M4",
+  "label": "Y",
+  "method": "C"
+ },
+ {
+  "scenario": "M4",
+  "label": "Z",
+  "method": "A"
+ },
+ {
+  "scenario": "M5",
+  "label": "X",
+  "method": "A"
+ },
+ {
+  "scenario": "M5",
+  "label": "Y",
+  "method": "C"
+ },
+ {
+  "scenario": "M5",
+  "label": "Z",
+  "method": "B"
+ },
+ {
+  "scenario": "M6",
+  "label": "X",
+  "method": "A"
+ },
+ {
+  "scenario": "M6",
+  "label": "Y",
+  "method": "C"
+ },
+ {
+  "scenario": "M6",
+  "label": "Z",
+  "method": "B"
+ },
+ {
+  "scenario": "M7",
+  "label": "X",
+  "method": "B"
+ },
+ {
+  "scenario": "M7",
+  "label": "Y",
+  "method": "A"
+ },
+ {
+  "scenario": "M7",
+  "label": "Z",
+  "method": "C"
+ },
+ {
+  "scenario": "C1",
+  "label": "X",
+  "method": "ai"
+ },
+ {
+  "scenario": "C1",
+  "label": "Y",
+  "method": "rule_based"
+ },
+ {
+  "scenario": "C2",
+  "label": "X",
+  "method": "ai"
+ },
+ {
+  "scenario": "C2",
+  "label": "Y",
+  "method": "rule_based"
+ }
+]

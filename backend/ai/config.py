@@ -38,7 +38,7 @@ FEATURES = ("profile", "matching", "coach", "evaluation")
 # Proposed per-feature allocations (USD). The APPLICATION-LEVEL cap below is what actually protects the $7 balance.
 FEATURE_BUDGET = {"profile": 1.50, "matching": 2.50, "coach": 1.00, "evaluation": 1.50}
 # Output-token ceilings per feature (hard limit sent to the API).
-MAX_OUTPUT_TOKENS = {"profile": 2200, "matching": 1800, "coach": 900, "evaluation": 1800, "smoke": 120}
+MAX_OUTPUT_TOKENS = {"profile": 2200, "matching": 3200, "coach": 900, "evaluation": 1800, "smoke": 120}
 PROMPT_VERSIONS = {"profile": "profile-v1", "matching": "matching-v1", "coach": "coach-v1", "smoke": "smoke-v1"}
 
 

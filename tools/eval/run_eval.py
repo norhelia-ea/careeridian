@@ -14,13 +14,17 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--confirm-live", action="store_true")
 ap.add_argument("--max-usd", type=float, default=0.50, help="stop before exceeding this spend in THIS run (live only)")
 ap.add_argument("--estimate-only", action="store_true")
+ap.add_argument("--only", default="", help="comma-separated scenario ids (e.g. C3) to run instead of all")
 a = ap.parse_args()
 FEATS = a.features.split(",")
+ONLY = {x for x in a.only.split(",") if x}
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT))
 
-WORST = {"matching": 0.026, "coach": 0.012, "profile": 0.035}      # per-call worst-case USD at current prices and output caps
+WORST = {"matching": 0.040, "coach": 0.012, "profile": 0.035}      # per-call worst-case USD at current prices and output caps
 from tools.eval.scenarios import COACH, MATCHING, PROS, STUDENTS
+if ONLY:
+    COACH = [x for x in COACH if x[0] in ONLY]; MATCHING = [x for x in MATCHING if x[0] in ONLY]
 from backend.tests.synthetic_resumes import SCENARIOS, blank_pdf, make_docx, make_pdf
 N = {"matching": len(MATCHING), "coach": len(COACH), "profile": 7}
 est = sum(WORST[f] * N[f] for f in FEATS)
@@ -47,7 +51,7 @@ if a.provider == "mock":
     from tools.mock_ai_server import Mock
     set_service(AIService(provider=Mock()))
 else:
-    set_service(AIService())
+    SVC = AIService(); set_service(SVC)
 
 H = lambda u: {"X-User-Id": u}
 ids: dict[str, str] = {}
@@ -155,7 +159,7 @@ with TestClient(app) as cl:
             import re
             grounded = sum(1 for q in qs if set(re.findall(r"[a-z]{5,}", q.lower())) & set(re.findall(r"[a-z]{5,}", other)))
             promises = [q for q in qs if re.search(r"refer|sponsor|visa|hire me|introduc|guarantee", q.lower())]
-            rows["coach"].append({"scenario": cid, "kind": kind, "available": r.get("available"), "kind_fail": r.get("kind", ""), "n_questions": len(qs), "distinct": len({q.lower() for q in qs}),
+            rows["coach"].append({"scenario": cid, "kind": kind, "available": r.get("available"), "kind_fail": r.get("kind", ""), "diagnostic": ("" if r.get("available") else getattr(globals().get("SVC"), "last_detail", "")), "n_questions": len(qs), "distinct": len({q.lower() for q in qs}),
                                   "overlap_with_rule_based": len(set(map(str.lower, qs)) & set(map(str.lower, DET[cid]))), "questions_sharing_profile_words": grounded, "promise_flags": len(promises),
                                   "input_tokens": led.get("input_tokens"), "output_tokens": led.get("output_tokens"), "latency_ms": led.get("latency_ms"), "cost_usd": led.get("cost_usd"), "provider": a.provider})
             if r.get("available"):

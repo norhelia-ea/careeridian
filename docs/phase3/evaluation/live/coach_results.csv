@@ -1,0 +1,4 @@
+scenario,kind,available,kind_fail,n_questions,distinct,overlap_with_rule_based,questions_sharing_profile_words,promise_flags,input_tokens,output_tokens,latency_ms,cost_usd,provider
+C1,career_change,True,,3,3,0,3,0,1371,420,3643,0.006942,live
+C2,stay_in_field,True,,3,3,0,3,0,1379,471,4137,0.007468,live
+C3,limited_info,False,invalid_response,0,0,0,0,0,1173,402,3926,0.006366,live

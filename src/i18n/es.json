@@ -39,7 +39,7 @@
  "land.p2d": "Cafés breves y enfocados, con ideas de qué conversar.",
  "land.p3t": "Descubrimiento personalizado",
  "land.p3d": "Encuentra personas alineadas con tus metas, intereses e idioma preferido.",
- "land.disclosure": "Prototipo local. Las cuentas son identidades de demostración guardadas en un archivo SQLite en este equipo. No tienen contraseña ni son autenticación segura. Los profesionales y estudiantes incluidos son sintéticos. Las recomendaciones se basan en reglas; no hay ningún modelo de IA conectado.",
+ "land.disclosure": "Prototipo local. Las cuentas son identidades de demostración guardadas en un archivo SQLite en este equipo. No tienen contraseña ni son autenticación segura. Los profesionales y estudiantes incluidos son sintéticos. Las recomendaciones predeterminadas se basan en reglas. Las funciones opcionales de IA (sugerencias desde el currículum, reordenamiento y coaching) solo funcionan si hay una llave de API configurada en este equipo, y siempre se identifican como \"IA en vivo\".",
  "land.portraits": "Retratos sintéticos de demostración conectados por intereses compartidos",
  "si.title": "Te damos la bienvenida",
  "si.sub": "Abre un perfil que ya creaste en este equipo.",

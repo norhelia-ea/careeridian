@@ -1,0 +1,50 @@
+[
+ {
+  "scenario": "C1",
+  "kind": "career_change",
+  "available": true,
+  "kind_fail": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 3,
+  "promise_flags": 0,
+  "input_tokens": 1371,
+  "output_tokens": 420,
+  "latency_ms": 3643,
+  "cost_usd": 0.006942,
+  "provider": "live"
+ },
+ {
+  "scenario": "C2",
+  "kind": "stay_in_field",
+  "available": true,
+  "kind_fail": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 3,
+  "promise_flags": 0,
+  "input_tokens": 1379,
+  "output_tokens": 471,
+  "latency_ms": 4137,
+  "cost_usd": 0.007468,
+  "provider": "live"
+ },
+ {
+  "scenario": "C3",
+  "kind": "limited_info",
+  "available": false,
+  "kind_fail": "invalid_response",
+  "n_questions": 0,
+  "distinct": 0,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 0,
+  "promise_flags": 0,
+  "input_tokens": 1173,
+  "output_tokens": 402,
+  "latency_ms": 3926,
+  "cost_usd": 0.006366,
+  "provider": "live"
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "scenario": "C3",
+  "label": "X",
+  "method": "rule_based"
+ },
+ {
+  "scenario": "C3",
+  "label": "Y",
+  "method": "ai"
+ }
+]
