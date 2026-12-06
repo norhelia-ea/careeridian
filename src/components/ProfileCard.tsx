@@ -12,7 +12,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
   const shown = pro.canHelp.slice(0, 3);
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of ${pro.firstName} ${pro.lastName}`}>
-      <div className="relative h-40 w-full bg-cloud sm:h-64 lg:h-60">
+      <div className="relative h-40 w-full bg-cloud sm:h-64 lg:h-64">
         <Avatar id={pro.id} style={pro.avatar} name={`${pro.firstName} ${pro.lastName}`} className="h-full w-full" />
         <button onClick={onSave} aria-pressed={saved} aria-label={saved ? "Remove from saved profiles" : "Save profile"}
           className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-lavender shadow-soft transition hover:scale-105">
@@ -34,6 +34,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
           {shown.map((c) => <li key={c} className="chip">{c}</li>)}
           {pro.canHelp.length > shown.length && <li className="chip-plain">+{pro.canHelp.length - shown.length}</li>}
         </ul>
+        {pro.specialties.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{pro.specialties.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{pro.specialties.length > 3 && <li className="chip-plain">+{pro.specialties.length - 3}</li>}</ul>}
         {pro.bio && <p className="line-clamp-2 hidden text-sm leading-relaxed text-muted sm:block">“{pro.bio}”</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${pro.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
@@ -50,7 +51,7 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
   const shown = student.interests.slice(0, 4);
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of student ${student.firstName}`}>
-      <div className="relative h-40 w-full bg-cloud sm:h-52 lg:h-48">
+      <div className="relative h-40 w-full bg-cloud sm:h-60 lg:h-60">
         <Avatar id={student.id} style={student.avatar} name={student.firstName} className="h-full w-full" />
         <button onClick={onSave} aria-pressed={saved} aria-label={saved ? "Remove from saved profiles" : "Save profile"}
           className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-lavender shadow-soft transition hover:scale-105">
@@ -68,6 +69,7 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
           {student.availabilityDays.length > 0 && <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />{student.availabilityDays.map((d) => DAY_NAMES[d]).join(", ")}</span>}
         </div>
         <ul className="flex flex-wrap gap-2" aria-label="Interests">{shown.map((c) => <li key={c} className="chip">{c}</li>)}</ul>
+        {student.specialties.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{student.specialties.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{student.specialties.length > 3 && <li className="chip-plain">+{student.specialties.length - 3}</li>}</ul>}
         {student.wantsToLearn && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">Wants to learn:</span> {student.wantsToLearn}</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${student.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>

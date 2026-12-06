@@ -44,6 +44,7 @@ export function Requests() {
                 </div>
                 {s.background && <div><p className="label">Professional background</p><p className="mt-1 text-sm">{s.background}</p></div>}
                 <div><p className="label">Interests</p><ul className="mt-1.5 flex flex-wrap gap-2">{s.interests.map((i) => <li key={i} className="chip">{i}</li>)}</ul></div>
+                {s.specialties.length > 0 && <div><p className="label">Specialties</p><ul className="mt-1 flex flex-wrap gap-1.5">{s.specialties.map((c) => <li key={c} className="chip-plain">{c}</li>)}</ul></div>}
                 {s.wantsToLearn && <div><p className="label">Wants to learn about</p><p className="mt-1 text-sm">{s.wantsToLearn}</p></div>}
                 {s.networkingObjectives && <div><p className="label">Networking objectives</p><p className="mt-1 text-sm">{s.networkingObjectives}</p></div>}
                 <div><p className="label">Languages</p><p className="mt-1 text-sm">{s.languages.join(" · ")}</p></div>

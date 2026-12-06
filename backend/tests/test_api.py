@@ -73,9 +73,9 @@ def test_health_reports_no_live_ai(c):
 
 def test_seed_is_synthetic_and_has_no_hardcoded_user(c):
     ids = c.get("/api/identities").json()
-    assert len(ids) == 15 and all(i["synthetic"] for i in ids)
+    assert len(ids) == 60 and all(i["synthetic"] for i in ids)
     assert "s-norhelia" not in [i["id"] for i in ids]
-    assert sum(1 for i in ids if i["role"] == "professional") == 12
+    assert sum(1 for i in ids if i["role"] == "professional") == 20
 
 
 def test_two_independent_students_get_unique_records(c):
@@ -86,7 +86,7 @@ def test_two_independent_students_get_unique_records(c):
     students = {s["id"]: s for s in snap["students"]}
     assert students[a["id"]]["firstName"] == "Ana" and students[b["id"]]["firstName"] == "Beto"
     assert students[b["id"]]["interests"] == ["Finance"] and students[a["id"]]["interests"] == ["Marketing", "Data Analytics"]
-    assert len(snap["students"]) == 3 + 2
+    assert len(snap["students"]) == 40 + 2
 
 
 def test_two_independent_professionals_get_unique_records(c):
@@ -94,7 +94,7 @@ def test_two_independent_professionals_get_unique_records(c):
     b = mk_pro(c, firstName="Quinn", field="Technology")
     assert a["id"] != b["id"] and not a["synthetic"] and not b["synthetic"]
     snap = c.get("/api/bootstrap", params={"user_id": a["id"]}).json()
-    assert len(snap["pros"]) == 12 + 2
+    assert len(snap["pros"]) == 20 + 2
     assert {p["id"]: p for p in snap["pros"]}[b["id"]]["field"] == "Technology"
 
 
@@ -289,10 +289,10 @@ def test_data_persists_across_app_restart(dbfile):
         m = match_between(c1, s["id"], p["id"])
     with TestClient(app) as c2:  # fresh startup against the same file
         ids = c2.get("/api/identities").json()
-        assert len(ids) == 17 and [i for i in ids if i["name"] == "Persist" and not i["synthetic"]]
+        assert len(ids) == 62 and [i for i in ids if i["name"] == "Persist" and not i["synthetic"]]
         snap = c2.get("/api/bootstrap", params={"user_id": s["id"]}).json()
         assert [x["id"] for x in snap["matches"]] == [m["id"]]
-        assert len([x for x in snap["pros"] if x["synthetic"]]) == 12  # seed not duplicated
+        assert len([x for x in snap["pros"] if x["synthetic"]]) == 20  # seed not duplicated
 
 
 def test_reset_activity_keeps_users(c):
@@ -302,7 +302,7 @@ def test_reset_activity_keeps_users(c):
     assert c.post("/api/demo/reset-activity", json={"confirm": True}).status_code == 200
     snap = c.get("/api/bootstrap", params={"user_id": s["id"]}).json()
     assert snap["matches"] == [] and snap["requests"] == []
-    assert len(c.get("/api/identities").json()) == 17
+    assert len(c.get("/api/identities").json()) == 62
     assert len(c.get("/api/bootstrap", params={"user_id": "p-sarah"}).json()["requests"]) == 1  # synthetic demo request restored
 
 
@@ -312,7 +312,7 @@ def test_delete_registered_only_touches_registered(c):
     assert c.post("/api/demo/delete-registered", json={}).status_code == 400
     assert c.post("/api/demo/delete-registered", json={"confirm": True}).json()["deleted"] == 2
     ids = c.get("/api/identities").json()
-    assert len(ids) == 15 and all(i["synthetic"] for i in ids)
+    assert len(ids) == 60 and all(i["synthetic"] for i in ids)
 
 
 def test_events_are_stored_and_whitelisted(c):
@@ -378,6 +378,6 @@ def test_persistence_across_real_server_restart(tmp_path):
         assert [r["id"] for r in snap["requests"]] == [rid] and snap["requests"][0]["status"] == "pending"
         assert {x["firstName"] for x in snap["students"] if not x["synthetic"]} == {"Restart"}
         assert {x["firstName"] for x in snap["pros"] if not x["synthetic"]} == {"Survivor"}
-        assert len([x for x in snap["pros"] if x["synthetic"]]) == 12  # seed not duplicated by the second startup
+        assert len([x for x in snap["pros"] if x["synthetic"]]) == 20  # seed not duplicated by the second startup
     finally:
         p2.kill(); p2.wait()

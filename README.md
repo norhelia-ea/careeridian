@@ -1,4 +1,4 @@
-# Circl. V3, Phase 1: Application Foundation
+# Circl. V3 (Phase 1 foundation + Phase 2 population, personalization and assets)
 
 Professional networking for international students, built around mutual opt-in coffee chats.
 This phase turns the frontend-only prototype into a functioning local application: a FastAPI backend, a SQLite database,
@@ -6,9 +6,35 @@ independent registration for students and professionals, bidirectional discovery
 
 > **Prototype honesty notes**
 > - Accounts are **local demo identities**: no passwords, no tokens. The browser sends `X-User-Id`. This is **not secure authentication** and must not be deployed.
-> - The 12 professionals and 3 students that ship with the app are **synthetic** (`is_synthetic = 1`, labelled in the UI). Registered users are separate rows and are never mixed up with them.
+> - The 20 professionals and 40 students that ship with the app are **synthetic** (all portraits are synthetic images too) (`is_synthetic = 1`, labelled in the UI). Registered users are separate rows and are never mixed up with them.
 > - "Enhanced Rules (simulated)" is local weighted rules. **No AI model is called**, no API key exists in the project.
 > - Scheduling creates no calendar event or video link. No payments exist. Evaluation numbers are demo clicks, not evidence.
+
+
+## Phase 2 additions
+
+**Synthetic population.** `backend/seed_data.json` now holds 20 professionals + 40 students + 4 demo requests (the original 15 ids and 4 requests are preserved). The supplied dataset was normalised, not rewritten: see `docs/phase2/DATASET_CHANGES.md` (one non-ASCII id made ASCII, 46 generated sentences repaired, optional `specialties` added).
+
+**Importer** (`backend/importer.py`): transactional and idempotent; the whole file is validated with the same models the API uses before anything is written; any rejection or error rolls everything back.
+```bash
+python3 -m backend.importer backend/seed_data.json --dry-run     # exact report on a COPY of the db; writes nothing
+python3 -m backend.importer backend/seed_data.json               # insert missing synthetic profiles/requests only
+python3 -m backend.importer backend/seed_data.json --update      # also update existing SYNTHETIC profiles whose data changed
+```
+Reports inserted / updated / unchanged / rejected. It can never touch registered users (`is_synthetic = 0`, ids `u-…`), and never deletes requests, matches, bookings, saves, passes or evaluation events. Ids must be ASCII `s-…` / `p-…`. On normal startup only *missing* synthetic profiles are inserted; to apply enriched data to the 15 original profiles in an existing database run the `--update` command once.
+
+**Specialties.** Optional `specialties` (max 12, 60 chars each) for both roles: 17 suggestions plus custom entries, in onboarding, Profile editing, Discover cards and request details. Stored as a JSON column added by a safe migration. They are **not** used by Baseline or Enhanced Rules scoring (weights unchanged); they are exposed to a future provider through `toProviderProfile()`.
+
+**Portraits.** `public/portraits/<profile-id>.jpg` for all 60 synthetic profiles, cropped by `tools/process_portraits.py` from the five supplied grids (borders detected from the separators, native resolution, no upscaling). Mapping: `docs/phase2/portrait-assignment.csv`. Tiles were paired with profiles by apparent seniority (professionals) and first-name gender convention only; nothing about nationality or language was inferred from faces, and each image file is used once. Swap two rows in the script's tables to re-pair. Missing portrait → monogram.
+
+**Photo upload (registered users).** Profile → choose → preview → upload / replace / remove. JPG, PNG or WebP, 5 MB max; content is decoded with Pillow (extension and Content-Type are ignored), re-encoded as an optimised JPG ≤ 640 px without metadata, never upscaled. Files are named only from the validated user id and stored in `backend/uploads/profile-photos/` (override with `CIRCL_PHOTO_DIR`), which is git-ignored and separate from synthetic portraits. Endpoints: `POST/DELETE /api/profile/photo`, `GET /api/photos/{id}`. Photos survive restarts; deleting registered users also deletes their photos.
+> **Not secure authentication.** Identity is still the `X-User-Id` header of a local demo identity. Anyone who knows or guesses a registered id can replace or delete that user's photo; there is no production-grade ownership protection.
+
+**Evaluation preparation** (`evaluation/`, nothing has been run): 19 provisional scenarios, metrics (Precision@5, Recall@5, NDCG@5, groundedness, latency, cost), a results schema and `METHODOLOGY.md`. No AI results exist.
+
+**Hero images.** `public/hero-landing.jpg` / `hero-onboarding.jpg` were not supplied and no image-generation capability was available, so the existing hero design/fallback is unchanged.
+
+Tests: `npm run test:api` (86 backend tests), `npm run typecheck`, `npm run build`.
 
 ## Run it locally (two terminals, from this folder)
 
@@ -26,7 +52,7 @@ npm run dev
 
 Checks: `npm run test:api` (backend tests), `npm run typecheck`, `npm run build`.
 Port 8765 is used on purpose (8000/8001 are often taken). To use another database file: `CIRCL_DB=/path/to/file.db npm run api`.
-Delete `backend/circl.db` for a completely fresh start (it is re-seeded with the synthetic people).
+You never need to delete `backend/circl.db`: on start the API upgrades an older database in place (additive migrations) and inserts any missing synthetic profiles. Delete it only for a completely fresh start.
 
 ## Architecture
 

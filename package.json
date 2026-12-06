@@ -9,6 +9,7 @@
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
     "api": "python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 8765",
+    "import:seed": "python3 -m backend.importer backend/seed_data.json",
     "test:api": "python3 -m pytest backend/tests -q"
   },
   "dependencies": {

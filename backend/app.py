@@ -20,6 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
 from .db import connect, init_db, jd, jl, new_id, now_ms, seed_requests
+from . import photos as photostore
 
 INTERESTS = ["Data Analytics", "Business Intelligence", "Finance", "Technology", "Marketing", "Consulting", "Product Management", "Other industries"]
 GOALS = ["Explore career paths", "Understand the U.S. job market", "Learn about an industry", "Improve professional communication", "Build meaningful connections", "Explore career transitions"]
@@ -32,6 +33,9 @@ EVENT_TYPES = {
     "coffee_chat_scheduled", "coffee_chat_rescheduled", "coffee_chat_cancelled", "coffee_chat_completed", "topics_viewed", "topics_regenerated",
     "follow_up_created", "mode_changed", "survey",
 }
+SUGGESTED_SPECIALTIES = ["AI Marketing", "Consumer Insights", "Brand Strategy", "Customer Segmentation", "Growth Marketing", "Marketing Analytics",
+                         "Customer Experience", "Generative AI", "Machine Learning", "Business Intelligence", "Financial Analytics", "Risk Management",
+                         "ESG and Sustainability", "Entrepreneurship", "Product Strategy", "Digital Transformation", "International Development"]
 MODES = ("baseline", "enhanced")
 PALETTE = ["#6850C9", "#29223E", "#4A5A86", "#3B6B5A", "#B45F7A", "#8A5A36"]
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -42,7 +46,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Circl. API", version="3.0.0-phase1", lifespan=lifespan)
+app = FastAPI(title="Circl. API", version="3.0.0-phase2", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -110,6 +114,28 @@ def _list(vals: list[str], allowed: Optional[list[str]] = None, maxn: int = 16, 
     return out
 
 
+def _specialties(vals: list[str]) -> list[str]:
+    """Optional free-form tags. Suggested ones are canonicalised (case-insensitive); custom ones are kept. Deduplicated case-insensitively."""
+    canon = {x.lower(): x for x in SUGGESTED_SPECIALTIES}
+    out: list[str] = []
+    seen: set[str] = set()
+    for v in vals:
+        v = re.sub(r"\s+", " ", (v or "")).strip()
+        if not v:
+            continue
+        if len(v) > 60:
+            raise ValueError("specialty too long (max 60 characters)")
+        if re.search(r"[<>\x00-\x1f]", v):
+            raise ValueError("specialty contains invalid characters")
+        v = canon.get(v.lower(), v)
+        if v.lower() not in seen:
+            seen.add(v.lower())
+            out.append(v)
+    if len(out) > 12:
+        raise ValueError("too many specialties (max 12)")
+    return out
+
+
 def _color(uid: str) -> str:
     return PALETTE[sum(ord(c) for c in uid) % len(PALETTE)]
 
@@ -131,6 +157,7 @@ class StudentIn(BaseModel):
     goals: list[str] = []
     wantsToLearn: str = Field(default="", max_length=300)
     networkingObjectives: str = Field(default="", max_length=500)
+    specialties: list[str] = []
     languages: list[str] = Field(min_length=1)
     preferredLanguage: str = ""
     preferSameLanguage: bool = False
@@ -149,6 +176,10 @@ class StudentIn(BaseModel):
     @field_validator("interests")
     @classmethod
     def _i(cls, v): return _list(v, INTERESTS, label="interest")
+
+    @field_validator("specialties")
+    @classmethod
+    def _sp(cls, v): return _specialties(v)
 
     @field_validator("goals")
     @classmethod
@@ -203,6 +234,7 @@ class ProIn(BaseModel):
     interests: list[str] = []
     transitionFrom: list[str] = []
     networkingObjectives: str = Field(default="", max_length=500)
+    specialties: list[str] = []
     languages: list[str] = Field(min_length=1)
     preferredLanguage: str = ""
     preferSameLanguage: bool = False
@@ -229,6 +261,10 @@ class ProIn(BaseModel):
     @field_validator("interests")
     @classmethod
     def _i(cls, v): return _list(v, INTERESTS, label="interest")
+
+    @field_validator("specialties")
+    @classmethod
+    def _sp(cls, v): return _specialties(v)
 
     @field_validator("transitionFrom")
     @classmethod
@@ -266,7 +302,7 @@ class ProIn(BaseModel):
 STUDENT_COLS = {
     "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "university": ("university", "s"), "level": ("level", "s"),
     "fieldOfStudy": ("field_of_study", "s"), "background": ("background", "s"), "backgroundField": ("background_field", "s"),
-    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"),
+    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"),
     "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"), "preferSameLanguage": ("prefer_same_language", "b"),
     "availabilityDays": ("availability_days", "j"), "timeWindows": ("time_windows", "j"), "meetingFormat": ("meeting_format", "s"),
 }
@@ -274,7 +310,7 @@ PRO_COLS = {
     "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "title": ("title", "s"), "industry": ("industry", "s"), "field": ("field", "s"),
     "years": ("years", "i"), "background": ("background", "s"), "bio": ("bio", "s"), "expertise": ("expertise", "j"), "canHelp": ("can_help", "j"),
     "interestedIn": ("interested_in", "s"), "interests": ("interests", "j"), "transitionFrom": ("transition_from", "j"),
-    "networkingObjectives": ("networking_objectives", "s"), "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"),
+    "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"), "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"),
     "preferSameLanguage": ("prefer_same_language", "b"), "availabilityDays": ("availability_days", "j"), "times": ("times", "j"),
     "monthlyCapacity": ("monthly_capacity", "i"), "price": ("price", "i"),
 }
@@ -282,6 +318,13 @@ PRO_COLS = {
 
 def _val(kind: str, v: Any):
     return jd(v) if kind == "j" else int(bool(v)) if kind == "b" else int(v) if kind == "i" else v
+
+
+def _check_lang_pref_plain(languages: list[str], preferred: str, prefer_same: bool) -> None:
+    if preferred and preferred not in languages:
+        raise ValueError("preferredLanguage must be one of the spoken languages")
+    if prefer_same and not preferred:
+        raise ValueError("preferSameLanguage requires a preferredLanguage")
 
 
 def _check_lang_pref(languages: list[str], preferred: str, prefer_same: bool) -> None:
@@ -293,25 +336,25 @@ def _check_lang_pref(languages: list[str], preferred: str, prefer_same: bool) ->
 
 # ---------------------------------------------------------------- serializers
 
-def student_out(r: sqlite3.Row, self_view: bool = False, synthetic: bool = False) -> dict:
+def student_out(r: sqlite3.Row, self_view: bool = False, synthetic: bool = False, photo: int = 0) -> dict:
     return {
         "id": r["user_id"], "role": "student", "firstName": r["first_name"], "lastName": r["last_name"] if self_view else "",
         "university": r["university"], "level": r["level"], "fieldOfStudy": r["field_of_study"], "background": r["background"],
         "backgroundField": r["background_field"], "interests": jl(r["interests"]), "goals": jl(r["goals"]), "wantsToLearn": r["wants_to_learn"],
         "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]), "preferredLanguage": r["preferred_language"],
         "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]), "timeWindows": jl(r["time_windows"]),
-        "meetingFormat": r["meeting_format"], "avatar": {"top": r["avatar_color"]}, "synthetic": synthetic,
+        "meetingFormat": r["meeting_format"], "specialties": jl(r["specialties"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
     }
 
 
-def pro_out(r: sqlite3.Row, synthetic: bool = False) -> dict:
+def pro_out(r: sqlite3.Row, synthetic: bool = False, photo: int = 0) -> dict:
     return {
         "id": r["user_id"], "role": "professional", "firstName": r["first_name"], "lastName": r["last_name"], "title": r["title"],
         "industry": r["industry"], "field": r["field"], "years": r["years"], "background": r["background"], "bio": r["bio"],
         "expertise": jl(r["expertise"]), "canHelp": jl(r["can_help"]), "interestedIn": r["interested_in"], "interests": jl(r["interests"]),
         "transitionFrom": jl(r["transition_from"]), "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]),
         "preferredLanguage": r["preferred_language"], "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]),
-        "times": jl(r["times"]), "monthlyCapacity": r["monthly_capacity"], "price": r["price"], "avatar": {"top": r["avatar_color"]}, "synthetic": synthetic,
+        "times": jl(r["times"]), "monthlyCapacity": r["monthly_capacity"], "price": r["price"], "specialties": jl(r["specialties"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
     }
 
 
@@ -427,6 +470,11 @@ def register_professional(body: ProIn, con: sqlite3.Connection = Depends(get_con
     return pro_out(con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (uid,)).fetchone())
 
 
+@app.get("/api/vocab")
+def vocab():
+    return {"interests": INTERESTS, "goals": GOALS, "languages": LANGUAGES, "backgroundFields": BACKGROUND_FIELDS, "suggestedSpecialties": SUGGESTED_SPECIALTIES}
+
+
 @app.put("/api/profile")
 def update_profile(body: dict, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
     """Partial update of the acting user's OWN profile. Unknown fields are rejected; values are validated with the registration models."""
@@ -458,8 +506,9 @@ def snapshot(con: sqlite3.Connection, uid: str) -> dict:
     if not u:
         raise HTTPException(404, "Unknown user")
     synth = {r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 1")}
-    students = [student_out(r, r["user_id"] == uid, r["user_id"] in synth) for r in con.execute("SELECT * FROM student_profiles")]
-    pros = [pro_out(r, r["user_id"] in synth) for r in con.execute("SELECT * FROM professional_profiles")]
+    photos = {r["id"]: r["photo_updated_at"] for r in con.execute("SELECT id, photo_updated_at FROM users WHERE photo_updated_at IS NOT NULL")}
+    students = [student_out(r, r["user_id"] == uid, r["user_id"] in synth, photos.get(r["user_id"], 0)) for r in con.execute("SELECT * FROM student_profiles")]
+    pros = [pro_out(r, r["user_id"] in synth, photos.get(r["user_id"], 0)) for r in con.execute("SELECT * FROM professional_profiles")]
     mine = (uid, uid)
     return {
         "me": {"id": u["id"], "role": u["role"]},
@@ -487,10 +536,11 @@ def discover(who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_
     """Profiles of the opposite role this user is eligible to contact. Ranking happens client-side (see src/lib/matching.ts)."""
     ids = eligible_ids(con, who.id, who.role)
     synth = {r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 1")}
+    photos = {r["id"]: r["photo_updated_at"] for r in con.execute("SELECT id, photo_updated_at FROM users WHERE photo_updated_at IS NOT NULL")}
     if who.role == "student":
-        rows = [pro_out(r, r["user_id"] in synth) for r in con.execute("SELECT * FROM professional_profiles") if r["user_id"] in ids]
+        rows = [pro_out(r, r["user_id"] in synth, photos.get(r["user_id"], 0)) for r in con.execute("SELECT * FROM professional_profiles") if r["user_id"] in ids]
     else:
-        rows = [student_out(r, False, r["user_id"] in synth) for r in con.execute("SELECT * FROM student_profiles") if r["user_id"] in ids]
+        rows = [student_out(r, False, r["user_id"] in synth, photos.get(r["user_id"], 0)) for r in con.execute("SELECT * FROM student_profiles") if r["user_id"] in ids]
     return {"role": "professional" if who.role == "student" else "student", "profiles": rows}
 
 
@@ -767,4 +817,51 @@ def delete_registered(body: Confirm, con: sqlite3.Connection = Depends(get_con))
         con.execute("DELETE FROM passes WHERE user_id = ? OR target_id = ?", (uid, uid))
         con.execute("DELETE FROM evaluation_events WHERE user_id = ?", (uid,))
         con.execute("DELETE FROM users WHERE id = ?", (uid,))
+        photostore.delete_photo(uid)
     return {"ok": True, "deleted": len(ids)}
+
+
+# ---------------------------------------------------------------- routes: profile photos (registered users only)
+# Local demo identity: the X-User-Id header is NOT authentication, so anyone who knows an id could replace that user's photo.
+# Acceptable for a local academic prototype; a production system needs real sessions and ownership checks.
+
+@app.post("/api/profile/photo")
+async def upload_photo(request: Request, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    """Raw image bytes as the request body (Content-Type image/jpeg|png|webp). Validated by decoding, re-encoded without metadata."""
+    u = con.execute("SELECT is_synthetic FROM users WHERE id = ?", (who.id,)).fetchone()
+    if u["is_synthetic"]:
+        raise HTTPException(403, "Synthetic profiles use the supplied portraits; photo upload is for registered users")
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > photostore.MAX_BYTES:
+        raise HTTPException(413, "Photo too large (max 5 MB)")
+    data = b""
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > photostore.MAX_BYTES:
+            raise HTTPException(413, "Photo too large (max 5 MB)")
+    try:
+        photostore.save_photo(who.id, data)
+    except photostore.PhotoError as e:
+        raise HTTPException(e.status, str(e))
+    v = now_ms()
+    con.execute("UPDATE users SET photo_updated_at = ? WHERE id = ?", (v, who.id))
+    return {"ok": True, "photo": v}
+
+
+@app.delete("/api/profile/photo")
+def delete_photo(who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    photostore.delete_photo(who.id)
+    con.execute("UPDATE users SET photo_updated_at = NULL WHERE id = ?", (who.id,))
+    return {"ok": True, "photo": 0}
+
+
+@app.get("/api/photos/{user_id}")
+def get_photo(user_id: str, con: sqlite3.Connection = Depends(get_con)):
+    from fastapi.responses import FileResponse
+    if not photostore.ID_RE.match(user_id):
+        raise HTTPException(404, "No photo")
+    row = con.execute("SELECT photo_updated_at FROM users WHERE id = ? AND is_synthetic = 0", (user_id,)).fetchone()
+    path = photostore.photo_path(user_id)
+    if not row or row["photo_updated_at"] is None or not path.is_file():
+        raise HTTPException(404, "No photo")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})

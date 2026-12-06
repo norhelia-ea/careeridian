@@ -8,17 +8,21 @@ import type { AvatarStyle } from "../types";
  */
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
 export const portraitUrl = (id: string) => `/portraits/${encodeURIComponent(id)}.jpg`;
+/** Registered users (ids "u-...") have uploaded photos served by the API; synthetic people use the supplied portraits in public/portraits. */
+export const photoUrl = (id: string, version?: number) => (id.startsWith("u-") ? (version ? `/api/photos/${encodeURIComponent(id)}?v=${version}` : null) : portraitUrl(id));
 
 export function Avatar({ id, style, name, className = "" }: { id: string; style: AvatarStyle; name: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
+  const src = photoUrl(id, style.photo);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc !== null && failedSrc === src;
   return (
     <span className={`relative inline-block overflow-hidden ${className}`}>
-      <span className="absolute inset-0 grid place-items-center text-white [container-type:size]" role={failed ? "img" : undefined} aria-label={failed ? `${name} (no portrait available)` : undefined} aria-hidden={failed ? undefined : true}
+      <span className="absolute inset-0 grid place-items-center text-white [container-type:size]" role={failed || !src ? "img" : undefined} aria-label={failed || !src ? `${name} (no portrait available)` : undefined} aria-hidden={failed || !src ? undefined : true}
         style={{ background: `linear-gradient(135deg, ${style.top}, #29223E)` }}>
         <span className="absolute -right-[20%] -top-[30%] h-[80cqmin] w-[80cqmin] rounded-full bg-white/10" />
         <span className="relative font-bold tracking-wide" style={{ fontSize: "34cqmin" }}>{initials(name)}</span>
       </span>
-      {!failed && <img src={portraitUrl(id)} alt={`Portrait of ${name}`} loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover object-top" />}
+      {!failed && src && <img key={src} src={src} alt={`Portrait of ${name}`} loading="lazy" onError={() => setFailedSrc(src)} className="absolute inset-0 h-full w-full object-cover object-[50%_23%]" />}
     </span>
   );
 }

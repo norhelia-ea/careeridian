@@ -5,3 +5,10 @@ dist
 __pycache__
 .pytest_cache
 .env
+
+backend/uploads/
+backend/*.db-wal
+backend/*.db-shm
+*.db-wal
+*.db-shm
+phase2-private/

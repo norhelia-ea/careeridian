@@ -37,6 +37,15 @@ export const api = {
   registerStudent: (b: StudentInput) => call<Student>("POST", "/api/register/student", { body: b }),
   registerPro: (b: ProInput) => call<Professional>("POST", "/api/register/professional", { body: b }),
   bootstrap: (userId: string) => call<Snapshot>("GET", `/api/bootstrap?user_id=${encodeURIComponent(userId)}`),
+  uploadPhoto: async (u: string, file: File): Promise<{ ok: true; photo: number }> => {
+    let res: Response;
+    try { res = await fetch("/api/profile/photo", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-User-Id": u }, body: file }); }
+    catch { throw new ApiError("Cannot reach the Circl. API. Start it with: npm run api", 0); }
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(detail(j, `Upload failed (${res.status})`), res.status);
+    return j;
+  },
+  deletePhoto: (u: string) => call<{ ok: true; photo: number }>("DELETE", "/api/profile/photo", { userId: u }),
   updateProfile: (u: string, patch: Record<string, unknown>) => call<{ ok: true }>("PUT", "/api/profile", { body: patch, userId: u }),
   connect: (u: string, toUserId: string, mode: string) => call<{ request: ConnectionRequest; match: Match | null; mutual: boolean }>("POST", "/api/requests", { body: { toUserId, mode }, userId: u }),
   respond: (u: string, id: string, accept: boolean, mode: string) => call<{ ok: true; match: Match | null }>("POST", `/api/requests/${id}/respond`, { body: { accept, mode }, userId: u }),

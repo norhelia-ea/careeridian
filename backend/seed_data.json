@@ -1,588 +1,2546 @@
 {
- "_note": "SYNTHETIC demo data. None of these people exist.",
- "professionals": [
-  {
-   "id": "p-sarah",
-   "first_name": "Sarah",
-   "last_name": "Thompson",
-   "title": "Senior Data Analyst",
-   "industry": "FinTech",
-   "field": "Data Analytics",
-   "years": 8,
-   "languages": [
-    "English",
-    "Spanish"
-   ],
-   "bio": "I enjoy helping international students navigate their first steps in the U.S. analytics job market.",
-   "can_help": [
-    "Analytics careers",
-    "Industry transitions",
-    "Business Intelligence"
-   ],
-   "interested_in": "Graduate students and early-career analysts",
-   "interests": [
-    "Data Analytics",
-    "Business Intelligence",
-    "Finance"
-   ],
-   "transition_from": [
-    "Finance"
-   ],
-   "availability_days": [
-    1,
-    3,
-    4
-   ],
-   "times": [
-    "09:00",
-    "12:30",
-    "16:00"
-   ],
-   "monthly_capacity": 4,
-   "price": 0,
-   "avatar_color": "#6850C9",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-carolina",
-   "first_name": "Carolina",
-   "last_name": "Méndez",
-   "title": "Data Science Manager",
-   "industry": "Banking",
-   "field": "Data Analytics",
-   "years": 11,
-   "languages": [
-    "Spanish",
-    "English"
-   ],
-   "bio": "I moved from credit risk into data science and love helping Spanish-speaking students find their footing.",
-   "can_help": [
-    "Moving from risk to analytics",
-    "Credit risk modeling",
-    "Leading analytics teams"
-   ],
-   "interested_in": "Graduate students with a finance background",
-   "interests": [
-    "Data Analytics",
-    "Finance",
-    "Technology"
-   ],
-   "transition_from": [
-    "Finance"
-   ],
-   "availability_days": [
-    2,
-    4
-   ],
-   "times": [
-    "10:00",
-    "14:00"
-   ],
-   "monthly_capacity": 3,
-   "price": 0,
-   "avatar_color": "#29223E",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-david",
-   "first_name": "David",
-   "last_name": "Kim",
-   "title": "Product Analytics Lead",
-   "industry": "Technology",
-   "field": "Technology",
-   "years": 9,
-   "languages": [
-    "English",
-    "Korean"
-   ],
-   "bio": "I help students think in metrics and prepare for analytics interviews at product companies.",
-   "can_help": [
-    "Product analytics",
-    "A/B testing",
-    "Analytics interviews"
-   ],
-   "interested_in": "Students targeting tech analytics roles",
-   "interests": [
-    "Data Analytics",
-    "Product Management",
-    "Technology"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    2,
-    3
-   ],
-   "times": [
-    "09:00",
-    "12:30",
-    "16:00"
-   ],
-   "monthly_capacity": 3,
-   "price": 15,
-   "avatar_color": "#4A5A86",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-lucia",
-   "first_name": "Lucía",
-   "last_name": "Fernández",
-   "title": "Marketing Analytics Director",
-   "industry": "Consumer Goods",
-   "field": "Marketing",
-   "years": 14,
-   "languages": [
-    "Spanish",
-    "English",
-    "Portuguese"
-   ],
-   "bio": "I build measurement teams and enjoy mentoring people who are building a career far from home.",
-   "can_help": [
-    "Marketing analytics",
-    "Attribution and measurement",
-    "Building an international career"
-   ],
-   "interested_in": "Students interested in marketing and analytics",
-   "interests": [
-    "Marketing",
-    "Data Analytics",
-    "Consulting"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    1,
-    5
-   ],
-   "times": [
-    "11:00",
-    "15:30"
-   ],
-   "monthly_capacity": 2,
-   "price": 0,
-   "avatar_color": "#B45F7A",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-rahul",
-   "first_name": "Rahul",
-   "last_name": "Mehta",
-   "title": "Engagement Manager",
-   "industry": "Consulting",
-   "field": "Consulting",
-   "years": 7,
-   "languages": [
-    "English",
-    "Hindi"
-   ],
-   "bio": "I can walk you through how consulting recruiting works and how analytics skills fit into it.",
-   "can_help": [
-    "Consulting recruiting",
-    "Case interviews",
-    "Business analyst roles"
-   ],
-   "interested_in": "Graduate students exploring consulting",
-   "interests": [
-    "Consulting",
-    "Business Intelligence",
-    "Data Analytics"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    3,
-    4
-   ],
-   "times": [
-    "09:00",
-    "12:30",
-    "16:00"
-   ],
-   "monthly_capacity": 3,
-   "price": 20,
-   "avatar_color": "#29223E",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-andres",
-   "first_name": "Andrés",
-   "last_name": "Rojas",
-   "title": "Compliance & Risk Officer",
-   "industry": "Banking",
-   "field": "Finance",
-   "years": 10,
-   "languages": [
-    "Spanish",
-    "English"
-   ],
-   "bio": "Compliance is a quiet but growing path. I like talking about regulation, controls and responsible AI.",
-   "can_help": [
-    "Compliance careers",
-    "AI governance",
-    "Regulatory affairs"
-   ],
-   "interested_in": "Students curious about risk, compliance and governance",
-   "interests": [
-    "Finance",
-    "Technology",
-    "Other industries"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    2,
-    5
-   ],
-   "times": [
-    "09:30",
-    "13:00"
-   ],
-   "monthly_capacity": 2,
-   "price": 0,
-   "avatar_color": "#3B6B5A",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-emily",
-   "first_name": "Emily",
-   "last_name": "Carter",
-   "title": "Data Analyst",
-   "industry": "Healthcare",
-   "field": "Data Analytics",
-   "years": 6,
-   "languages": [
-    "English"
-   ],
-   "bio": "I remember how hard the first analyst job search felt. Happy to share what worked.",
-   "can_help": [
-    "First analyst job",
-    "SQL and Python",
-    "Healthcare analytics"
-   ],
-   "interested_in": "Early-career analysts",
-   "interests": [
-    "Data Analytics",
-    "Business Intelligence",
-    "Other industries"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    1,
-    2,
-    4
-   ],
-   "times": [
-    "10:30",
-    "17:00"
-   ],
-   "monthly_capacity": 4,
-   "price": 0,
-   "avatar_color": "#6850C9",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-mariana",
-   "first_name": "Mariana",
-   "last_name": "Castillo",
-   "title": "People Analytics Lead",
-   "industry": "HR Technology",
-   "field": "Data Analytics",
-   "years": 8,
-   "languages": [
-    "Spanish",
-    "English"
-   ],
-   "bio": "I help students understand how to search for jobs on a visa and how to network without feeling awkward.",
-   "can_help": [
-    "People analytics",
-    "Job search on a visa",
-    "Networking"
-   ],
-   "interested_in": "International students and recent graduates",
-   "interests": [
-    "Data Analytics",
-    "Other industries",
-    "Technology"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    3,
-    5
-   ],
-   "times": [
-    "09:00",
-    "14:30"
-   ],
-   "monthly_capacity": 3,
-   "price": 0,
-   "avatar_color": "#B45F7A",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-wei",
-   "first_name": "Wei",
-   "last_name": "Zhang",
-   "title": "Machine Learning Engineer",
-   "industry": "FinTech",
-   "field": "Technology",
-   "years": 5,
-   "languages": [
-    "English",
-    "Mandarin"
-   ],
-   "bio": "I came to the U.S. as a student too. Happy to talk about ML roles and how to prepare.",
-   "can_help": [
-    "Machine learning roles",
-    "Python for data science",
-    "Data science interviews"
-   ],
-   "interested_in": "Students targeting ML and data science roles",
-   "interests": [
-    "Technology",
-    "Data Analytics",
-    "Finance"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    2,
-    4
-   ],
-   "times": [
-    "12:00",
-    "18:00"
-   ],
-   "monthly_capacity": 2,
-   "price": 0,
-   "avatar_color": "#4A5A86",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-javier",
-   "first_name": "Javier",
-   "last_name": "Morales",
-   "title": "BI Developer",
-   "industry": "Insurance",
-   "field": "Business Intelligence",
-   "years": 9,
-   "languages": [
-    "Spanish",
-    "English"
-   ],
-   "bio": "I moved from finance into business intelligence and enjoy helping others make the same jump.",
-   "can_help": [
-    "Power BI",
-    "Data warehousing",
-    "Careers in BI"
-   ],
-   "interested_in": "Students moving from finance into BI",
-   "interests": [
-    "Business Intelligence",
-    "Data Analytics",
-    "Finance"
-   ],
-   "transition_from": [
-    "Finance"
-   ],
-   "availability_days": [
-    1,
-    3
-   ],
-   "times": [
-    "10:00",
-    "15:00"
-   ],
-   "monthly_capacity": 3,
-   "price": 0,
-   "avatar_color": "#3B6B5A",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-priya",
-   "first_name": "Priya",
-   "last_name": "Nair",
-   "title": "Data Engineer",
-   "industry": "Cloud Software",
-   "field": "Technology",
-   "years": 8,
-   "languages": [
-    "English",
-    "Hindi"
-   ],
-   "bio": "I like explaining how data pipelines really work, and what companies look for in data engineers.",
-   "can_help": [
-    "Data engineering",
-    "Cloud platforms",
-    "Moving from software to data"
-   ],
-   "interested_in": "Students who like building systems",
-   "interests": [
-    "Technology",
-    "Data Analytics"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    2,
-    3,
-    5
-   ],
-   "times": [
-    "09:00",
-    "12:30",
-    "16:00"
-   ],
-   "monthly_capacity": 3,
-   "price": 0,
-   "avatar_color": "#6850C9",
-   "preferred_language": "",
-   "prefer_same_language": false
-  },
-  {
-   "id": "p-tom",
-   "first_name": "Tom",
-   "last_name": "Alvarez",
-   "title": "Founder",
-   "industry": "AI Startup",
-   "field": "Technology",
-   "years": 12,
-   "languages": [
-    "English",
-    "Spanish"
-   ],
-   "bio": "I started a company after years in product. I enjoy talking about building things and building networks.",
-   "can_help": [
-    "Entrepreneurship",
-    "AI products",
-    "Networking as an international founder"
-   ],
-   "interested_in": "Students with a founder mindset",
-   "interests": [
-    "Technology",
-    "Product Management",
-    "Other industries"
-   ],
-   "transition_from": [],
-   "availability_days": [
-    4,
-    5
-   ],
-   "times": [
-    "11:30",
-    "16:30"
-   ],
-   "monthly_capacity": 2,
-   "price": 25,
-   "avatar_color": "#29223E",
-   "preferred_language": "",
-   "prefer_same_language": false
-  }
- ],
- "students": [
-  {
-   "id": "s-mateo",
-   "first_name": "Mateo",
-   "university": "Georgetown University",
-   "level": "Master's",
-   "field_of_study": "MS Finance",
-   "background": "3 years in corporate banking",
-   "background_field": "Finance",
-   "interests": [
-    "Finance",
-    "Data Analytics"
-   ],
-   "goals": [
-    "Explore career paths",
-    "Learn about an industry"
-   ],
-   "wants_to_learn": "How quantitative roles in finance differ from analytics roles.",
-   "languages": [
-    "Spanish",
-    "English"
-   ],
-   "preferred_language": "Spanish",
-   "prefer_same_language": true,
-   "avatar_color": "#29223E"
-  },
-  {
-   "id": "s-mei",
-   "first_name": "Mei",
-   "university": "Columbia University",
-   "level": "Master's",
-   "field_of_study": "MS Marketing Analytics",
-   "background": "4 years in brand marketing",
-   "background_field": "Marketing",
-   "interests": [
-    "Marketing",
-    "Data Analytics"
-   ],
-   "goals": [
-    "Understand the U.S. job market",
-    "Improve professional communication"
-   ],
-   "wants_to_learn": "Careers in attribution and marketing measurement.",
-   "languages": [
-    "Mandarin",
-    "English"
-   ],
-   "preferred_language": "",
-   "prefer_same_language": false,
-   "avatar_color": "#B45F7A"
-  },
-  {
-   "id": "s-arjun",
-   "first_name": "Arjun",
-   "university": "New York University",
-   "level": "Master's",
-   "field_of_study": "MS Management",
-   "background": "2 years in operations",
-   "background_field": "Other industries",
-   "interests": [
-    "Consulting",
-    "Business Intelligence"
-   ],
-   "goals": [
-    "Explore career paths",
-    "Build meaningful connections"
-   ],
-   "wants_to_learn": "How to get ready for consulting recruiting in the U.S.",
-   "languages": [
-    "Hindi",
-    "English"
-   ],
-   "preferred_language": "English",
-   "prefer_same_language": false,
-   "avatar_color": "#3B6B5A"
-  }
- ],
- "requests": [
-  {
-   "id": "r-seed-1",
-   "student_id": "s-mateo",
-   "pro_id": "p-sarah",
-   "hours_ago": 5
-  },
-  {
-   "id": "r-seed-2",
-   "student_id": "s-mateo",
-   "pro_id": "p-carolina",
-   "hours_ago": 9
-  },
-  {
-   "id": "r-seed-3",
-   "student_id": "s-mei",
-   "pro_id": "p-lucia",
-   "hours_ago": 20
-  },
-  {
-   "id": "r-seed-4",
-   "student_id": "s-arjun",
-   "pro_id": "p-rahul",
-   "hours_ago": 30
-  }
- ]
+  "_note": "SYNTHETIC demo data. None of these people exist. Phase 2 population: 20 professionals + 40 students.",
+  "professionals": [
+    {
+      "id": "p-sarah",
+      "first_name": "Sarah",
+      "last_name": "Thompson",
+      "title": "Senior Data Analyst",
+      "industry": "FinTech",
+      "field": "Data Analytics",
+      "years": 8,
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "bio": "I enjoy helping international students navigate their first steps in the U.S. analytics job market.",
+      "can_help": [
+        "Analytics careers",
+        "Industry transitions",
+        "Business Intelligence"
+      ],
+      "interested_in": "Graduate students and early-career analysts",
+      "interests": [
+        "Data Analytics",
+        "Business Intelligence",
+        "Finance"
+      ],
+      "transition_from": [
+        "Finance"
+      ],
+      "availability_days": [
+        1,
+        3,
+        4
+      ],
+      "times": [
+        "09:00",
+        "12:30",
+        "16:00"
+      ],
+      "monthly_capacity": 4,
+      "price": 0,
+      "avatar_color": "#6850C9",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "8 years of professional experience in FinTech, currently working as Senior Data Analyst.",
+      "expertise": [
+        "Analytics careers",
+        "Industry transitions",
+        "Business Intelligence"
+      ],
+      "networking_objectives": "Exchange practical perspectives on analytics careers and learn about emerging talent interested in data analytics.",
+      "specialties": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "id": "p-carolina",
+      "first_name": "Carolina",
+      "last_name": "Méndez",
+      "title": "Data Science Manager",
+      "industry": "Banking",
+      "field": "Data Analytics",
+      "years": 11,
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "bio": "I moved from credit risk into data science and love helping Spanish-speaking students find their footing.",
+      "can_help": [
+        "Moving from risk to analytics",
+        "Credit risk modeling",
+        "Leading analytics teams"
+      ],
+      "interested_in": "Graduate students with a finance background",
+      "interests": [
+        "Data Analytics",
+        "Finance",
+        "Technology"
+      ],
+      "transition_from": [
+        "Finance"
+      ],
+      "availability_days": [
+        2,
+        4
+      ],
+      "times": [
+        "10:00",
+        "14:00"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#29223E",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "11 years of professional experience in Banking, currently working as Data Science Manager.",
+      "expertise": [
+        "Moving from risk to analytics",
+        "Credit risk modeling",
+        "Leading analytics teams"
+      ],
+      "networking_objectives": "Exchange practical perspectives on moving from risk to analytics and learn about emerging talent interested in data analytics.",
+      "specialties": [
+        "Financial Analytics",
+        "Risk Management"
+      ]
+    },
+    {
+      "id": "p-david",
+      "first_name": "David",
+      "last_name": "Kim",
+      "title": "Product Analytics Lead",
+      "industry": "Technology",
+      "field": "Technology",
+      "years": 9,
+      "languages": [
+        "English",
+        "Korean"
+      ],
+      "bio": "I help students think in metrics and prepare for analytics interviews at product companies.",
+      "can_help": [
+        "Product analytics",
+        "A/B testing",
+        "Analytics interviews"
+      ],
+      "interested_in": "Students targeting tech analytics roles",
+      "interests": [
+        "Data Analytics",
+        "Product Management",
+        "Technology"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        2,
+        3
+      ],
+      "times": [
+        "09:00",
+        "12:30",
+        "16:00"
+      ],
+      "monthly_capacity": 3,
+      "price": 15,
+      "avatar_color": "#4A5A86",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "9 years of professional experience in Technology, currently working as Product Analytics Lead.",
+      "expertise": [
+        "Product analytics",
+        "A/B testing",
+        "Analytics interviews"
+      ],
+      "networking_objectives": "Exchange practical perspectives on product analytics and learn about emerging talent interested in technology.",
+      "specialties": [
+        "Product Strategy",
+        "Experimentation"
+      ]
+    },
+    {
+      "id": "p-lucia",
+      "first_name": "Lucía",
+      "last_name": "Fernández",
+      "title": "Marketing Analytics Director",
+      "industry": "Consumer Goods",
+      "field": "Marketing",
+      "years": 14,
+      "languages": [
+        "Spanish",
+        "English",
+        "Portuguese"
+      ],
+      "bio": "I build measurement teams and enjoy mentoring people who are building a career far from home.",
+      "can_help": [
+        "Marketing analytics",
+        "Attribution and measurement",
+        "Building an international career"
+      ],
+      "interested_in": "Students interested in marketing and analytics",
+      "interests": [
+        "Marketing",
+        "Data Analytics",
+        "Consulting"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        1,
+        5
+      ],
+      "times": [
+        "11:00",
+        "15:30"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#B45F7A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "14 years of professional experience in Consumer Goods, currently working as Marketing Analytics Director.",
+      "expertise": [
+        "Marketing analytics",
+        "Attribution and measurement",
+        "Building an international career"
+      ],
+      "networking_objectives": "Exchange practical perspectives on marketing analytics and learn about emerging talent interested in marketing.",
+      "specialties": [
+        "Consumer Insights",
+        "Marketing Analytics"
+      ]
+    },
+    {
+      "id": "p-rahul",
+      "first_name": "Rahul",
+      "last_name": "Mehta",
+      "title": "Engagement Manager",
+      "industry": "Consulting",
+      "field": "Consulting",
+      "years": 7,
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "bio": "I can walk you through how consulting recruiting works and how analytics skills fit into it.",
+      "can_help": [
+        "Consulting recruiting",
+        "Case interviews",
+        "Business analyst roles"
+      ],
+      "interested_in": "Graduate students exploring consulting",
+      "interests": [
+        "Consulting",
+        "Business Intelligence",
+        "Data Analytics"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        3,
+        4
+      ],
+      "times": [
+        "09:00",
+        "12:30",
+        "16:00"
+      ],
+      "monthly_capacity": 3,
+      "price": 20,
+      "avatar_color": "#29223E",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "7 years of professional experience in Consulting, currently working as Engagement Manager.",
+      "expertise": [
+        "Consulting recruiting",
+        "Case interviews",
+        "Business analyst roles"
+      ],
+      "networking_objectives": "Exchange practical perspectives on consulting recruiting and learn about emerging talent interested in consulting.",
+      "specialties": []
+    },
+    {
+      "id": "p-andres",
+      "first_name": "Andrés",
+      "last_name": "Rojas",
+      "title": "Compliance & Risk Officer",
+      "industry": "Banking",
+      "field": "Finance",
+      "years": 10,
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "bio": "Compliance is a quiet but growing path. I like talking about regulation, controls and responsible AI.",
+      "can_help": [
+        "Compliance careers",
+        "AI governance",
+        "Regulatory affairs"
+      ],
+      "interested_in": "Students curious about risk, compliance and governance",
+      "interests": [
+        "Finance",
+        "Technology",
+        "Other industries"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        2,
+        5
+      ],
+      "times": [
+        "09:30",
+        "13:00"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#3B6B5A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "10 years of professional experience in Banking, currently working as Compliance & Risk Officer.",
+      "expertise": [
+        "Compliance careers",
+        "AI governance",
+        "Regulatory affairs"
+      ],
+      "networking_objectives": "Exchange practical perspectives on compliance careers and learn about emerging talent interested in finance.",
+      "specialties": [
+        "Risk Management",
+        "Digital Transformation",
+        "Regulatory Affairs"
+      ]
+    },
+    {
+      "id": "p-emily",
+      "first_name": "Emily",
+      "last_name": "Carter",
+      "title": "Data Analyst",
+      "industry": "Healthcare",
+      "field": "Data Analytics",
+      "years": 6,
+      "languages": [
+        "English"
+      ],
+      "bio": "I remember how hard the first analyst job search felt. Happy to share what worked.",
+      "can_help": [
+        "First analyst job",
+        "SQL and Python",
+        "Healthcare analytics"
+      ],
+      "interested_in": "Early-career analysts",
+      "interests": [
+        "Data Analytics",
+        "Business Intelligence",
+        "Other industries"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        1,
+        2,
+        4
+      ],
+      "times": [
+        "10:30",
+        "17:00"
+      ],
+      "monthly_capacity": 4,
+      "price": 0,
+      "avatar_color": "#6850C9",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "6 years of professional experience in Healthcare, currently working as Data Analyst.",
+      "expertise": [
+        "First analyst job",
+        "SQL and Python",
+        "Healthcare analytics"
+      ],
+      "networking_objectives": "Exchange practical perspectives on first analyst job and learn about emerging talent interested in data analytics.",
+      "specialties": []
+    },
+    {
+      "id": "p-mariana",
+      "first_name": "Mariana",
+      "last_name": "Castillo",
+      "title": "People Analytics Lead",
+      "industry": "HR Technology",
+      "field": "Data Analytics",
+      "years": 8,
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "bio": "I help students understand how to search for jobs on a visa and how to network without feeling awkward.",
+      "can_help": [
+        "People analytics",
+        "Job search on a visa",
+        "Networking"
+      ],
+      "interested_in": "International students and recent graduates",
+      "interests": [
+        "Data Analytics",
+        "Other industries",
+        "Technology"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        3,
+        5
+      ],
+      "times": [
+        "09:00",
+        "14:30"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#B45F7A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "8 years of professional experience in HR Technology, currently working as People Analytics Lead.",
+      "expertise": [
+        "People analytics",
+        "Job search on a visa",
+        "Networking"
+      ],
+      "networking_objectives": "Exchange practical perspectives on people analytics and learn about emerging talent interested in data analytics.",
+      "specialties": [
+        "People Analytics"
+      ]
+    },
+    {
+      "id": "p-wei",
+      "first_name": "Wei",
+      "last_name": "Zhang",
+      "title": "Machine Learning Engineer",
+      "industry": "FinTech",
+      "field": "Technology",
+      "years": 5,
+      "languages": [
+        "English",
+        "Mandarin"
+      ],
+      "bio": "I came to the U.S. as a student too. Happy to talk about ML roles and how to prepare.",
+      "can_help": [
+        "Machine learning roles",
+        "Python for data science",
+        "Data science interviews"
+      ],
+      "interested_in": "Students targeting ML and data science roles",
+      "interests": [
+        "Technology",
+        "Data Analytics",
+        "Finance"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        2,
+        4
+      ],
+      "times": [
+        "12:00",
+        "18:00"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#4A5A86",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "5 years of professional experience in FinTech, currently working as Machine Learning Engineer.",
+      "expertise": [
+        "Machine learning roles",
+        "Python for data science",
+        "Data science interviews"
+      ],
+      "networking_objectives": "Exchange practical perspectives on machine learning roles and learn about emerging talent interested in technology.",
+      "specialties": [
+        "Machine Learning"
+      ]
+    },
+    {
+      "id": "p-javier",
+      "first_name": "Javier",
+      "last_name": "Morales",
+      "title": "BI Developer",
+      "industry": "Insurance",
+      "field": "Business Intelligence",
+      "years": 9,
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "bio": "I moved from finance into business intelligence and enjoy helping others make the same jump.",
+      "can_help": [
+        "Power BI",
+        "Data warehousing",
+        "Careers in BI"
+      ],
+      "interested_in": "Students moving from finance into BI",
+      "interests": [
+        "Business Intelligence",
+        "Data Analytics",
+        "Finance"
+      ],
+      "transition_from": [
+        "Finance"
+      ],
+      "availability_days": [
+        1,
+        3
+      ],
+      "times": [
+        "10:00",
+        "15:00"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#3B6B5A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "9 years of professional experience in Insurance, currently working as BI Developer.",
+      "expertise": [
+        "Power BI",
+        "Data warehousing",
+        "Careers in BI"
+      ],
+      "networking_objectives": "Exchange practical perspectives on power BI and learn about emerging talent interested in business intelligence.",
+      "specialties": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "id": "p-priya",
+      "first_name": "Priya",
+      "last_name": "Nair",
+      "title": "Data Engineer",
+      "industry": "Cloud Software",
+      "field": "Technology",
+      "years": 8,
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "bio": "I like explaining how data pipelines really work, and what companies look for in data engineers.",
+      "can_help": [
+        "Data engineering",
+        "Cloud platforms",
+        "Moving from software to data"
+      ],
+      "interested_in": "Students who like building systems",
+      "interests": [
+        "Technology",
+        "Data Analytics"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        2,
+        3,
+        5
+      ],
+      "times": [
+        "09:00",
+        "12:30",
+        "16:00"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#6850C9",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "8 years of professional experience in Cloud Software, currently working as Data Engineer.",
+      "expertise": [
+        "Data engineering",
+        "Cloud platforms",
+        "Moving from software to data"
+      ],
+      "networking_objectives": "Exchange practical perspectives on data engineering and learn about emerging talent interested in technology.",
+      "specialties": [
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "p-tom",
+      "first_name": "Tom",
+      "last_name": "Alvarez",
+      "title": "Founder",
+      "industry": "AI Startup",
+      "field": "Technology",
+      "years": 12,
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "bio": "I started a company after years in product. I enjoy talking about building things and building networks.",
+      "can_help": [
+        "Entrepreneurship",
+        "AI products",
+        "Networking as an international founder"
+      ],
+      "interested_in": "Students with a founder mindset",
+      "interests": [
+        "Technology",
+        "Product Management",
+        "Other industries"
+      ],
+      "transition_from": [],
+      "availability_days": [
+        4,
+        5
+      ],
+      "times": [
+        "11:30",
+        "16:30"
+      ],
+      "monthly_capacity": 2,
+      "price": 25,
+      "avatar_color": "#29223E",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "12 years of professional experience in AI Startup, currently working as Founder.",
+      "expertise": [
+        "Entrepreneurship",
+        "AI products",
+        "Networking as an international founder"
+      ],
+      "networking_objectives": "Exchange practical perspectives on entrepreneurship and learn about emerging talent interested in technology.",
+      "specialties": [
+        "Entrepreneurship"
+      ]
+    },
+    {
+      "id": "p-james-mitchell",
+      "first_name": "James",
+      "last_name": "Mitchell",
+      "title": "Director of Marketing Strategy",
+      "industry": "Consumer Goods",
+      "field": "Marketing",
+      "years": 17,
+      "languages": [
+        "English"
+      ],
+      "bio": "I work in Consumer Goods and enjoy discussing brand positioning with emerging professionals.",
+      "can_help": [
+        "Brand positioning",
+        "Marketing strategy",
+        "AI adoption"
+      ],
+      "interested_in": "Students exploring marketing strategy",
+      "interests": [
+        "Marketing",
+        "Technology"
+      ],
+      "transition_from": [
+        "Marketing"
+      ],
+      "availability_days": [
+        1,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#6850C9",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "17 years of professional experience in Consumer Goods, currently working as Director of Marketing Strategy.",
+      "expertise": [
+        "Brand positioning",
+        "Marketing strategy",
+        "AI adoption"
+      ],
+      "networking_objectives": "Exchange practical perspectives on brand positioning and learn about emerging talent interested in marketing.",
+      "specialties": [
+        "AI Marketing",
+        "Consumer Insights",
+        "Brand Strategy"
+      ]
+    },
+    {
+      "id": "p-aisha-robinson",
+      "first_name": "Aisha",
+      "last_name": "Robinson",
+      "title": "Consumer Insights Manager",
+      "industry": "Retail",
+      "field": "Marketing",
+      "years": 10,
+      "languages": [
+        "English"
+      ],
+      "bio": "I work in Retail and enjoy discussing customer research with emerging professionals.",
+      "can_help": [
+        "Customer research",
+        "Segmentation",
+        "Survey design"
+      ],
+      "interested_in": "Students exploring segmentation",
+      "interests": [
+        "Marketing",
+        "Data Analytics"
+      ],
+      "transition_from": [
+        "Data Analytics"
+      ],
+      "availability_days": [
+        2,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#29223E",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "10 years of professional experience in Retail, currently working as Consumer Insights Manager.",
+      "expertise": [
+        "Customer research",
+        "Segmentation",
+        "Survey design"
+      ],
+      "networking_objectives": "Exchange practical perspectives on customer research and learn about emerging talent interested in marketing.",
+      "specialties": [
+        "Consumer Insights",
+        "Customer Segmentation"
+      ]
+    },
+    {
+      "id": "p-elena-rossi",
+      "first_name": "Elena",
+      "last_name": "Rossi",
+      "title": "Global Brand Strategist",
+      "industry": "Consumer Goods",
+      "field": "Marketing",
+      "years": 13,
+      "languages": [
+        "English",
+        "French"
+      ],
+      "bio": "I work in Consumer Goods and enjoy discussing global brand strategy with emerging professionals.",
+      "can_help": [
+        "Global brand strategy",
+        "Localization",
+        "Creative testing"
+      ],
+      "interested_in": "Students exploring localization",
+      "interests": [
+        "Marketing",
+        "Technology"
+      ],
+      "transition_from": [
+        "Marketing"
+      ],
+      "availability_days": [
+        3,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 4,
+      "price": 0,
+      "avatar_color": "#4A5A86",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "13 years of professional experience in Consumer Goods, currently working as Global Brand Strategist.",
+      "expertise": [
+        "Global brand strategy",
+        "Localization",
+        "Creative testing"
+      ],
+      "networking_objectives": "Exchange practical perspectives on global brand strategy and learn about emerging talent interested in marketing.",
+      "specialties": [
+        "Consumer Insights",
+        "Brand Strategy"
+      ]
+    },
+    {
+      "id": "p-daniel-park",
+      "first_name": "Daniel",
+      "last_name": "Park",
+      "title": "Senior Product Marketing Manager",
+      "industry": "Technology",
+      "field": "Product Management",
+      "years": 9,
+      "languages": [
+        "English",
+        "Korean"
+      ],
+      "bio": "I work in Technology and enjoy discussing go-to-market strategy with emerging professionals.",
+      "can_help": [
+        "Go-to-market strategy",
+        "Product positioning",
+        "Customer discovery"
+      ],
+      "interested_in": "Students exploring product positioning",
+      "interests": [
+        "Product Management",
+        "Data Analytics"
+      ],
+      "transition_from": [
+        "Technology"
+      ],
+      "availability_days": [
+        4,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#B45F7A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "9 years of professional experience in Technology, currently working as Senior Product Marketing Manager.",
+      "expertise": [
+        "Go-to-market strategy",
+        "Product positioning",
+        "Customer discovery"
+      ],
+      "networking_objectives": "Exchange practical perspectives on go-to-market strategy and learn about emerging talent interested in product management.",
+      "specialties": [
+        "Customer Experience",
+        "Product Strategy"
+      ]
+    },
+    {
+      "id": "p-olivia-bennett",
+      "first_name": "Olivia",
+      "last_name": "Bennett",
+      "title": "Digital Growth Director",
+      "industry": "E-commerce",
+      "field": "Marketing",
+      "years": 12,
+      "languages": [
+        "English"
+      ],
+      "bio": "I work in E-commerce and enjoy discussing growth experiments with emerging professionals.",
+      "can_help": [
+        "Growth experiments",
+        "Acquisition economics",
+        "Conversion optimization"
+      ],
+      "interested_in": "Students exploring acquisition economics",
+      "interests": [
+        "Marketing",
+        "Technology"
+      ],
+      "transition_from": [
+        "Data Analytics"
+      ],
+      "availability_days": [
+        1,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#3B6B5A",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "12 years of professional experience in E-commerce, currently working as Digital Growth Director.",
+      "expertise": [
+        "Growth experiments",
+        "Acquisition economics",
+        "Conversion optimization"
+      ],
+      "networking_objectives": "Exchange practical perspectives on growth experiments and learn about emerging talent interested in marketing.",
+      "specialties": [
+        "Growth Marketing",
+        "Digital Transformation",
+        "Experimentation"
+      ]
+    },
+    {
+      "id": "p-gabriel-santos",
+      "first_name": "Gabriel",
+      "last_name": "Santos",
+      "title": "Sustainability & ESG Consultant",
+      "industry": "Advisory",
+      "field": "Consulting",
+      "years": 11,
+      "languages": [
+        "English",
+        "Portuguese",
+        "Spanish"
+      ],
+      "bio": "I work in Advisory and enjoy discussing ESG reporting with emerging professionals.",
+      "can_help": [
+        "ESG reporting",
+        "Sustainability metrics",
+        "Stakeholder engagement"
+      ],
+      "interested_in": "Students exploring sustainability metrics",
+      "interests": [
+        "Consulting",
+        "Data Analytics"
+      ],
+      "transition_from": [
+        "Finance"
+      ],
+      "availability_days": [
+        2,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 4,
+      "price": 0,
+      "avatar_color": "#6850C9",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "11 years of professional experience in Advisory, currently working as Sustainability & ESG Consultant.",
+      "expertise": [
+        "ESG reporting",
+        "Sustainability metrics",
+        "Stakeholder engagement"
+      ],
+      "networking_objectives": "Exchange practical perspectives on ESG reporting and learn about emerging talent interested in consulting.",
+      "specialties": [
+        "ESG and Sustainability"
+      ]
+    },
+    {
+      "id": "p-nadia-hassan",
+      "first_name": "Nadia",
+      "last_name": "Hassan",
+      "title": "International Development Specialist",
+      "industry": "Development",
+      "field": "Other industries",
+      "years": 8,
+      "languages": [
+        "English",
+        "Arabic",
+        "French"
+      ],
+      "bio": "I work in Development and enjoy discussing impact evaluation with emerging professionals.",
+      "can_help": [
+        "Impact evaluation",
+        "Development careers",
+        "Program design"
+      ],
+      "interested_in": "Students exploring development careers",
+      "interests": [
+        "Other industries",
+        "Technology"
+      ],
+      "transition_from": [
+        "Education"
+      ],
+      "availability_days": [
+        3,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 2,
+      "price": 0,
+      "avatar_color": "#29223E",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "8 years of professional experience in Development, currently working as International Development Specialist.",
+      "expertise": [
+        "Impact evaluation",
+        "Development careers",
+        "Program design"
+      ],
+      "networking_objectives": "Exchange practical perspectives on impact evaluation and learn about emerging talent interested in other industries.",
+      "specialties": [
+        "International Development"
+      ]
+    },
+    {
+      "id": "p-marcus-reed",
+      "first_name": "Marcus",
+      "last_name": "Reed",
+      "title": "Venture Capital Principal",
+      "industry": "Venture Capital",
+      "field": "Finance",
+      "years": 15,
+      "languages": [
+        "English"
+      ],
+      "bio": "I work in Venture Capital and enjoy discussing startup fundraising with emerging professionals.",
+      "can_help": [
+        "Startup fundraising",
+        "Investment diligence",
+        "Founder networking"
+      ],
+      "interested_in": "Students exploring investment diligence",
+      "interests": [
+        "Finance",
+        "Data Analytics"
+      ],
+      "transition_from": [
+        "Consulting"
+      ],
+      "availability_days": [
+        4,
+        5
+      ],
+      "times": [
+        "10:00",
+        "14:30"
+      ],
+      "monthly_capacity": 3,
+      "price": 0,
+      "avatar_color": "#4A5A86",
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "background": "15 years of professional experience in Venture Capital, currently working as Venture Capital Principal.",
+      "expertise": [
+        "Startup fundraising",
+        "Investment diligence",
+        "Founder networking"
+      ],
+      "networking_objectives": "Exchange practical perspectives on startup fundraising and learn about emerging talent interested in finance.",
+      "specialties": [
+        "Entrepreneurship"
+      ]
+    }
+  ],
+  "students": [
+    {
+      "id": "s-mateo",
+      "first_name": "Mateo",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "MS Finance",
+      "background": "3 years in corporate banking",
+      "background_field": "Finance",
+      "interests": [
+        "Finance",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How quantitative roles in finance differ from analytics roles.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "Spanish",
+      "prefer_same_language": true,
+      "avatar_color": "#29223E",
+      "last_name": "Ruiz",
+      "networking_objectives": "Compare finance and analytics career paths with practitioners.",
+      "availability_days": [
+        1,
+        3
+      ],
+      "time_windows": [
+        "afternoon",
+        "evening"
+      ],
+      "meeting_format": "video",
+      "specialties": []
+    },
+    {
+      "id": "s-mei",
+      "first_name": "Mei",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "MS Marketing Analytics",
+      "background": "4 years in brand marketing",
+      "background_field": "Marketing",
+      "interests": [
+        "Marketing",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "Careers in attribution and marketing measurement.",
+      "languages": [
+        "Mandarin",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "avatar_color": "#B45F7A",
+      "last_name": "Lin",
+      "networking_objectives": "Discuss marketing measurement methods with industry leaders.",
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "afternoon",
+        "evening"
+      ],
+      "meeting_format": "video",
+      "specialties": [
+        "Brand Strategy",
+        "Marketing Analytics"
+      ]
+    },
+    {
+      "id": "s-arjun",
+      "first_name": "Arjun",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "MS Management",
+      "background": "2 years in operations",
+      "background_field": "Other industries",
+      "interests": [
+        "Consulting",
+        "Business Intelligence"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How to get ready for consulting recruiting in the U.S.",
+      "languages": [
+        "Hindi",
+        "English"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": false,
+      "avatar_color": "#3B6B5A",
+      "last_name": "Kapoor",
+      "networking_objectives": "Practice consulting recruiting conversations and build professional connections.",
+      "availability_days": [
+        3,
+        4
+      ],
+      "time_windows": [
+        "afternoon",
+        "evening"
+      ],
+      "meeting_format": "video",
+      "specialties": []
+    },
+    {
+      "id": "s-sofia-bennett",
+      "first_name": "Sofia",
+      "last_name": "Bennett",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Marketing",
+      "background": "Academic projects in marketing",
+      "background_field": "Marketing",
+      "interests": [
+        "Marketing",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How generative AI can improve customer segmentation and product positioning",
+      "networking_objectives": "Exchange perspectives on how generative AI can improve customer segmentation and product positioning and identify practical next steps.",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": true,
+      "availability_days": [
+        0,
+        6
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "AI Marketing",
+        "Generative AI",
+        "Customer Segmentation",
+        "Product Strategy"
+      ]
+    },
+    {
+      "id": "s-isabella-chen",
+      "first_name": "Isabella",
+      "last_name": "Chen",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Business Analytics",
+      "background": "2 years of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How to turn financial reporting into predictive business decisions",
+      "networking_objectives": "Exchange perspectives on how to turn financial reporting into predictive business decisions and identify practical next steps.",
+      "languages": [
+        "English",
+        "Mandarin"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Financial Analytics"
+      ]
+    },
+    {
+      "id": "s-daniel-rivera",
+      "first_name": "Daniel",
+      "last_name": "Rivera",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "MBA Marketing",
+      "background": "3 years of experience in consulting",
+      "background_field": "Consulting",
+      "interests": [
+        "Marketing"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How brands decide which customer segments to prioritize",
+      "networking_objectives": "Exchange perspectives on how brands decide which customer segments to prioritize and identify practical next steps.",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#4A5A86",
+      "specialties": [
+        "Brand Strategy",
+        "Customer Segmentation"
+      ]
+    },
+    {
+      "id": "s-amara-okafor",
+      "first_name": "Amara",
+      "last_name": "Okafor",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "Information Systems",
+      "background": "4 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How enterprise teams govern AI deployments",
+      "networking_objectives": "Exchange perspectives on how enterprise teams govern AI deployments and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "s-valentina-cruz",
+      "first_name": "Valentina",
+      "last_name": "Cruz",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "Digital Marketing",
+      "background": "Academic projects in digital marketing",
+      "background_field": "Marketing",
+      "interests": [
+        "Marketing"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How to measure incremental sales from paid media",
+      "networking_objectives": "Exchange perspectives on how to measure incremental sales from paid media and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#3B6B5A",
+      "specialties": [
+        "Growth Marketing",
+        "Marketing Analytics",
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "s-lucas-moreau",
+      "first_name": "Lucas",
+      "last_name": "Moreau",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Consumer Psychology",
+      "background": "1 year of experience in education",
+      "background_field": "Education",
+      "interests": [
+        "Marketing"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How qualitative interviews inform brand positioning",
+      "networking_objectives": "Exchange perspectives on how qualitative interviews inform brand positioning and identify practical next steps.",
+      "languages": [
+        "French",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Consumer Insights",
+        "Brand Strategy"
+      ]
+    },
+    {
+      "id": "s-hana-lee",
+      "first_name": "Hana",
+      "last_name": "Lee",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Marketing Analytics",
+      "background": "2 years of experience in data analytics",
+      "background_field": "Data Analytics",
+      "interests": [
+        "Marketing",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to design experiments for customer retention",
+      "networking_objectives": "Exchange perspectives on how to design experiments for customer retention and identify practical next steps.",
+      "languages": [
+        "Korean",
+        "English"
+      ],
+      "preferred_language": "Korean",
+      "prefer_same_language": true,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Growth Marketing",
+        "Marketing Analytics",
+        "Experimentation"
+      ]
+    },
+    {
+      "id": "s-camila-torres",
+      "first_name": "Camila",
+      "last_name": "Torres",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Brand Management",
+      "background": "3 years of experience in marketing",
+      "background_field": "Marketing",
+      "interests": [
+        "Marketing"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How global brands adapt messaging across markets",
+      "networking_objectives": "Exchange perspectives on how global brands adapt messaging across markets and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#4A5A86",
+      "specialties": [
+        "Brand Strategy"
+      ]
+    },
+    {
+      "id": "s-ethan-brooks",
+      "first_name": "Ethan",
+      "last_name": "Brooks",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "Business Analytics",
+      "background": "Academic projects in business analytics",
+      "background_field": "Other industries",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How to prepare for a first SQL analyst interview",
+      "networking_objectives": "Exchange perspectives on how to prepare for a first SQL analyst interview and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#B45F7A",
+      "specialties": []
+    },
+    {
+      "id": "s-ananya-sharma",
+      "first_name": "Ananya",
+      "last_name": "Sharma",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "Data Science",
+      "background": "5 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How to explain model performance to business leaders",
+      "networking_objectives": "Exchange perspectives on how to explain model performance to business leaders and identify practical next steps.",
+      "languages": [
+        "Hindi",
+        "English"
+      ],
+      "preferred_language": "Hindi",
+      "prefer_same_language": false,
+      "availability_days": [
+        0,
+        6
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#3B6B5A",
+      "specialties": []
+    },
+    {
+      "id": "s-diego-vargas",
+      "first_name": "Diego",
+      "last_name": "Vargas",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "Business Intelligence",
+      "background": "1 year of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Business Intelligence"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How to move from accounting into dashboard development",
+      "networking_objectives": "Exchange perspectives on how to move from accounting into dashboard development and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Business Intelligence",
+        "International Development"
+      ]
+    },
+    {
+      "id": "s-yuki-tanaka",
+      "first_name": "Yuki",
+      "last_name": "Tanaka",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Applied Analytics",
+      "background": "2 years of experience in data analytics",
+      "background_field": "Data Analytics",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How to measure uncertainty in product experiments",
+      "networking_objectives": "Exchange perspectives on how to measure uncertainty in product experiments and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Experimentation"
+      ]
+    },
+    {
+      "id": "s-fatima-ali",
+      "first_name": "Fatima",
+      "last_name": "Ali",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Statistics",
+      "background": "Academic projects in statistics",
+      "background_field": "Education",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to translate statistical research into healthcare decisions",
+      "networking_objectives": "Exchange perspectives on how to translate statistical research into healthcare decisions and identify practical next steps.",
+      "languages": [
+        "Arabic",
+        "English"
+      ],
+      "preferred_language": "Arabic",
+      "prefer_same_language": true,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#4A5A86",
+      "specialties": []
+    },
+    {
+      "id": "s-rafael-costa",
+      "first_name": "Rafael",
+      "last_name": "Costa",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Economics",
+      "background": "4 years of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Finance"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How economic forecasts influence credit risk decisions",
+      "networking_objectives": "Exchange perspectives on how economic forecasts influence credit risk decisions and identify practical next steps.",
+      "languages": [
+        "Portuguese",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "Financial Analytics",
+        "Risk Management"
+      ]
+    },
+    {
+      "id": "s-chloe-martin",
+      "first_name": "Chloe",
+      "last_name": "Martin",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "Finance",
+      "background": "5 years of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Finance"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How venture investors assess early-stage companies",
+      "networking_objectives": "Exchange perspectives on how venture investors assess early-stage companies and identify practical next steps.",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#3B6B5A",
+      "specialties": [
+        "Entrepreneurship"
+      ]
+    },
+    {
+      "id": "s-alejandro-ruiz",
+      "first_name": "Alejandro",
+      "last_name": "Ruiz",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "Financial Engineering",
+      "background": "1 year of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Finance",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How machine learning is used in credit risk modeling",
+      "networking_objectives": "Exchange perspectives on how machine learning is used in credit risk modeling and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "Spanish",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Machine Learning",
+        "Financial Analytics",
+        "Risk Management"
+      ]
+    },
+    {
+      "id": "s-zain-ahmed",
+      "first_name": "Zain",
+      "last_name": "Ahmed",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "International Finance",
+      "background": "Academic projects in international finance",
+      "background_field": "Finance",
+      "interests": [
+        "Finance"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How to navigate cross-border regulatory careers",
+      "networking_objectives": "Exchange perspectives on how to navigate cross-border regulatory careers and identify practical next steps.",
+      "languages": [
+        "Arabic",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Regulatory Affairs"
+      ]
+    },
+    {
+      "id": "s-natalia-petrova",
+      "first_name": "Natalia",
+      "last_name": "Petrova",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Applied Economics",
+      "background": "3 years of experience in education",
+      "background_field": "Education",
+      "interests": [
+        "Consulting"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How to evaluate the impact of public programs",
+      "networking_objectives": "Exchange perspectives on how to evaluate the impact of public programs and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#4A5A86",
+      "specialties": [
+        "International Development"
+      ]
+    },
+    {
+      "id": "s-linh-nguyen",
+      "first_name": "Linh",
+      "last_name": "Nguyen",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Artificial Intelligence",
+      "background": "4 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to build reliable machine learning pipelines",
+      "networking_objectives": "Exchange perspectives on how to build reliable machine learning pipelines and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": true,
+      "availability_days": [
+        0,
+        6
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "Machine Learning"
+      ]
+    },
+    {
+      "id": "s-oliver-wilson",
+      "first_name": "Oliver",
+      "last_name": "Wilson",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Computer Science",
+      "background": "5 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How to move from software development into data engineering",
+      "networking_objectives": "Exchange perspectives on how to move from software development into data engineering and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#3B6B5A",
+      "specialties": [
+        "Digital Transformation",
+        "International Development"
+      ]
+    },
+    {
+      "id": "s-saanvi-patel",
+      "first_name": "Saanvi",
+      "last_name": "Patel",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "Information Technology",
+      "background": "Academic projects in information technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How cloud platforms support enterprise data teams",
+      "networking_objectives": "Exchange perspectives on how cloud platforms support enterprise data teams and identify practical next steps.",
+      "languages": [
+        "Hindi",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "s-minjun-choi",
+      "first_name": "Minjun",
+      "last_name": "Choi",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "Machine Learning",
+      "background": "2 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How to prepare for applied ML interviews",
+      "networking_objectives": "Exchange perspectives on how to prepare for applied ML interviews and identify practical next steps.",
+      "languages": [
+        "Korean",
+        "English"
+      ],
+      "preferred_language": "Korean",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Machine Learning"
+      ]
+    },
+    {
+      "id": "s-laura-gomez",
+      "first_name": "Laura",
+      "last_name": "Gómez",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "Technology Management",
+      "background": "3 years of experience in consulting",
+      "background_field": "Consulting",
+      "interests": [
+        "Product Management"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How product managers balance customer needs and engineering constraints",
+      "networking_objectives": "Exchange perspectives on how product managers balance customer needs and engineering constraints and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#4A5A86",
+      "specialties": [
+        "Customer Experience",
+        "Product Strategy"
+      ]
+    },
+    {
+      "id": "s-samuel-mensah",
+      "first_name": "Samuel",
+      "last_name": "Mensah",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Cybersecurity",
+      "background": "4 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Technology"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How responsible AI governance intersects with security controls",
+      "networking_objectives": "Exchange perspectives on how responsible AI governance intersects with security controls and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "s-emma-laurent",
+      "first_name": "Emma",
+      "last_name": "Laurent",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "International Business",
+      "background": "Academic projects in international business",
+      "background_field": "Marketing",
+      "interests": [
+        "Consulting",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to enter international advisory roles",
+      "networking_objectives": "Exchange perspectives on how to enter international advisory roles and identify practical next steps.",
+      "languages": [
+        "French",
+        "English"
+      ],
+      "preferred_language": "French",
+      "prefer_same_language": true,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#3B6B5A",
+      "specialties": []
+    },
+    {
+      "id": "s-nicolas-silva",
+      "first_name": "Nicolás",
+      "last_name": "Silva",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Management Consulting",
+      "background": "1 year of experience in finance",
+      "background_field": "Finance",
+      "interests": [
+        "Consulting"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How to structure case interviews and move into consulting",
+      "networking_objectives": "Exchange perspectives on how to structure case interviews and move into consulting and identify practical next steps.",
+      "languages": [
+        "Spanish",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#6850C9",
+      "specialties": []
+    },
+    {
+      "id": "s-leila-haddad",
+      "first_name": "Leila",
+      "last_name": "Haddad",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "Public Policy",
+      "background": "2 years of experience in education",
+      "background_field": "Education",
+      "interests": [
+        "Other industries"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How development organizations evaluate policy outcomes",
+      "networking_objectives": "Exchange perspectives on how development organizations evaluate policy outcomes and identify practical next steps.",
+      "languages": [
+        "Arabic",
+        "French",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "International Development"
+      ]
+    },
+    {
+      "id": "s-benjamin-clark",
+      "first_name": "Benjamin",
+      "last_name": "Clark",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "MBA Strategy",
+      "background": "3 years of experience in consulting",
+      "background_field": "Consulting",
+      "interests": [
+        "Consulting",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How to evaluate a market entry decision",
+      "networking_objectives": "Exchange perspectives on how to evaluate a market entry decision and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": false,
+      "availability_days": [
+        0,
+        6
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#4A5A86",
+      "specialties": []
+    },
+    {
+      "id": "s-thandi-mokoena",
+      "first_name": "Thandi",
+      "last_name": "Mokoena",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "Organizational Management",
+      "background": "Academic projects in organizational management",
+      "background_field": "Other industries",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How employee data informs organizational decisions",
+      "networking_objectives": "Exchange perspectives on how employee data informs organizational decisions and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "People Analytics"
+      ]
+    },
+    {
+      "id": "s-adrian-fischer",
+      "first_name": "Adrian",
+      "last_name": "Fischer",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Product Management",
+      "background": "5 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Product Management"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How to prioritize features using customer evidence",
+      "networking_objectives": "Exchange perspectives on how to prioritize features using customer evidence and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#3B6B5A",
+      "specialties": [
+        "Customer Experience",
+        "Product Strategy"
+      ]
+    },
+    {
+      "id": "s-gabriela-lima",
+      "first_name": "Gabriela",
+      "last_name": "Lima",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Entrepreneurship",
+      "background": "1 year of experience in marketing",
+      "background_field": "Marketing",
+      "interests": [
+        "Product Management",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to validate a startup idea before fundraising",
+      "networking_objectives": "Exchange perspectives on how to validate a startup idea before fundraising and identify practical next steps.",
+      "languages": [
+        "Portuguese",
+        "English"
+      ],
+      "preferred_language": "Portuguese",
+      "prefer_same_language": true,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Entrepreneurship"
+      ]
+    },
+    {
+      "id": "s-noah-williams",
+      "first_name": "Noah",
+      "last_name": "Williams",
+      "university": "Georgetown University",
+      "level": "Master's",
+      "field_of_study": "Innovation Management",
+      "background": "2 years of experience in technology",
+      "background_field": "Technology",
+      "interests": [
+        "Product Management"
+      ],
+      "goals": [
+        "Understand the U.S. job market",
+        "Improve professional communication"
+      ],
+      "wants_to_learn": "How founders find early customers for AI products",
+      "networking_objectives": "Exchange perspectives on how founders find early customers for AI products and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#29223E",
+      "specialties": [
+        "Entrepreneurship"
+      ]
+    },
+    {
+      "id": "s-nicha-srisuk",
+      "first_name": "Nicha",
+      "last_name": "Srisuk",
+      "university": "University of Maryland",
+      "level": "Master's",
+      "field_of_study": "Digital Business",
+      "background": "Academic projects in digital business",
+      "background_field": "Marketing",
+      "interests": [
+        "Technology"
+      ],
+      "goals": [
+        "Learn about an industry",
+        "Build meaningful connections"
+      ],
+      "wants_to_learn": "How digital businesses measure customer acquisition efficiency",
+      "networking_objectives": "Exchange perspectives on how digital businesses measure customer acquisition efficiency and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        1,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#4A5A86",
+      "specialties": [
+        "Growth Marketing",
+        "Digital Transformation"
+      ]
+    },
+    {
+      "id": "s-maya-desai",
+      "first_name": "Maya",
+      "last_name": "Desai",
+      "university": "American University",
+      "level": "Master's",
+      "field_of_study": "Sustainability Management",
+      "background": "4 years of experience in consulting",
+      "background_field": "Consulting",
+      "interests": [
+        "Consulting",
+        "Data Analytics"
+      ],
+      "goals": [
+        "Improve professional communication",
+        "Explore career transitions"
+      ],
+      "wants_to_learn": "How to quantify environmental performance for ESG reports",
+      "networking_objectives": "Exchange perspectives on how to quantify environmental performance for ESG reports and identify practical next steps.",
+      "languages": [
+        "Hindi",
+        "English"
+      ],
+      "preferred_language": "Hindi",
+      "prefer_same_language": false,
+      "availability_days": [
+        2,
+        5
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#B45F7A",
+      "specialties": [
+        "ESG and Sustainability"
+      ]
+    },
+    {
+      "id": "s-ana-martins",
+      "first_name": "Ana",
+      "last_name": "Martins",
+      "university": "New York University",
+      "level": "Master's",
+      "field_of_study": "International Development",
+      "background": "5 years of experience in education",
+      "background_field": "Education",
+      "interests": [
+        "Other industries"
+      ],
+      "goals": [
+        "Build meaningful connections",
+        "Explore career paths"
+      ],
+      "wants_to_learn": "How to design monitoring frameworks for development projects",
+      "networking_objectives": "Exchange perspectives on how to design monitoring frameworks for development projects and identify practical next steps.",
+      "languages": [
+        "Portuguese",
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        3,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "phone",
+      "avatar_color": "#3B6B5A",
+      "specialties": [
+        "International Development"
+      ]
+    },
+    {
+      "id": "s-josephine-miller",
+      "first_name": "Josephine",
+      "last_name": "Miller",
+      "university": "Columbia University",
+      "level": "Master's",
+      "field_of_study": "Healthcare Management",
+      "background": "1 year of experience in healthcare",
+      "background_field": "Healthcare",
+      "interests": [
+        "Other industries"
+      ],
+      "goals": [
+        "Explore career transitions",
+        "Understand the U.S. job market"
+      ],
+      "wants_to_learn": "How hospital teams use operational dashboards",
+      "networking_objectives": "Exchange perspectives on how hospital teams use operational dashboards and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "",
+      "prefer_same_language": false,
+      "availability_days": [
+        4,
+        5
+      ],
+      "time_windows": [
+        "morning",
+        "afternoon"
+      ],
+      "meeting_format": "in-person",
+      "avatar_color": "#6850C9",
+      "specialties": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "id": "s-alex-morgan",
+      "first_name": "Alex",
+      "last_name": "Morgan",
+      "university": "George Washington University",
+      "level": "Master's",
+      "field_of_study": "Applied Mathematics",
+      "background": "Academic projects in applied mathematics",
+      "background_field": "Education",
+      "interests": [
+        "Data Analytics"
+      ],
+      "goals": [
+        "Explore career paths",
+        "Learn about an industry"
+      ],
+      "wants_to_learn": "How to apply mathematical models to scientific research outside business",
+      "networking_objectives": "Exchange perspectives on how to apply mathematical models to scientific research outside business and identify practical next steps.",
+      "languages": [
+        "English"
+      ],
+      "preferred_language": "English",
+      "prefer_same_language": true,
+      "availability_days": [
+        0,
+        6
+      ],
+      "time_windows": [
+        "evening"
+      ],
+      "meeting_format": "video",
+      "avatar_color": "#29223E",
+      "specialties": []
+    }
+  ],
+  "requests": [
+    {
+      "id": "r-seed-1",
+      "student_id": "s-mateo",
+      "pro_id": "p-sarah",
+      "hours_ago": 5
+    },
+    {
+      "id": "r-seed-2",
+      "student_id": "s-mateo",
+      "pro_id": "p-carolina",
+      "hours_ago": 9
+    },
+    {
+      "id": "r-seed-3",
+      "student_id": "s-mei",
+      "pro_id": "p-lucia",
+      "hours_ago": 20
+    },
+    {
+      "id": "r-seed-4",
+      "student_id": "s-arjun",
+      "pro_id": "p-rahul",
+      "hours_ago": 30
+    }
+  ]
 }

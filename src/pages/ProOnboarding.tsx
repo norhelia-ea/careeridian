@@ -1,7 +1,7 @@
 // Dedicated professional registration + onboarding. Creates a NEW professional record only at the final step.
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
-import { Card, DayPicker, Field, OnboardShell, TagInput, TimePicker, toggle } from "../components/forms";
+import { Card, DayPicker, Field, OnboardShell, SpecialtiesInput, TagInput, TimePicker, toggle } from "../components/forms";
 import { LanguagePrefs } from "../components/LanguagePrefs";
 import { BACKGROUND_FIELDS, INTERESTS } from "../data/vocab";
 import { useStore } from "../state/store";
@@ -10,7 +10,7 @@ import { FIELD_ICON } from "./Onboarding";
 
 const EMPTY: ProInput = {
   firstName: "", lastName: "", title: "", industry: "", field: "", years: 0, background: "", bio: "", expertise: [], canHelp: [], interestedIn: "", interests: [],
-  transitionFrom: [], networkingObjectives: "", languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], times: [], monthlyCapacity: 3, price: 0,
+  transitionFrom: [], networkingObjectives: "", specialties: [], languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], times: [], monthlyCapacity: 3, price: 0,
 };
 const TITLES = ["Tell us about your work.", "Your story and expertise.", "Who would you like to meet?", "Languages you can talk in.", "Your time, your terms."];
 const SUBS = ["Students will see this on your profile.", "What shaped your path, and what you know well.", "Pick what you can help with and who you’d enjoy talking to.", "Choose how you’d like conversations to go.", "You decide when you’re open and how many conversations you take."];
@@ -84,6 +84,7 @@ export default function ProOnboarding() {
       )}
       {step === 2 && (
         <div className="space-y-5">
+          <SpecialtiesInput value={f.specialties} onChange={(v) => set({ specialties: v })} />
           <TagInput label="Topics you can help with" value={f.canHelp} onChange={(v) => set({ canHelp: v })} placeholder="e.g. Career transitions, Interview prep" />
           <div>
             <p className="text-sm font-semibold">Which student interests would you like to meet?</p>

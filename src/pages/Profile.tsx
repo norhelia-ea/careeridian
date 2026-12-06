@@ -1,7 +1,8 @@
 import { Bookmark, Save } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Avatar, portraitUrl } from "../components/Avatar";
-import { Card, Field, StudentAvailability, TagInput, toggle } from "../components/forms";
+import { Avatar } from "../components/Avatar";
+import { Card, Field, SpecialtiesInput, StudentAvailability, TagInput, toggle } from "../components/forms";
+import { PhotoManager } from "../components/PhotoManager";
 import { LanguagePrefs } from "../components/LanguagePrefs";
 import { priceLabel } from "../components/ProfileCard";
 import { Empty, OriginTag, PageTitle } from "../components/Shell";
@@ -86,7 +87,9 @@ export function Profile() {
             <div className="mt-1"><OriginTag synthetic={!!mine?.synthetic} className="!bg-cloud" /></div>
           </div>
         </div>
-        <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Profile id: <code className="break-all">{me.id}</code>. To add a portrait, save a JPG as <code>{portraitUrl(me.id).replace("%2F", "/")}</code> in the app’s <code>public</code> folder. It is matched by this id, so it only ever belongs to this profile.{mine?.synthetic ? " This is a synthetic demo profile." : ""}</p>
+        {mine?.synthetic
+          ? <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Profile id: <code className="break-all">{me.id}</code>. This is a synthetic demo profile; its portrait is the supplied image <code>public/portraits/{me.id}.jpg</code>.</p>
+          : <PhotoManager />}
 
         {isStudent ? (<>
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
@@ -97,6 +100,7 @@ export function Profile() {
           <div><p className="text-sm font-semibold">Industry interests</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
           {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
           {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
+          <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} />
           <StudentAvailability days={arr<number>("availabilityDays")} windows={arr<string>("timeWindows")} format={str("meetingFormat")} onChange={(p) => set(p)} />
         </>) : (<>
@@ -114,6 +118,7 @@ export function Profile() {
           <div><p className="text-sm font-semibold">I moved into my field from</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={arr<string>("transitionFrom").includes(b)} onClick={() => set({ transitionFrom: toggle(arr<string>("transitionFrom"), b) })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
           {text("interestedIn", "Who I’d enjoy meeting", { rows: 2, max: 300 })}
           {text("networkingObjectives", "My networking objectives", { rows: 2, max: 500 })}
+          <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} variant="professional" />
           <p className="text-xs text-muted">Open days, time slots, monthly capacity and price are under Availability.</p>
         </>)}

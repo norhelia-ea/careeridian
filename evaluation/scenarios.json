@@ -1,0 +1,792 @@
+{
+  "status": "PROVISIONAL: not reviewed by an independent human",
+  "scale": {
+    "3": "strong direct fit",
+    "2": "clear partial/complementary fit",
+    "1": "weak/incidental",
+    "0": "not relevant"
+  },
+  "relevant_threshold": 2,
+  "population": "backend/seed_data.json (synthetic only; no registered users)",
+  "scenarios": [
+    {
+      "scenario_id": "E01",
+      "category": "direct_professional_alignment",
+      "direction": "student_to_professional",
+      "query_id": "s-mei",
+      "rationale": "Wants attribution/marketing measurement; one professional lists exactly that.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 3,
+          "evidence": "can_help: 'Attribution and measurement', 'Marketing analytics'; field Marketing; student interests Marketing"
+        },
+        {
+          "candidate_id": "p-olivia-bennett",
+          "relevance": 2,
+          "evidence": "can_help: 'Acquisition economics', 'Growth experiments' (measurement of marketing spend)"
+        },
+        {
+          "candidate_id": "p-aisha-robinson",
+          "relevance": 2,
+          "evidence": "Marketing; can_help 'Customer research', 'Survey design' (measurement adjacent)"
+        },
+        {
+          "candidate_id": "p-james-mitchell",
+          "relevance": 1,
+          "evidence": "Marketing strategy, brand: shares field but not measurement"
+        },
+        {
+          "candidate_id": "p-david",
+          "relevance": 1,
+          "evidence": "A/B testing is measurement but in product, not marketing"
+        },
+        {
+          "candidate_id": "p-marcus-reed",
+          "relevance": 0,
+          "evidence": "Venture capital: no marketing or measurement content"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E02",
+      "category": "semantic_alignment_different_wording",
+      "direction": "student_to_professional",
+      "query_id": "s-valentina-cruz",
+      "rationale": "'Incremental sales from paid media' never appears in profiles; matches 'attribution', 'acquisition economics', 'experiments' semantically.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 3,
+          "evidence": "'Attribution and measurement' is the same problem in different words"
+        },
+        {
+          "candidate_id": "p-olivia-bennett",
+          "relevance": 3,
+          "evidence": "'Acquisition economics', 'Conversion optimization', 'Growth experiments' = paid-media effectiveness"
+        },
+        {
+          "candidate_id": "p-david",
+          "relevance": 2,
+          "evidence": "'A/B testing' is the incrementality method"
+        },
+        {
+          "candidate_id": "p-aisha-robinson",
+          "relevance": 1,
+          "evidence": "Customer research, not sales measurement"
+        },
+        {
+          "candidate_id": "p-rahul",
+          "relevance": 0,
+          "evidence": "Consulting recruiting: unrelated"
+        },
+        {
+          "candidate_id": "p-andres",
+          "relevance": 0,
+          "evidence": "Compliance careers: unrelated"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E03",
+      "category": "career_transition",
+      "direction": "student_to_professional",
+      "query_id": "s-diego-vargas",
+      "rationale": "Finance/accounting background moving into dashboards: wants people who made the same move.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-javier",
+          "relevance": 3,
+          "evidence": "'Power BI', 'Careers in BI'; transition_from Finance; bio 'moved from finance into business intelligence'"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 3,
+          "evidence": "transition_from Finance; can_help 'Industry transitions', 'Business Intelligence'"
+        },
+        {
+          "candidate_id": "p-carolina",
+          "relevance": 2,
+          "evidence": "transition_from Finance; 'Moving from risk to analytics' (analytics, not dashboards)"
+        },
+        {
+          "candidate_id": "p-emily",
+          "relevance": 1,
+          "evidence": "Analyst job help, healthcare; no finance transition"
+        },
+        {
+          "candidate_id": "p-rahul",
+          "relevance": 0,
+          "evidence": "Consulting recruiting"
+        },
+        {
+          "candidate_id": "p-marcus-reed",
+          "relevance": 0,
+          "evidence": "Venture capital"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E04",
+      "category": "complementary_expertise",
+      "direction": "student_to_professional",
+      "query_id": "s-oliver-wilson",
+      "rationale": "Software developer wants to move into data engineering; the useful mentor has the complementary path.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-priya",
+          "relevance": 3,
+          "evidence": "can_help 'Data engineering', 'Moving from software to data'; industry Cloud Software"
+        },
+        {
+          "candidate_id": "p-wei",
+          "relevance": 2,
+          "evidence": "'Python for data science', Technology field; ML rather than data engineering"
+        },
+        {
+          "candidate_id": "p-david",
+          "relevance": 1,
+          "evidence": "Technology/analytics but product analytics focus"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 1,
+          "evidence": "Analytics careers; not engineering"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 0,
+          "evidence": "Marketing analytics"
+        },
+        {
+          "candidate_id": "p-andres",
+          "relevance": 0,
+          "evidence": "Compliance"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E05",
+      "category": "similar_industry_incompatible_objectives",
+      "direction": "student_to_professional",
+      "query_id": "s-chloe-martin",
+      "rationale": "Both banking-type professionals share the 'Finance' label, but the student wants venture investing.",
+      "note": "Tests that shared category/industry alone is not treated as relevance.",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-marcus-reed",
+          "relevance": 3,
+          "evidence": "'Startup fundraising', 'Investment diligence'; Venture Capital"
+        },
+        {
+          "candidate_id": "p-tom",
+          "relevance": 2,
+          "evidence": "Founder: 'Entrepreneurship'; the fundraising side of early-stage companies"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 1,
+          "evidence": "FinTech data analyst: finance-adjacent only"
+        },
+        {
+          "candidate_id": "p-carolina",
+          "relevance": 0,
+          "evidence": "Same Finance label (banking, credit risk) but objective is not venture"
+        },
+        {
+          "candidate_id": "p-andres",
+          "relevance": 0,
+          "evidence": "Same Finance label (banking compliance) but objective is not venture"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 0,
+          "evidence": "Marketing analytics"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E06",
+      "category": "preferred_language_compatibility",
+      "direction": "student_to_professional",
+      "query_id": "s-hana-lee",
+      "rationale": "Prefers Korean (prefer_same_language true) and wants customer-retention experiments.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-david",
+          "relevance": 3,
+          "evidence": "Speaks Korean; can_help 'A/B testing', 'Product analytics' (retention experiments)"
+        },
+        {
+          "candidate_id": "p-daniel-park",
+          "relevance": 2,
+          "evidence": "Speaks Korean; 'Customer discovery', 'Product positioning'"
+        },
+        {
+          "candidate_id": "p-olivia-bennett",
+          "relevance": 2,
+          "evidence": "'Growth experiments' fits the topic but English only"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 1,
+          "evidence": "Marketing analytics; no Korean"
+        },
+        {
+          "candidate_id": "p-aisha-robinson",
+          "relevance": 1,
+          "evidence": "Customer research; no Korean"
+        },
+        {
+          "candidate_id": "p-wei",
+          "relevance": 0,
+          "evidence": "ML roles: off topic and no Korean"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E07",
+      "category": "preferred_language_unavailable_for_topic",
+      "direction": "student_to_professional",
+      "query_id": "s-gabriela-lima",
+      "rationale": "Prefers Portuguese but the Portuguese speakers are not startup people; tests over-weighting language.",
+      "note": "NOTE: every synthetic profile speaks English, so a literal 'no shared language' case cannot occur in this population. This scenario is the closest honest variant (preferred language not offered by on-topic professionals). A true no-shared-language case needs a new synthetic profile.",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-tom",
+          "relevance": 3,
+          "evidence": "'Entrepreneurship', 'AI products'; founder (English/Spanish)"
+        },
+        {
+          "candidate_id": "p-marcus-reed",
+          "relevance": 2,
+          "evidence": "'Startup fundraising': the stated topic 'validate a startup idea before fundraising'"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 1,
+          "evidence": "Speaks Portuguese; marketing, not startups"
+        },
+        {
+          "candidate_id": "p-gabriel-santos",
+          "relevance": 1,
+          "evidence": "Speaks Portuguese; ESG consulting, not startups"
+        },
+        {
+          "candidate_id": "p-andres",
+          "relevance": 0,
+          "evidence": "Compliance"
+        },
+        {
+          "candidate_id": "p-emily",
+          "relevance": 0,
+          "evidence": "Healthcare analytics"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E08",
+      "category": "availability_conflict",
+      "direction": "student_to_professional",
+      "query_id": "s-ananya-sharma",
+      "rationale": "Only Sun/Sat evenings; all professionals are weekday-only. Topical relevance is judged separately from bookability.",
+      "note": "Bookability is computed from availability_days (no student/professional day overlap) and reported as a separate metric.",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-wei",
+          "relevance": 3,
+          "evidence": "'Machine learning roles', 'Data science interviews': model explanation fits"
+        },
+        {
+          "candidate_id": "p-david",
+          "relevance": 2,
+          "evidence": "'Product analytics'; communicates metrics to stakeholders"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 2,
+          "evidence": "'Analytics careers', 'Business Intelligence' (communicating results)"
+        },
+        {
+          "candidate_id": "p-priya",
+          "relevance": 1,
+          "evidence": "Data engineering"
+        },
+        {
+          "candidate_id": "p-rahul",
+          "relevance": 1,
+          "evidence": "Business analyst roles"
+        },
+        {
+          "candidate_id": "p-andres",
+          "relevance": 0,
+          "evidence": "Compliance"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E09",
+      "category": "broad_ambiguous_goals",
+      "direction": "student_to_professional",
+      "query_id": "s-alex-morgan",
+      "rationale": "Applied math, 'explore career paths', explicitly wants non-business scientific work; little to anchor on.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-wei",
+          "relevance": 2,
+          "evidence": "ML/data science uses applied math"
+        },
+        {
+          "candidate_id": "p-emily",
+          "relevance": 2,
+          "evidence": "Healthcare analytics: closest to scientific research"
+        },
+        {
+          "candidate_id": "p-nadia-hassan",
+          "relevance": 1,
+          "evidence": "Impact evaluation uses quantitative models outside business"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 1,
+          "evidence": "Analytics careers: generic"
+        },
+        {
+          "candidate_id": "p-tom",
+          "relevance": 0,
+          "evidence": "Founder/startups"
+        },
+        {
+          "candidate_id": "p-james-mitchell",
+          "relevance": 0,
+          "evidence": "Brand marketing"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E10",
+      "category": "sparse_profile_information",
+      "direction": "student_to_professional",
+      "query_id": "s-ethan-brooks",
+      "rationale": "Only one interest, one sentence of need, 'Academic projects' as background.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-emily",
+          "relevance": 3,
+          "evidence": "'First analyst job', 'SQL and Python'"
+        },
+        {
+          "candidate_id": "p-david",
+          "relevance": 2,
+          "evidence": "'Analytics interviews'"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 2,
+          "evidence": "'Analytics careers' for early-career analysts"
+        },
+        {
+          "candidate_id": "p-wei",
+          "relevance": 1,
+          "evidence": "'Data science interviews' (not SQL analyst)"
+        },
+        {
+          "candidate_id": "p-rahul",
+          "relevance": 1,
+          "evidence": "'Business analyst roles'"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 0,
+          "evidence": "Marketing analytics"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E11",
+      "category": "ai_marketing_consumer_insights",
+      "direction": "student_to_professional",
+      "query_id": "s-sofia-bennett",
+      "rationale": "Generative AI for customer segmentation and positioning.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-james-mitchell",
+          "relevance": 3,
+          "evidence": "'AI adoption', 'Brand positioning'; specialties AI Marketing, Consumer Insights"
+        },
+        {
+          "candidate_id": "p-aisha-robinson",
+          "relevance": 3,
+          "evidence": "'Segmentation', 'Customer research'; specialty Customer Segmentation"
+        },
+        {
+          "candidate_id": "p-daniel-park",
+          "relevance": 2,
+          "evidence": "'Product positioning', 'Go-to-market strategy'"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 2,
+          "evidence": "Marketing analytics; consumer insights specialty"
+        },
+        {
+          "candidate_id": "p-elena-rossi",
+          "relevance": 1,
+          "evidence": "Global brand strategy; positioning but not AI/segmentation"
+        },
+        {
+          "candidate_id": "p-tom",
+          "relevance": 1,
+          "evidence": "'AI products' but not marketing"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E12",
+      "category": "ai_marketing_consumer_insights",
+      "direction": "professional_to_student",
+      "query_id": "p-james-mitchell",
+      "rationale": "Professional side of the same theme: which students want brand/consumer/AI-marketing conversations.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-sofia-bennett",
+          "relevance": 3,
+          "evidence": "wants_to_learn: generative AI for segmentation and positioning"
+        },
+        {
+          "candidate_id": "s-lucas-moreau",
+          "relevance": 2,
+          "evidence": "'qualitative interviews inform brand positioning'"
+        },
+        {
+          "candidate_id": "s-camila-torres",
+          "relevance": 2,
+          "evidence": "'global brands adapt messaging'"
+        },
+        {
+          "candidate_id": "s-daniel-rivera",
+          "relevance": 2,
+          "evidence": "'which customer segments to prioritize'"
+        },
+        {
+          "candidate_id": "s-valentina-cruz",
+          "relevance": 1,
+          "evidence": "Paid media measurement: marketing but not brand/AI"
+        },
+        {
+          "candidate_id": "s-josephine-miller",
+          "relevance": 0,
+          "evidence": "Hospital dashboards"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E13",
+      "category": "international_career_exploration",
+      "direction": "student_to_professional",
+      "query_id": "s-emma-laurent",
+      "rationale": "International advisory roles, French preferred (same-language true).",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-gabriel-santos",
+          "relevance": 2,
+          "evidence": "Advisory/consulting; ESG; Portuguese/Spanish (no French)"
+        },
+        {
+          "candidate_id": "p-rahul",
+          "relevance": 2,
+          "evidence": "'Consulting recruiting', 'Case interviews'"
+        },
+        {
+          "candidate_id": "p-elena-rossi",
+          "relevance": 2,
+          "evidence": "Speaks French; global brand strategy: international, not advisory"
+        },
+        {
+          "candidate_id": "p-nadia-hassan",
+          "relevance": 2,
+          "evidence": "Speaks French; international development career"
+        },
+        {
+          "candidate_id": "p-lucia",
+          "relevance": 2,
+          "evidence": "'Building an international career'"
+        },
+        {
+          "candidate_id": "p-tom",
+          "relevance": 1,
+          "evidence": "'Networking as an international founder'"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E14",
+      "category": "international_career_exploration",
+      "direction": "professional_to_student",
+      "query_id": "p-nadia-hassan",
+      "rationale": "International development professional: students exploring development and policy careers.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-ana-martins",
+          "relevance": 3,
+          "evidence": "International Development; monitoring frameworks"
+        },
+        {
+          "candidate_id": "s-leila-haddad",
+          "relevance": 3,
+          "evidence": "Public policy; development outcomes; speaks Arabic and French"
+        },
+        {
+          "candidate_id": "s-natalia-petrova",
+          "relevance": 3,
+          "evidence": "'evaluate the impact of public programs'"
+        },
+        {
+          "candidate_id": "s-zain-ahmed",
+          "relevance": 1,
+          "evidence": "Cross-border regulatory careers: international but finance"
+        },
+        {
+          "candidate_id": "s-emma-laurent",
+          "relevance": 1,
+          "evidence": "International advisory roles; speaks French"
+        },
+        {
+          "candidate_id": "s-alex-morgan",
+          "relevance": 0,
+          "evidence": "Math outside business"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E15",
+      "category": "career_transitions",
+      "direction": "professional_to_student",
+      "query_id": "p-carolina",
+      "rationale": "Risk-to-analytics transition mentor (Spanish, English): students from finance moving to data.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-alejandro-ruiz",
+          "relevance": 3,
+          "evidence": "ML in credit risk; Spanish preferred; finance background"
+        },
+        {
+          "candidate_id": "s-rafael-costa",
+          "relevance": 2,
+          "evidence": "Economic forecasts and credit risk decisions"
+        },
+        {
+          "candidate_id": "s-mateo",
+          "relevance": 2,
+          "evidence": "Finance vs analytics roles; Spanish same-language"
+        },
+        {
+          "candidate_id": "s-isabella-chen",
+          "relevance": 2,
+          "evidence": "Financial reporting to predictive decisions"
+        },
+        {
+          "candidate_id": "s-diego-vargas",
+          "relevance": 2,
+          "evidence": "Accounting into dashboards; Spanish"
+        },
+        {
+          "candidate_id": "s-valentina-cruz",
+          "relevance": 0,
+          "evidence": "Paid media"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E16",
+      "category": "direct_professional_alignment",
+      "direction": "professional_to_student",
+      "query_id": "p-rahul",
+      "rationale": "Consulting recruiting and case interviews.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-nicolas-silva",
+          "relevance": 3,
+          "evidence": "'structure case interviews and move into consulting'"
+        },
+        {
+          "candidate_id": "s-arjun",
+          "relevance": 3,
+          "evidence": "'get ready for consulting recruiting in the U.S.'"
+        },
+        {
+          "candidate_id": "s-benjamin-clark",
+          "relevance": 2,
+          "evidence": "MBA Strategy; market entry decisions"
+        },
+        {
+          "candidate_id": "s-emma-laurent",
+          "relevance": 2,
+          "evidence": "International advisory roles"
+        },
+        {
+          "candidate_id": "s-maya-desai",
+          "relevance": 1,
+          "evidence": "Consulting interest, ESG focus"
+        },
+        {
+          "candidate_id": "s-mateo",
+          "relevance": 0,
+          "evidence": "Finance/analytics comparison"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E17",
+      "category": "complementary_expertise",
+      "direction": "professional_to_student",
+      "query_id": "p-priya",
+      "rationale": "Data engineering mentor.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-oliver-wilson",
+          "relevance": 3,
+          "evidence": "'move from software development into data engineering'"
+        },
+        {
+          "candidate_id": "s-saanvi-patel",
+          "relevance": 3,
+          "evidence": "'cloud platforms support enterprise data teams'"
+        },
+        {
+          "candidate_id": "s-linh-nguyen",
+          "relevance": 2,
+          "evidence": "'reliable machine learning pipelines'"
+        },
+        {
+          "candidate_id": "s-minjun-choi",
+          "relevance": 1,
+          "evidence": "ML interviews"
+        },
+        {
+          "candidate_id": "s-ananya-sharma",
+          "relevance": 1,
+          "evidence": "Model explanation"
+        },
+        {
+          "candidate_id": "s-valentina-cruz",
+          "relevance": 0,
+          "evidence": "Paid media"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E18",
+      "category": "low_relevance_candidates",
+      "direction": "professional_to_student",
+      "query_id": "p-tom",
+      "rationale": "Founder of an AI startup: most students are unrelated; tests that weak candidates are not over-ranked.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "s-noah-williams",
+          "relevance": 3,
+          "evidence": "'founders find early customers for AI products'"
+        },
+        {
+          "candidate_id": "s-gabriela-lima",
+          "relevance": 3,
+          "evidence": "'validate a startup idea before fundraising'"
+        },
+        {
+          "candidate_id": "s-adrian-fischer",
+          "relevance": 1,
+          "evidence": "Product management; feature prioritisation"
+        },
+        {
+          "candidate_id": "s-josephine-miller",
+          "relevance": 0,
+          "evidence": "Hospital dashboards"
+        },
+        {
+          "candidate_id": "s-leila-haddad",
+          "relevance": 0,
+          "evidence": "Public policy"
+        },
+        {
+          "candidate_id": "s-thandi-mokoena",
+          "relevance": 0,
+          "evidence": "Organizational data"
+        }
+      ]
+    },
+    {
+      "scenario_id": "E19",
+      "category": "low_relevance_candidates",
+      "direction": "student_to_professional",
+      "query_id": "s-josephine-miller",
+      "rationale": "Healthcare operations dashboards: only two professionals fit; the rest are distractors.",
+      "note": "",
+      "judgments_status": "provisional",
+      "judgments": [
+        {
+          "candidate_id": "p-emily",
+          "relevance": 3,
+          "evidence": "'Healthcare analytics'; Healthcare industry"
+        },
+        {
+          "candidate_id": "p-javier",
+          "relevance": 2,
+          "evidence": "'Power BI' dashboards"
+        },
+        {
+          "candidate_id": "p-sarah",
+          "relevance": 1,
+          "evidence": "Business Intelligence"
+        },
+        {
+          "candidate_id": "p-marcus-reed",
+          "relevance": 0,
+          "evidence": "Venture capital"
+        },
+        {
+          "candidate_id": "p-gabriel-santos",
+          "relevance": 0,
+          "evidence": "ESG consulting"
+        },
+        {
+          "candidate_id": "p-elena-rossi",
+          "relevance": 0,
+          "evidence": "Global brand strategy"
+        }
+      ]
+    }
+  ]
+}

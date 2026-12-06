@@ -22,6 +22,22 @@ export interface MatchingProvider {
   explainForProfessional(student: Student, pro: Professional): Explanation;
 }
 
+/**
+ * Structured, label-free input a FUTURE model-backed provider would receive for one candidate. `specialties` is included here (and shown in the UI)
+ * but is deliberately NOT used by the local baseline/enhanced scoring, so their results stay reproducible. Never add evaluation labels here.
+ */
+export interface ProviderProfile {
+  id: string; role: "student" | "professional";
+  interests: string[]; specialties: string[]; languages: string[]; preferredLanguage: string; availabilityDays: number[];
+  text: Record<string, string>; // free text fields (wantsToLearn / canHelp / background / networkingObjectives ...)
+}
+export function toProviderProfile(p: Student | Professional): ProviderProfile {
+  const base = { id: p.id, interests: p.interests, specialties: p.specialties, languages: p.languages, preferredLanguage: p.preferredLanguage, availabilityDays: p.availabilityDays };
+  return p.role === "student"
+    ? { ...base, role: "student", text: { goals: p.goals.join("; "), wantsToLearn: p.wantsToLearn, background: p.background, networkingObjectives: p.networkingObjectives } }
+    : { ...base, role: "professional", text: { title: p.title, industry: p.industry, canHelp: p.canHelp.join("; "), expertise: p.expertise.join("; "), bio: p.bio, interestedIn: p.interestedIn, networkingObjectives: p.networkingObjectives } };
+}
+
 const local = (mode: RecMode): MatchingProvider => ({
   id: mode,
   label: mode === "baseline" ? "Baseline (simple filters)" : "Enhanced Rules (simulated)",

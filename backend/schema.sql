@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
   role          TEXT NOT NULL CHECK (role IN ('student','professional')),
   display_name  TEXT NOT NULL,
   is_synthetic  INTEGER NOT NULL DEFAULT 0,
-  created_at    INTEGER NOT NULL
+  created_at    INTEGER NOT NULL,
+  photo_updated_at INTEGER  -- NULL = no uploaded photo (registered users only; monogram fallback)
 );
 
 CREATE TABLE IF NOT EXISTS student_profiles (
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
   goals                TEXT NOT NULL DEFAULT '[]',
   wants_to_learn       TEXT NOT NULL DEFAULT '',
   networking_objectives TEXT NOT NULL DEFAULT '',
+  specialties          TEXT NOT NULL DEFAULT '[]',
   languages            TEXT NOT NULL DEFAULT '[]',
   preferred_language   TEXT NOT NULL DEFAULT '',
   prefer_same_language INTEGER NOT NULL DEFAULT 0,
@@ -48,6 +50,7 @@ CREATE TABLE IF NOT EXISTS professional_profiles (
   interests            TEXT NOT NULL DEFAULT '[]',
   transition_from      TEXT NOT NULL DEFAULT '[]',
   networking_objectives TEXT NOT NULL DEFAULT '',
+  specialties          TEXT NOT NULL DEFAULT '[]',
   languages            TEXT NOT NULL DEFAULT '[]',
   preferred_language   TEXT NOT NULL DEFAULT '',
   prefer_same_language INTEGER NOT NULL DEFAULT 0,

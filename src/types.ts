@@ -1,7 +1,7 @@
 export type Role = "student" | "professional";
 export type RecMode = "baseline" | "enhanced";
 
-export interface AvatarStyle { top: string } // color used by the monogram fallback
+export interface AvatarStyle { top: string; photo?: number } // top = monogram color; photo = upload version for registered users (0/undefined = none) // color used by the monogram fallback
 
 export interface Professional {
   id: string;
@@ -20,6 +20,7 @@ export interface Professional {
   interests: string[]; // types of students / interests they want to connect with
   transitionFrom: string[];
   networkingObjectives: string;
+  specialties: string[]; // optional focus areas (suggested + custom); NOT used by baseline or Enhanced Rules scoring
   languages: string[];
   preferredLanguage: string; // "" = no preference
   preferSameLanguage: boolean;
@@ -45,6 +46,7 @@ export interface Student {
   goals: string[];
   wantsToLearn: string;
   networkingObjectives: string;
+  specialties: string[]; // optional focus areas (suggested + custom); NOT used by baseline or Enhanced Rules scoring
   languages: string[];
   preferredLanguage: string; // language preferred for a first coffee chat; "" = no preference
   preferSameLanguage: boolean;

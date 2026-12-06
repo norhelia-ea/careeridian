@@ -1,7 +1,7 @@
 // Student registration + onboarding. Nothing is saved until the last step; then a NEW student record is created.
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, Briefcase, Check, Compass, Cpu, Globe, GraduationCap, Handshake, Landmark, Layers, Lightbulb, Megaphone, MessagesSquare, PieChart, Route, Users } from "lucide-react";
-import { Card, Field, OnboardShell, StudentAvailability, toggle } from "../components/forms";
+import { Card, Field, OnboardShell, SpecialtiesInput, StudentAvailability, toggle } from "../components/forms";
 import { LanguagePrefs } from "../components/LanguagePrefs";
 import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
 import { useStore } from "../state/store";
@@ -23,7 +23,7 @@ export const FIELD_ICON: Record<string, ReactNode> = {
 
 const EMPTY: StudentInput = {
   firstName: "", lastName: "", university: "", level: "Master’s", fieldOfStudy: "", background: "", backgroundField: "", interests: [], goals: [], wantsToLearn: "",
-  networkingObjectives: "", languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], timeWindows: [], meetingFormat: "",
+  networkingObjectives: "", specialties: [], languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], timeWindows: [], meetingFormat: "",
 };
 const TITLES = ["Let’s get to know you.", "Where are you coming from?", "What brings you here?", "What are you curious about?", "Connect in your comfort zone.", "When can you meet?"];
 const SUBS = ["A little about you goes a long way.", "Your professional background helps people relate to your story.", "Choose what matters most to you.", "Pick the industries you’d like to explore.", "Great conversations start with feeling understood.", "Optional, and you can change it any time."];
@@ -95,14 +95,19 @@ export default function Onboarding() {
           <Field label="Anything else you’d like from networking?" hint="Optional, in your own words"><textarea className="field" rows={2} maxLength={500} value={f.networkingObjectives} onChange={(e) => set({ networkingObjectives: e.target.value })} /></Field>
         </div>
       )}
-      {step === 3 && <div className="grid grid-cols-2 gap-3">{INTERESTS.map((g) => <Card key={g} on={f.interests.includes(g)} onClick={() => set({ interests: toggle(f.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div>}
+      {step === 3 && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-3">{INTERESTS.map((g) => <Card key={g} on={f.interests.includes(g)} onClick={() => set({ interests: toggle(f.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div>
+          <SpecialtiesInput value={f.specialties} onChange={(v) => set({ specialties: v })} />
+        </div>
+      )}
       {step === 4 && <LanguagePrefs value={f} onChange={(p) => set(p)} />}
       {step === 5 && <StudentAvailability days={f.availabilityDays} windows={f.timeWindows} format={f.meetingFormat} onChange={(p) => set(p)} />}
       {step === last && (
         <div className="text-center">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage text-sage-dark"><Check size={32} aria-hidden /></span>
           <p className="mt-4 text-lg font-bold">{f.firstName}, you’re ready.</p>
-          <ul className="mt-4 flex flex-wrap justify-center gap-2"><li className="chip">{f.goals.length} goals</li><li className="chip">{f.interests.length} interests</li><li className="chip">{f.languages.join(" · ")}</li><li className="chip">{f.preferredLanguage ? `First chat in ${f.preferredLanguage}` : "No language preference"}</li></ul>
+          <ul className="mt-4 flex flex-wrap justify-center gap-2"><li className="chip">{f.goals.length} goals</li><li className="chip">{f.interests.length} interests</li>{f.specialties.length > 0 && <li className="chip">{f.specialties.length} specialties</li>}<li className="chip">{f.languages.join(" · ")}</li><li className="chip">{f.preferredLanguage ? `First chat in ${f.preferredLanguage}` : "No language preference"}</li></ul>
           <p className="mt-5 rounded-tile bg-cloud p-3 text-xs text-muted">This creates a new student record in the local database. It will not overwrite any existing profile.</p>
           {err && <p role="alert" className="mt-4 rounded-tile bg-peach/60 p-3 text-sm font-semibold">{err}</p>}
         </div>

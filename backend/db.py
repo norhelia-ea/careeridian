@@ -40,8 +40,27 @@ def jl(s):
     return json.loads(s) if s else []
 
 
+def _columns(con: sqlite3.Connection, table: str) -> set[str]:
+    return {r["name"] for r in con.execute(f"PRAGMA table_info({table})")}
+
+
+def migrate(con: sqlite3.Connection) -> list[str]:
+    """Additive, idempotent migrations for databases created by earlier phases. Never drops or rewrites data."""
+    done: list[str] = []
+    wanted = [
+        ("student_profiles", "specialties", "TEXT NOT NULL DEFAULT '[]'"),
+        ("professional_profiles", "specialties", "TEXT NOT NULL DEFAULT '[]'"),
+        ("users", "photo_updated_at", "INTEGER"),
+    ]
+    for table, col, ddl in wanted:
+        if col not in _columns(con, table):
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+            done.append(f"{table}.{col}")
+    return done
+
+
 def seed_requests(con: sqlite3.Connection) -> None:
-    """Pre-loaded demo requests between SYNTHETIC people only. INSERT OR IGNORE: never overwrites."""
+    """Pre-loaded demo requests between SYNTHETIC people only (used by 'reset activity'). INSERT OR IGNORE: never overwrites."""
     seed = json.loads((HERE / "seed_data.json").read_text(encoding="utf-8"))
     now = now_ms()
     for r in seed["requests"]:
@@ -52,41 +71,21 @@ def seed_requests(con: sqlite3.Connection) -> None:
         )
 
 
-def seed_synthetic(con: sqlite3.Connection) -> None:
-    """Insert the synthetic demo people if missing. Existing rows are never modified."""
-    seed = json.loads((HERE / "seed_data.json").read_text(encoding="utf-8"))
-    now = now_ms()
-    for p in seed["professionals"]:
-        name = f'{p["first_name"]} {p["last_name"]}'
-        con.execute("INSERT OR IGNORE INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,1,?)", (p["id"], "professional", name, now))
-        con.execute(
-            "INSERT OR IGNORE INTO professional_profiles (user_id, first_name, last_name, title, industry, field, years, bio, can_help, interested_in,"
-            " interests, transition_from, languages, preferred_language, prefer_same_language, availability_days, times, monthly_capacity, price, avatar_color)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (p["id"], p["first_name"], p["last_name"], p["title"], p["industry"], p["field"], p["years"], p["bio"], jd(p["can_help"]), p["interested_in"],
-             jd(p["interests"]), jd(p["transition_from"]), jd(p["languages"]), p["preferred_language"], int(p["prefer_same_language"]),
-             jd(p["availability_days"]), jd(p["times"]), p["monthly_capacity"], p["price"], p["avatar_color"]),
-        )
-    for s in seed["students"]:
-        con.execute("INSERT OR IGNORE INTO users (id, role, display_name, is_synthetic, created_at) VALUES (?,?,?,1,?)", (s["id"], "student", s["first_name"], now))
-        con.execute(
-            "INSERT OR IGNORE INTO student_profiles (user_id, first_name, university, level, field_of_study, background, background_field, interests, goals,"
-            " wants_to_learn, languages, preferred_language, prefer_same_language, avatar_color) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (s["id"], s["first_name"], s["university"], s["level"], s["field_of_study"], s["background"], s["background_field"], jd(s["interests"]),
-             jd(s["goals"]), s["wants_to_learn"], jd(s["languages"]), s["preferred_language"], int(s["prefer_same_language"]), s["avatar_color"]),
-        )
-    seed_requests(con)
-
-
 def init_db() -> None:
+    """Create/upgrade the schema, then make sure the bundled synthetic population exists.
+    Fresh install: everything is inserted. Existing database: only MISSING synthetic profiles/requests are inserted (INSERT-only);
+    nothing existing is modified. To refresh existing synthetic profiles use `python -m backend.importer --update` (explicit)."""
+    from .importer import import_dataset, load_dataset
     Path(db_path()).parent.mkdir(parents=True, exist_ok=True)
     con = connect()
     try:
         con.executescript((HERE / "schema.sql").read_text(encoding="utf-8"))
         con.execute("BEGIN IMMEDIATE")
         try:
-            if not con.execute("SELECT 1 FROM users WHERE is_synthetic = 1 LIMIT 1").fetchone():
-                seed_synthetic(con)
+            migrate(con)
+            report = import_dataset(con, load_dataset(), update_existing=False)
+            if report["rejected"]:
+                raise RuntimeError(f"Bundled seed dataset is invalid: {report['rejected'][:3]}")
             con.execute("COMMIT")
         except Exception:
             con.execute("ROLLBACK")
