@@ -1,4 +1,4 @@
-"""SQLite access for Circl. Local, file-based, no external services."""
+"""SQLite access for Careeridian. Local, file-based, no external services."""
 import json
 import os
 import sqlite3
@@ -51,6 +51,9 @@ def migrate(con: sqlite3.Connection) -> list[str]:
         ("student_profiles", "specialties", "TEXT NOT NULL DEFAULT '[]'"),
         ("professional_profiles", "specialties", "TEXT NOT NULL DEFAULT '[]'"),
         ("users", "photo_updated_at", "INTEGER"),
+        ("bookings", "price", "INTEGER"),
+        ("connection_requests", "simulated_response", "INTEGER NOT NULL DEFAULT 0"),
+        ("evaluation_events", "simulated", "INTEGER NOT NULL DEFAULT 0"),
     ]
     for table, col, ddl in wanted:
         if col not in _columns(con, table):

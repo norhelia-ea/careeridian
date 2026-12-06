@@ -1,10 +1,11 @@
-"""Circl. API (FastAPI + SQLite).
+"""Careeridian API (FastAPI + SQLite).
 
 Identity model: LOCAL DEMO IDENTITIES. Registration creates a persistent user record; requests identify the acting
 user with an `X-User-Id` header. There are no passwords or tokens, so this is NOT secure authentication and must not
 be used in production. JSON uses camelCase to match the frontend types.
 """
 import json
+import os
 import re
 import sqlite3
 from datetime import date as _date, datetime, timezone
@@ -39,6 +40,15 @@ SUGGESTED_SPECIALTIES = ["AI Marketing", "Consumer Insights", "Brand Strategy", 
 MODES = ("baseline", "enhanced")
 PALETTE = ["#6850C9", "#29223E", "#4A5A86", "#3B6B5A", "#B45F7A", "#8A5A36"]
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+# Professionals' weekly times are interpreted in this IANA zone (U.S. MVP). Bookings store it, so every viewer sees the same instant.
+SLOT_TZ = "America/New_York"
+# Demo-only tools (simulating replies from SYNTHETIC professionals). Set CIRCL_DEMO_TOOLS=0 to disable them entirely.
+DEMO_TOOLS = os.environ.get("CIRCL_DEMO_TOOLS", "1") != "0"
+
+
+def _now() -> datetime:
+    """Current UTC time. A single seam so tests can fix the clock."""
+    return datetime.now(timezone.utc)
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -46,7 +56,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Circl. API", version="3.0.0-phase2", lifespan=lifespan)
+app = FastAPI(title="Careeridian API", version="3.1.0-phase2.1", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -141,7 +151,7 @@ def _color(uid: str) -> str:
 
 
 def month_start_ms() -> int:
-    n = datetime.now(timezone.utc)
+    n = _now()
     return int(datetime(n.year, n.month, 1, tzinfo=timezone.utc).timestamp() * 1000)
 
 
@@ -360,7 +370,7 @@ def pro_out(r: sqlite3.Row, synthetic: bool = False, photo: int = 0) -> dict:
 
 def request_out(r: sqlite3.Row) -> dict:
     return {"id": r["id"], "studentId": r["student_id"], "proId": r["pro_id"], "initiatedBy": r["initiated_by"], "status": r["status"],
-            "mode": r["mode"], "demoSeed": bool(r["demo_seed"]), "createdAt": r["created_at"], "respondedAt": r["responded_at"]}
+            "mode": r["mode"], "demoSeed": bool(r["demo_seed"]), "simulated": bool(r["simulated_response"]), "createdAt": r["created_at"], "respondedAt": r["responded_at"]}
 
 
 def match_out(r: sqlite3.Row) -> dict:
@@ -371,7 +381,9 @@ def match_out(r: sqlite3.Row) -> dict:
 def booking_out(r: sqlite3.Row) -> dict:
     return {"id": r["id"], "matchId": r["match_id"], "studentId": r["student_id"], "proId": r["pro_id"], "date": r["date"], "time": r["time"], "tz": r["tz"],
             "status": r["status"], "notes": r["notes"], "reflection": r["reflection"], "followUpDraft": r["follow_up_draft"],
-            "reminderDate": r["reminder_date"], "createdAt": r["created_at"]}
+            "reminderDate": r["reminder_date"], "createdAt": r["created_at"],
+            # agreed at booking time; never follows later changes to the professional's price. NULL (legacy booking) is shown as free.
+            "price": r["price"] if r["price"] is not None else 0, "priceRecorded": r["price"] is not None}
 
 
 # ---------------------------------------------------------------- core rules
@@ -390,9 +402,19 @@ def actor(x_user_id: Optional[str] = Header(default=None), con: sqlite3.Connecti
     return Actor(id=u["id"], role=u["role"])
 
 
-def log_event(con: sqlite3.Connection, user_id: Optional[str], role: Optional[str], type_: str, mode: str = "baseline", payload: Optional[dict] = None) -> None:
-    con.execute("INSERT INTO evaluation_events (id, user_id, role, type, mode, payload, created_at) VALUES (?,?,?,?,?,?,?)",
-                (new_id("e"), user_id, role, type_, mode if mode in MODES else "baseline", jd(payload or {}), now_ms()))
+def log_event(con: sqlite3.Connection, user_id: Optional[str], role: Optional[str], type_: str, mode: str = "baseline", payload: Optional[dict] = None, simulated: bool = False) -> None:
+    con.execute("INSERT INTO evaluation_events (id, user_id, role, type, mode, payload, created_at, simulated) VALUES (?,?,?,?,?,?,?,?)",
+                (new_id("e"), user_id, role, type_, mode if mode in MODES else "baseline", jd(payload or {}), now_ms(), int(simulated)))
+
+
+def notify(con: sqlite3.Connection, user_id: str, kind: str, ref: str, payload: Optional[dict] = None) -> None:
+    """In-app notification. UNIQUE(user_id, kind, ref) + INSERT OR IGNORE = a repeated action can never produce a duplicate."""
+    con.execute("INSERT OR IGNORE INTO notifications (id, user_id, kind, ref, payload, created_at) VALUES (?,?,?,?,?,?)",
+                (new_id("n"), user_id, kind, ref, jd(payload or {}), now_ms()))
+
+
+def notification_out(r: sqlite3.Row) -> dict:
+    return {"id": r["id"], "kind": r["kind"], "ref": r["ref"], "payload": json.loads(r["payload"]), "createdAt": r["created_at"], "read": r["read_at"] is not None}
 
 
 def pro_matches_this_month(con: sqlite3.Connection, pro_id: str) -> int:
@@ -419,17 +441,20 @@ def eligible_ids(con: sqlite3.Connection, uid: str, role: str) -> list[str]:
     return [r["user_id"] for r in rows]
 
 
-def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str) -> dict:
+def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str, simulated: bool = False) -> dict:
     if pro_at_capacity(con, req["pro_id"]):
         raise HTTPException(409, "This professional has reached their monthly capacity")
     if con.execute("SELECT 1 FROM matches WHERE student_id = ? AND pro_id = ?", (req["student_id"], req["pro_id"])).fetchone():
         raise HTTPException(409, "Already matched")
     t = now_ms()
-    con.execute("UPDATE connection_requests SET status = 'accepted', responded_at = ? WHERE id = ?", (t, req["id"]))
+    con.execute("UPDATE connection_requests SET status = 'accepted', responded_at = ?, simulated_response = ? WHERE id = ?", (t, int(simulated), req["id"]))
     mid = new_id("m")
     con.execute("INSERT INTO matches (id, student_id, pro_id, created_at) VALUES (?,?,?,?)", (mid, req["student_id"], req["pro_id"], t))
-    log_event(con, acting.id, acting.role, "connection_accepted", mode, {"requestId": req["id"]})
-    log_event(con, acting.id, acting.role, "match_created", mode, {"studentId": req["student_id"], "proId": req["pro_id"]})
+    log_event(con, acting.id, acting.role, "connection_accepted", mode, {"requestId": req["id"]}, simulated)
+    log_event(con, acting.id, acting.role, "match_created", mode, {"studentId": req["student_id"], "proId": req["pro_id"]}, simulated)
+    # tell whoever sent the request that it was accepted (the acceptor already knows)
+    initiator = req["student_id"] if req["initiated_by"] == "student" else req["pro_id"]
+    notify(con, initiator, "request_accepted", req["id"], {"byId": acting.id, "matchId": mid, "simulated": simulated})
     return match_out(con.execute("SELECT * FROM matches WHERE id = ?", (mid,)).fetchone())
 
 
@@ -437,7 +462,7 @@ def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str)
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "service": "circl-api", "auth": "demo identities only (not secure authentication)", "liveAI": False}
+    return {"ok": True, "service": "careeridian-api", "auth": "demo identities only (not secure authentication)", "liveAI": False}
 
 
 @app.get("/api/identities")
@@ -520,9 +545,12 @@ def snapshot(con: sqlite3.Connection, uid: str) -> dict:
         "saved": [r["target_id"] for r in con.execute("SELECT target_id FROM saves WHERE user_id = ?", (uid,))],
         "passed": [r["target_id"] for r in con.execute("SELECT target_id FROM passes WHERE user_id = ?", (uid,))],
         "eligible": eligible_ids(con, uid, u["role"]),
-        "events": [{"id": r["id"], "userId": r["user_id"], "role": r["role"], "type": r["type"], "mode": r["mode"], "at": r["created_at"], "payload": json.loads(r["payload"])}
+        "events": [{"id": r["id"], "userId": r["user_id"], "role": r["role"], "type": r["type"], "mode": r["mode"], "at": r["created_at"], "payload": json.loads(r["payload"]), "simulated": bool(r["simulated"])}
                    for r in con.execute("SELECT * FROM evaluation_events ORDER BY created_at DESC LIMIT 5000")][::-1],
         "identities": [{"id": r["id"], "role": r["role"], "name": r["display_name"], "synthetic": bool(r["is_synthetic"])} for r in con.execute("SELECT * FROM users ORDER BY is_synthetic DESC, created_at")],
+        "notifications": [notification_out(r) for r in con.execute("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC, id LIMIT 60", (uid,))],
+        "demoTools": DEMO_TOOLS,
+        "slotTz": SLOT_TZ,
     }
 
 
@@ -577,6 +605,7 @@ def create_request(body: RequestIn, who: Actor = Depends(actor), con: sqlite3.Co
     con.execute("INSERT INTO connection_requests (id, student_id, pro_id, initiated_by, status, mode, created_at) VALUES (?,?,?,?,?,?,?)",
                 (rid, sid, pid, who.role, "pending", mode, now_ms()))
     log_event(con, who.id, who.role, "connection_requested", mode, {"proId": pid, "studentId": sid})
+    notify(con, target["id"], "request_received", rid, {"fromId": who.id})
     return {"request": request_out(con.execute("SELECT * FROM connection_requests WHERE id = ?", (rid,)).fetchone()), "match": None, "mutual": False}
 
 
@@ -677,15 +706,17 @@ class BookIn(BaseModel):
     matchId: str
     date: str
     time: str
-    tz: str = ""
+    tz: str = ""  # accepted for compatibility; the slot zone (SLOT_TZ) is what gets stored
+    expectedPrice: Optional[int] = None  # what the booker saw; a mismatch is rejected so the agreed price is never a surprise
 
 
 def _today(tz: str = "") -> _date:
-    """'Today' in the caller's IANA timezone (falls back to UTC), so an evening in the Americas can still book 'tomorrow'."""
+    """'Today' in the booking's IANA timezone (the slot zone by default). Every viewer is judged against the same calendar, so a
+    slot that is already past in the professional's zone can never be booked from another zone."""
     try:
-        return datetime.now(ZoneInfo(tz)).date() if tz else datetime.now(timezone.utc).date()
+        return _now().astimezone(ZoneInfo(tz or SLOT_TZ)).date()
     except Exception:
-        return datetime.now(timezone.utc).date()
+        return _now().astimezone(ZoneInfo(SLOT_TZ)).date()
 
 
 def _validate_slot(con: sqlite3.Connection, pro_id: str, d: str, t: str, ignore_booking: Optional[str] = None, tz: str = "") -> None:
@@ -710,12 +741,21 @@ def book(body: BookIn, who: Actor = Depends(actor), con: sqlite3.Connection = De
     m = _member_match(con, body.matchId, who)
     if con.execute("SELECT 1 FROM bookings WHERE match_id = ? AND status = 'scheduled'", (m["id"],)).fetchone():
         raise HTTPException(409, "This match already has a scheduled coffee chat")
-    _validate_slot(con, m["pro_id"], body.date, body.time, tz=body.tz)
+    _validate_slot(con, m["pro_id"], body.date, body.time, tz=SLOT_TZ)
+    price = con.execute("SELECT price FROM professional_profiles WHERE user_id = ?", (m["pro_id"],)).fetchone()["price"]
+    if body.expectedPrice is not None and body.expectedPrice != price:
+        raise HTTPException(409, "The price changed while you were booking. Please review it and confirm again.")
     bid = new_id("b")
-    con.execute("INSERT INTO bookings (id, match_id, student_id, pro_id, date, time, tz, status, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                (bid, m["id"], m["student_id"], m["pro_id"], body.date, body.time, body.tz[:60], "scheduled", now_ms()))
-    log_event(con, who.id, who.role, "coffee_chat_scheduled", "baseline", {"matchId": m["id"]})
+    con.execute("INSERT INTO bookings (id, match_id, student_id, pro_id, date, time, tz, status, created_at, price) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (bid, m["id"], m["student_id"], m["pro_id"], body.date, body.time, SLOT_TZ, "scheduled", now_ms(), price))
+    log_event(con, who.id, who.role, "coffee_chat_scheduled", "baseline", {"matchId": m["id"], "price": price})
+    notify(con, _other(m, who), "booking_scheduled", bid, {"matchId": m["id"], "date": body.date, "time": body.time})
     return booking_out(con.execute("SELECT * FROM bookings WHERE id = ?", (bid,)).fetchone())
+
+
+def _other(row: sqlite3.Row, who: Actor) -> str:
+    """The counterpart of `who` in a match/booking row."""
+    return row["pro_id"] if who.id == row["student_id"] else row["student_id"]
 
 
 def _member_booking(con: sqlite3.Connection, bid: str, who: Actor) -> sqlite3.Row:
@@ -737,9 +777,11 @@ def reschedule(bid: str, body: RescheduleIn, who: Actor = Depends(actor), con: s
     b = _member_booking(con, bid, who)
     if b["status"] != "scheduled":
         raise HTTPException(409, "Only scheduled chats can be rescheduled")
-    _validate_slot(con, b["pro_id"], body.date, body.time, ignore_booking=bid, tz=b["tz"])
+    _validate_slot(con, b["pro_id"], body.date, body.time, ignore_booking=bid, tz=b["tz"] or SLOT_TZ)
+    # only the slot moves: the old slot is released and the new one reserved in one statement; the agreed price is never touched
     con.execute("UPDATE bookings SET date = ?, time = ? WHERE id = ?", (body.date, body.time, bid))
     log_event(con, who.id, who.role, "coffee_chat_rescheduled", "baseline", {"bookingId": bid})
+    notify(con, _other(b, who), "booking_rescheduled", f"{bid}:{body.date}T{body.time}", {"bookingId": bid, "date": body.date, "time": body.time})
     return {"ok": True}
 
 
@@ -750,6 +792,7 @@ def cancel(bid: str, who: Actor = Depends(actor), con: sqlite3.Connection = Depe
         raise HTTPException(409, "Only scheduled chats can be cancelled")
     con.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (bid,))
     log_event(con, who.id, who.role, "coffee_chat_cancelled", "baseline", {"bookingId": bid})
+    notify(con, _other(b, who), "booking_cancelled", bid, {"bookingId": bid, "date": b["date"], "time": b["time"]})
     return {"ok": True}
 
 
@@ -763,6 +806,12 @@ def complete(bid: str, body: CompleteIn, who: Actor = Depends(actor), con: sqlit
     b = _member_booking(con, bid, who)
     if b["status"] != "scheduled":
         raise HTTPException(409, "Only scheduled chats can be completed")
+    try:
+        start = datetime.fromisoformat(f"{b['date']}T{b['time']}").replace(tzinfo=ZoneInfo(b["tz"] or SLOT_TZ))
+    except Exception:
+        start = datetime.fromisoformat(f"{b['date']}T{b['time']}").replace(tzinfo=ZoneInfo(SLOT_TZ))
+    if _now() < start:
+        raise HTTPException(409, "This coffee chat has not taken place yet, so it cannot be marked as completed")
     con.execute("UPDATE bookings SET status = 'completed', notes = ?, reflection = ? WHERE id = ?", (body.notes, body.reflection, bid))
     log_event(con, who.id, who.role, "coffee_chat_completed", "baseline", {"bookingId": bid})
     return {"ok": True}
@@ -786,6 +835,24 @@ def patch_booking(bid: str, body: BookingPatch, who: Actor = Depends(actor), con
     return {"ok": True}
 
 
+# ---------------------------------------------------------------- routes: notifications
+
+class ReadIn(BaseModel):
+    ids: list[str] = []
+    all: bool = False
+
+
+@app.post("/api/notifications/read")
+def mark_read(body: ReadIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    """Marks the caller's OWN notifications as read (never anyone else's). Idempotent."""
+    t = now_ms()
+    if body.all:
+        con.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (t, who.id))
+    elif body.ids:
+        con.execute(f"UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND id IN ({','.join('?' * len(body.ids))})", (t, who.id, *body.ids))
+    return {"ok": True}
+
+
 # ---------------------------------------------------------------- routes: demo maintenance (explicit, confirmed)
 
 class Confirm(BaseModel):
@@ -797,7 +864,7 @@ def reset_activity(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
     """Clears requests, matches, bookings, events, saves and passes. Keeps ALL users (synthetic and registered). Re-adds the synthetic demo requests."""
     if not body.confirm:
         raise HTTPException(400, "confirm=true required")
-    for t in ("bookings", "matches", "connection_requests", "evaluation_events", "saves", "passes"):
+    for t in ("notifications", "bookings", "matches", "connection_requests", "evaluation_events", "saves", "passes"):
         con.execute(f"DELETE FROM {t}")
     seed_requests(con)
     return {"ok": True}
@@ -816,6 +883,7 @@ def delete_registered(body: Confirm, con: sqlite3.Connection = Depends(get_con))
         con.execute("DELETE FROM saves WHERE user_id = ? OR target_id = ?", (uid, uid))
         con.execute("DELETE FROM passes WHERE user_id = ? OR target_id = ?", (uid, uid))
         con.execute("DELETE FROM evaluation_events WHERE user_id = ?", (uid,))
+        con.execute("DELETE FROM notifications WHERE user_id = ?", (uid,))
         con.execute("DELETE FROM users WHERE id = ?", (uid,))
         photostore.delete_photo(uid)
     return {"ok": True, "deleted": len(ids)}
@@ -865,3 +933,43 @@ def get_photo(user_id: str, con: sqlite3.Connection = Depends(get_con)):
     if not row or row["photo_updated_at"] is None or not path.is_file():
         raise HTTPException(404, "No photo")
     return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+# ---------------------------------------------------------------- routes: demo-only simulator
+
+class SimIn(BaseModel):
+    requestId: str
+    accept: bool
+    confirm: bool = False
+    mode: str = "baseline"
+
+
+@app.post("/api/demo/simulate-response")
+def simulate_response(body: SimIn, who: Actor = Depends(actor), con: sqlite3.Connection = Depends(get_con)):
+    """DEMO ONLY. Lets the person who SENT a pending request see how a SYNTHETIC professional/student might answer it, so the whole workflow
+    can be shown without switching identities. Hard limits: the responder must be a synthetic profile (a registered person can only answer for
+    themselves, so human consent is never simulated); the caller must be the sender; only pending requests; nothing existing is overwritten;
+    no booking, completed chat or feedback is ever created. Everything it writes is flagged `simulated`."""
+    if not DEMO_TOOLS:
+        raise HTTPException(403, "Demo tools are disabled on this server")
+    if not body.confirm:
+        raise HTTPException(400, "confirm=true required")
+    req = con.execute("SELECT * FROM connection_requests WHERE id = ?", (body.requestId,)).fetchone()
+    if not req:
+        raise HTTPException(404, "Unknown request")
+    if who.id not in (req["student_id"], req["pro_id"]) or req["initiated_by"] != who.role:
+        raise HTTPException(403, "You can only simulate a reply to a request that you sent")
+    if req["status"] != "pending":
+        raise HTTPException(409, f"Request already {req['status']}")
+    responder_id = req["pro_id"] if who.role == "student" else req["student_id"]
+    responder_role = "professional" if who.role == "student" else "student"
+    synth = con.execute("SELECT is_synthetic FROM users WHERE id = ?", (responder_id,)).fetchone()
+    if not synth or not synth["is_synthetic"]:
+        raise HTTPException(403, "Only synthetic demo profiles can be simulated. A registered person must answer for themselves")
+    responder = Actor(id=responder_id, role=responder_role)
+    mode = body.mode if body.mode in MODES else "baseline"
+    if body.accept:
+        return {"ok": True, "simulated": True, "match": _accept(con, req, responder, mode, simulated=True)}
+    con.execute("UPDATE connection_requests SET status = 'passed', responded_at = ?, simulated_response = 1 WHERE id = ?", (now_ms(), req["id"]))
+    log_event(con, responder.id, responder.role, "connection_passed", mode, {"requestId": req["id"]}, simulated=True)
+    return {"ok": True, "simulated": True, "match": None}

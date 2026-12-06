@@ -1,4 +1,4 @@
--- Circl. v3 schema (SQLite). Arrays/objects are stored as JSON text.
+-- Careeridian schema (internal names such as circl.db are kept on purpose) (SQLite). Arrays/objects are stored as JSON text.
 -- is_synthetic = 1 marks the built-in demo seed people. Registered users always have is_synthetic = 0.
 -- Identity is a local DEMO identity (no passwords): this is not production authentication.
 
@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS connection_requests (
   status        TEXT NOT NULL CHECK (status IN ('pending','accepted','passed')),
   mode          TEXT NOT NULL DEFAULT 'baseline',
   demo_seed     INTEGER NOT NULL DEFAULT 0,
+  simulated_response INTEGER NOT NULL DEFAULT 0,  -- 1 = answered by the demo-only simulator (synthetic professional), never by a person
   created_at    INTEGER NOT NULL,
   responded_at  INTEGER,
   CHECK (student_id <> pro_id),
@@ -101,7 +102,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   reflection     TEXT NOT NULL DEFAULT '',
   follow_up_draft TEXT NOT NULL DEFAULT '',
   reminder_date  TEXT NOT NULL DEFAULT '',
-  created_at     INTEGER NOT NULL
+  created_at     INTEGER NOT NULL,
+  price          INTEGER                  -- price agreed when the chat was booked (whole dollars). NULL = booked before prices were recorded
 );
 -- A professional cannot be double-booked, and a match has at most one active booking.
 CREATE UNIQUE INDEX IF NOT EXISTS bookings_pro_slot ON bookings(pro_id, date, time) WHERE status = 'scheduled';
@@ -114,8 +116,22 @@ CREATE TABLE IF NOT EXISTS evaluation_events (
   type        TEXT NOT NULL,
   mode        TEXT NOT NULL DEFAULT 'baseline',
   payload     TEXT NOT NULL DEFAULT '{}',
-  created_at  INTEGER NOT NULL
+  created_at  INTEGER NOT NULL,
+  simulated   INTEGER NOT NULL DEFAULT 0   -- 1 = produced by the demo-only simulator, kept apart from genuine behaviour
 );
+
+-- In-app notifications (local persistence only: no email/SMS/push). UNIQUE(user_id, kind, ref) prevents duplicates.
+CREATE TABLE IF NOT EXISTS notifications (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL,
+  ref        TEXT NOT NULL,
+  payload    TEXT NOT NULL DEFAULT '{}',
+  created_at INTEGER NOT NULL,
+  read_at    INTEGER,
+  UNIQUE (user_id, kind, ref)
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, read_at);
 
 CREATE TABLE IF NOT EXISTS saves  (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
 CREATE TABLE IF NOT EXISTS passes (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));

@@ -1,4 +1,4 @@
-"""Backend tests for Circl. Phase 1. Each test uses its own temporary SQLite file."""
+"""Backend tests for the Phase 1 API (Circl. at the time; now Careeridian). Each test uses its own temporary SQLite file."""
 import os
 from datetime import date, timedelta
 
@@ -264,7 +264,7 @@ def test_booking_rules(c):
     assert c.post("/api/bookings", json={"matchId": m["id"], "date": d, "time": "15:00"}, headers=H(mk_student(c, firstName="Intruso")["id"])).status_code == 403
 
 
-def test_reschedule_cancel_complete_and_rebook(c):
+def test_reschedule_cancel_complete_and_rebook(c, monkeypatch):
     s, p = mk_student(c), mk_pro(c)
     m = match_between(c, s["id"], p["id"])
     d = next_date([1, 3])
@@ -274,6 +274,10 @@ def test_reschedule_cancel_complete_and_rebook(c):
     assert c.post(f"/api/bookings/{b['id']}/cancel", headers=H(s["id"])).status_code == 409
     b2 = c.post("/api/bookings", json={"matchId": m["id"], "date": d, "time": "15:00"}, headers=H(s["id"]))
     assert b2.status_code == 201  # cancelled slot is free again
+    assert c.post(f"/api/bookings/{b2.json()['id']}/complete", json={"notes": "x"}, headers=H(s["id"])).status_code == 409  # Phase 2.1: a future chat cannot be completed
+    import backend.app as appmod
+    from datetime import datetime, timezone
+    monkeypatch.setattr(appmod, "_now", lambda: datetime.fromisoformat(d + "T23:00:00").replace(tzinfo=timezone.utc))  # after the 15:00 ET start
     assert c.post(f"/api/bookings/{b2.json()['id']}/complete", json={"notes": "Great", "reflection": "Learned a lot"}, headers=H(s["id"])).status_code == 200
     assert c.patch(f"/api/bookings/{b2.json()['id']}", json={"followUpDraft": "Hi!", "reminderDate": "2027-01-10", "logFollowUp": True}, headers=H(s["id"])).status_code == 200
     got = [x for x in c.get("/api/bootstrap", params={"user_id": p["id"]}).json()["bookings"] if x["id"] == b2.json()["id"]][0]
