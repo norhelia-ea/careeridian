@@ -1,0 +1,206 @@
+{
+ "results": [
+  {
+   "name": "ES student/discover: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES student/matches: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES student/chats: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES student/saved: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES student/profile: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES student: no JS errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ES professional/discover: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional/requests: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional/matches: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional/chats: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional/availability: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional/profile: page renders without overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ES professional: no JS errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RANK request after one skip is created",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "RANK request from 2nd candidate records position 2 (not 1)",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "RANK method recorded",
+   "ok": true,
+   "detail": "enhanced"
+  },
+  {
+   "name": "RESP student en 390px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student en 768px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student en 1280px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student en 1440px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student es 390px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student es 768px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student es 1280px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP student es 1440px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional en 390px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional en 768px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional en 1280px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional en 1440px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional es 390px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional es 768px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional es 1280px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "RESP professional es 1440px no horizontal overflow",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "spanishUntranslatedCandidates": {
+  "student/discover": [
+   "More people to discover",
+   "SQL and Python",
+   "“I remember how hard the first analyst job search felt. Happy to share what worked.”"
+  ],
+  "student/matches": [
+   "Aún no hay conexiones"
+  ],
+  "student/chats": [
+   "Aún no hay cafés profesionales"
+  ],
+  "student/saved": [
+   "Aún no hay nada guardado"
+  ],
+  "student/profile": [
+   "Aún no hay temas elegidos. Puedes continuar sin ninguno.",
+   "Experiencia profesional previaOpcional. Tu historial laboral, no tus estudios actuales.",
+   "No preference",
+   "Sugerencias basadas en reglas a partir de lo que escribiste. Son ideas, no experiencia verificada, y nada se a"
+  ],
+  "professional/discover": [
+   "More students to meet"
+  ],
+  "professional/requests": [
+   "How quantitative roles in finance differ from analytics roles."
+  ],
+  "professional/matches": [
+   "Aún no hay conexiones",
+   "No hay solicitudes pendientes."
+  ],
+  "professional/chats": [
+   "Aún no hay cafés profesionales"
+  ],
+  "professional/availability": [
+   "Las conversaciones de pago son una hipótesis de negocio sin validar. No se asume que los estudiantes quieran p"
+  ],
+  "professional/profile": [
+   "No preference",
+   "Sugerencias basadas en reglas a partir de lo que escribiste. Son ideas, no experiencia verificada, y nada se a"
+  ]
+ }
+}
