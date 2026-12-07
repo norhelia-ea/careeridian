@@ -10,7 +10,9 @@ from .ai import resume as rs
 from .ai import coach as co
 from .ai import matching as mt
 from .ai.config import get_config
-from .ai.profile import SYSTEM, ProfileDraft, build_user, years_of_experience
+from datetime import date
+
+from .ai.profile import SYSTEM, ProfileDraft, build_user, date_status, fallback_background, reconcile, years_of_experience
 from .ai.service import USER_MESSAGES, AIUnavailable, get_service
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
@@ -33,6 +35,26 @@ def map_field(text: str) -> str:
         if n > score:
             best, score = k, n
     return best
+
+
+_CLOSED_INTERESTS = ("Data Analytics", "Business Intelligence", "Finance", "Technology", "Marketing", "Consulting", "Product Management", "Other industries")
+
+
+def split_interests(items: list[str]) -> tuple[list[str], list[str]]:
+    """Maps each AI interest onto the app's closed categories when it clearly belongs to one (transparent, deterministic);
+    interests that do not map are returned separately so the UI keeps them as custom topics instead of dropping them."""
+    mapped: list[str] = []
+    custom: list[str] = []
+    for it in items:
+        if it in _CLOSED_INTERESTS:
+            mapped.append(it)
+            continue
+        low = it.lower()
+        cat = "Business Intelligence" if ("business intelligence" in low or "inteligencia de negocio" in low or low.strip() == "bi") else "Product Management" if ("product manage" in low or "gestión de producto" in low) else map_field(it)
+        if cat in _CLOSED_INTERESTS and cat != "Other industries":
+            mapped.append(cat)
+        custom.append(it)   # the original wording is always kept as a custom topic too
+    return list(dict.fromkeys(mapped)), list(dict.fromkeys(custom))
 
 
 @router.get("/status")
@@ -84,16 +106,22 @@ def profile_suggest(b: SuggestIn):
     text_hash = hashlib.sha256(parsed.text.encode()).hexdigest()
     try:
         r = get_service().run(
-            feature="profile", lang=b.lang, cache_inputs={"t": text_hash, "role": b.role, "intents": sorted(b.intents), "target": b.target.strip().lower()},
-            system=SYSTEM, user=build_user(parsed.text, role=b.role, intents=b.intents, target=b.target, lang=b.lang), schema_model=ProfileDraft,
+            feature="profile", lang=b.lang, cache_inputs={"t": text_hash, "role": b.role, "intents": sorted(b.intents), "target": b.target.strip().lower(), "v": "3.1", "ym": date.today().strftime("%Y-%m")},
+            system=SYSTEM, user=build_user(parsed.text, role=b.role, intents=b.intents, target=b.target, lang=b.lang, today=date.today()), schema_model=ProfileDraft,
             tool_name="submit_profile_draft", tool_description="Submit the structured profile draft.", force_refresh=b.refresh)
     except AIUnavailable as e:
         return {"available": False, "kind": e.kind, "message": USER_MESSAGES.get(e.kind, USER_MESSAGES["provider"]), "label": "rule_based_fallback"}
-    d: ProfileDraft = r.data
+    d: ProfileDraft = r.data.model_copy(deep=True)   # never mutate the cached object
+    rec = reconcile(d, date.today(), b.lang)
     yrs = years_of_experience(d.facts.jobs)
+    if not d.suggestions.professionalSummary.strip():
+        d.suggestions.professionalSummary = fallback_background(d.facts.jobs, yrs["years"], b.lang)
+        rec["notes"].append("summary_built_from_jobs")
+    d.suggestions.interests, extra_learn = split_interests(d.suggestions.interests)
     industry = map_field(d.inferred.industry or d.inferred.functionalArea)
     return {"available": True, "label": "cached_ai" if r.source == "cache" else "live_ai", "source": r.source, "usage": r.usage,
-            "draft": d.model_dump(), "computed": {**yrs, "industryCategory": industry,
+            "draft": d.model_dump(), "computed": {**yrs, "industryCategory": industry, "reconciled": rec["notes"], "customInterests": extra_learn,
+                                                   "jobDates": [{"title": j.title, "start": date_status(j.start), "end": date_status(j.end)} for j in d.facts.jobs],
                                                    "backgroundField": (lambda a, b: a if a != "Other industries" else b)(map_field(d.inferred.functionalArea), map_field(d.inferred.industry))},
             "truncated": parsed.truncated}
 

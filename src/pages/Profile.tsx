@@ -100,12 +100,13 @@ export function Profile() {
         {isStudent ? (<>
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
           <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120 })}{text("fieldOfStudy", "Field of study", { max: 120 })}</div>
-          {text("background", "Professional background", { rows: 3, max: 300 })}
+          {text("background", "Previous professional experience", { rows: 3, max: 300, hint: "Optional. Your work history, not your current studies." })}
           <div><p className="text-sm font-semibold">Background field</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
           <div><p className="text-sm font-semibold">Career goals</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={g} />)}</div></div>
           <div><p className="text-sm font-semibold">Industry interests</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
           <TopicPicker label="Topics I want to learn about" value={arr<string>("learnTopics")} onChange={(x) => set({ learnTopics: x })} suggestions={sugg} idPrefix="edit-learn" />
           {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
+          <TagInput label="Types of people I’d like to meet" value={arr<string>("peopleToMeet")} onChange={(x) => set({ peopleToMeet: x })} placeholder="Type a kind of person and press Enter" />
           {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
           <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} />

@@ -6,11 +6,15 @@ import type { ProInput, ProfileDraft, StudentInput, SuggestResult } from "../api
 import { api } from "../api";
 import { useI18n } from "../lib/i18n";
 import { pill, toggle } from "./forms";
+import { INTERESTS } from "../data/vocab";
+import { dedupeSimilar } from "../lib/dedupe";
 import type { Role } from "../types";
 
 export const STUDENT_INTENTS = ["grow", "transition", "explore", "network", "market"] as const;
 export const PRO_INTENTS = ["experience", "support", "network", "perspectives", "emerging"] as const;
-const GOAL_FOR: Record<string, string> = { grow: "Learn about an industry", transition: "Explore career transitions", explore: "Explore career paths", network: "Build meaningful connections", market: "Understand the U.S. job market" };
+// Only intents with an honest equivalent in the app's closed goal list are mapped. "Grow in my current field" has none: it is kept as written in the networking objectives instead of being turned into an unrelated goal.
+const GOAL_FOR: Record<string, string> = { transition: "Explore career transitions", explore: "Explore career paths", network: "Build meaningful connections", market: "Understand the U.S. job market" };
+const CLOSED: readonly string[] = INTERESTS;
 
 export type Applied = { student?: Partial<StudentInput>; pro?: Partial<ProInput>; counts: { accepted: number; rejected: number; edited: number } };
 type Phase = "intent" | "upload" | "working" | "review" | "failed";
@@ -37,6 +41,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
   // review state
   const [title, setTitle] = useState(""); const [industry, setIndustry] = useState(""); const [years, setYears] = useState(0); const [school, setSchool] = useState(""); const [program, setProgram] = useState("");
   const [bio, setBio] = useState("");
+  const [summary, setSummary] = useState("");
   const [pick, setPick] = useState<Record<string, string[]>>({});
   const [added, setAdded] = useState<Record<string, string>>({});
 
@@ -45,6 +50,12 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
   const groups: [string, string, keyof ProfileDraft["suggestions"]][] = isStu
     ? [["learn", t("ra.g.learn"), "learn"], ["spec", t("ra.g.spec"), "specialties"], ["int", t("ra.g.interests"), "interests"], ["obj", t("ra.g.objectives"), "networkingObjectives"], ["meet", t("ra.g.meet"), "peopleToMeet"]]
     : [["help", t("ra.g.help"), "helpWith"], ["spec", t("ra.g.spec"), "specialties"], ["int", t("ra.g.interests"), "interests"], ["learn", t("ra.g.future"), "learn"], ["meet", t("ra.g.meet"), "peopleToMeet"]];
+
+  const itemsFor = (field: keyof ProfileDraft["suggestions"], k: string): string[] => {
+    const base = res!.draft.suggestions[field] as string[];
+    if (k !== "int") return base;
+    return [...new Set([...base, ...(res!.computed.customInterests ?? []).filter((x) => !CLOSED.includes(x))])];
+  };
 
   const analyze = async () => {
     if (busy.current || !file || !consent) return;
@@ -57,7 +68,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
       if (!r.available) { setFail(r.message); setPhase("failed"); ev("resume_extraction_failed", { reason: r.kind }); return; }
       const d = r.draft;
       setRes(r); setTitle(d.facts.currentRole); setIndustry(d.inferred.industry); setYears(r.computed.years);
-      setSchool(d.facts.education[0]?.school ?? ""); setProgram(d.facts.education[0]?.program ?? ""); setBio(d.suggestions.bio);
+      setSchool(d.facts.education[0]?.school ?? ""); setProgram(d.facts.education[0]?.program ?? ""); setBio(d.suggestions.bio); setSummary(d.suggestions.professionalSummary ?? "");
       setPick({}); setPhase("review"); ev("resume_suggestions_reviewed");
       ev("resume_extraction_succeeded", { source: r.source === "cache" ? "cache" : "live" });
     } catch (e) {
@@ -71,21 +82,25 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
   const apply = () => {
     if (!res) return;
     const g = (k: string) => pick[k] ?? [];
-    const shown = groups.reduce((n, [, , f]) => n + res.draft.suggestions[f].length, 0);
+    const shown = groups.reduce((n, [k, , f]) => n + itemsFor(f, k).length, 0);
     const accepted = groups.reduce((n, [k]) => n + g(k).length, 0);
-    const edited = (title !== res.draft.facts.currentRole ? 1 : 0) + (bio !== res.draft.suggestions.bio ? 1 : 0) + (years !== res.computed.years ? 1 : 0);
+    const edited = (title !== res.draft.facts.currentRole ? 1 : 0) + (bio !== res.draft.suggestions.bio ? 1 : 0) + (summary !== (res.draft.suggestions.professionalSummary ?? "") ? 1 : 0) + (years !== res.computed.years ? 1 : 0);
     const langs = res.draft.facts.languages.filter((l) => ["English", "Spanish", "Mandarin", "Hindi", "Korean", "Portuguese", "French", "Arabic"].includes(l));
-    const intentText = allIntents.join("; ").slice(0, 480);
+    const closedInterests = [...new Set(g("int").filter((x) => CLOSED.includes(x)))];
+    const customInterests = g("int").filter((x) => !CLOSED.includes(x));   // never dropped: kept as topics the person is curious about
+    const objectives = dedupeSimilar([...g("obj"), ...allIntents, ...(target.trim() ? [`${t("ra.targetShort")}: ${target.trim()}`] : [])]).join("; ").slice(0, 500);
     if (isStu) {
       const goals = intents.map((k) => GOAL_FOR[k]).filter(Boolean);
-      onApply({ student: { university: school, fieldOfStudy: program || "", background: [title, res.draft.facts.currentOrg].filter(Boolean).join(" · ").slice(0, 300), backgroundField: res.computed.backgroundField,
-        goals, interests: [...new Set(g("int").filter((x) => ["Data Analytics", "Business Intelligence", "Finance", "Technology", "Marketing", "Consulting", "Product Management", "Other industries"].includes(x)))],
-        learnTopics: g("learn"), specialties: g("spec"), networkingObjectives: [...g("obj"), intentText].filter(Boolean).join("; ").slice(0, 500), ...(langs.length ? { languages: langs } : {}) }, counts: { accepted, rejected: shown - accepted, edited } });
+      const topics = [...new Set([...g("learn"), ...customInterests])];
+      const hasWork = res.draft.facts.jobs.length > 0;   // a person with no employment keeps an empty background: current studies are never copied into it
+      onApply({ student: { university: school, fieldOfStudy: program || "", background: hasWork ? summary.trim().slice(0, 300) : "", backgroundField: hasWork ? res.computed.backgroundField : "",
+        goals, interests: closedInterests, learnTopics: topics, specialties: g("spec"), peopleToMeet: g("meet"), networkingObjectives: objectives,
+        wantsToLearn: topics.slice(0, 4).join("; ").slice(0, 300), ...(langs.length ? { languages: langs } : {}) }, counts: { accepted, rejected: shown - accepted, edited } });
     } else {
       onApply({ pro: { title, industry, field: res.computed.backgroundField === "Healthcare" || res.computed.backgroundField === "Education" ? "Other industries" : res.computed.backgroundField, years,
-        bio: bio.slice(0, 300), background: res.draft.facts.jobs.slice(0, 3).map((j) => [j.title, j.org].filter(Boolean).join(" @ ")).join("; ").slice(0, 400),
-        canHelp: g("help"), specialties: g("spec"), interests: g("int").filter((x) => ["Data Analytics", "Business Intelligence", "Finance", "Technology", "Marketing", "Consulting", "Product Management", "Other industries"].includes(x)), expertise: res.draft.facts.skills.slice(0, 6), interestedIn: g("meet").join("; ").slice(0, 300),
-        networkingObjectives: [...g("obj"), intentText].filter(Boolean).join("; ").slice(0, 500), ...(langs.length ? { languages: langs } : {}) }, counts: { accepted, rejected: shown - accepted, edited } });
+        bio: bio.slice(0, 300), background: (summary.trim() || res.draft.facts.jobs.slice(0, 3).map((j) => [j.title, j.org].filter(Boolean).join(" @ ")).join("; ")).slice(0, 400),
+        canHelp: g("help"), specialties: g("spec"), interests: closedInterests, expertise: res.draft.facts.skills.slice(0, 6), interestedIn: g("meet").join("; ").slice(0, 300),
+        networkingObjectives: objectives, ...(langs.length ? { languages: langs } : {}) }, counts: { accepted, rejected: shown - accepted, edited } });
     }
     ev("resume_suggestions_accepted", { accepted, rejected: shown - accepted, edited });
     discard();
@@ -147,16 +162,24 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
                 <label className="text-sm font-semibold">{t("ra.yearsCalc")}<input type="number" min={0} max={60} className="field mt-1" value={years} onChange={(e) => setYears(Math.max(0, Math.min(60, Number(e.target.value) || 0)))} /><span className="mt-1 block text-xs font-normal text-muted">{t("ra.yearsNote", { jobs: res.computed.jobsCounted, skipped: res.computed.jobsSkipped })}</span></label>
               </div>
             )}
+            {res.draft.facts.education.length > 0 && <ul className="space-y-1 text-sm text-muted">{res.draft.facts.education.slice(0, 3).map((e, i) => <li key={i}>• {[e.program, e.school].filter(Boolean).join(" · ")}{e.end ? ` (${e.status === "expected" ? t("ra.expected") : e.status === "in_progress" ? t("ra.inProgress") : ""}${e.status === "expected" || e.status === "in_progress" ? " " : ""}${e.end})` : ""}</li>)}</ul>}
             {res.draft.facts.jobs.length > 0 && <ul className="space-y-1 text-sm text-muted">{res.draft.facts.jobs.slice(0, 6).map((j, i) => <li key={i}>• {[j.title, j.org].filter(Boolean).join(" · ")}{j.start ? ` (${j.start}–${j.end === "present" ? t("ra.present") : (j.end ?? "?")})` : ""}</li>)}</ul>}
           </section>
 
-          <section className="space-y-2">
-            <label className="text-sm font-extrabold" htmlFor="ra-bio">{t("ra.bio")}</label>
-            <textarea id="ra-bio" className="field" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} />
+          <section className="space-y-2" data-testid="ra-summary">
+            <label className="text-sm font-extrabold" htmlFor="ra-summary">{t("ra.summary")}</label>
+            <p className="text-xs text-muted">{isStu ? t("ra.summaryHintStu") : t("ra.summaryHintPro")}</p>
+            <textarea id="ra-summary" className="field" rows={3} maxLength={isStu ? 300 : 400} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder={isStu ? t("ra.summaryNone") : ""} />
           </section>
+          {!isStu && (
+            <section className="space-y-2">
+              <label className="text-sm font-extrabold" htmlFor="ra-bio">{t("ra.bio")}</label>
+              <textarea id="ra-bio" className="field" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} />
+            </section>
+          )}
 
           {groups.map(([k, name, field]) => {
-            const items = res.draft.suggestions[field];
+            const items = itemsFor(field, k);
             const sel = pick[k] ?? [];
             const extra = sel.filter((x) => !items.includes(x));
             return (
@@ -176,11 +199,12 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
 
           {(res.draft.missing.length > 0 || res.draft.ambiguous.length > 0) && (
             <section className="rounded-tile bg-cloud p-4 text-sm" data-testid="ra-missing">
-              {res.draft.missing.length > 0 && <p><b>{t("ra.missing")}</b> {res.draft.missing.join(", ")}</p>}
-              {res.draft.ambiguous.length > 0 && <p className="mt-1"><b>{t("ra.ambiguous")}</b> {res.draft.ambiguous.join("; ")}</p>}
+              {res.draft.ambiguous.length > 0 && <><p className="font-bold">{t("ra.ambiguous")}</p><ul className="mt-1 list-disc space-y-0.5 pl-5">{res.draft.ambiguous.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+              {res.draft.missing.length > 0 && <><p className={`font-bold ${res.draft.ambiguous.length ? "mt-3" : ""}`}>{t("ra.missing")}</p><ul className="mt-1 list-disc space-y-0.5 pl-5">{res.draft.missing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
             </section>
           )}
           <p className="rounded-tile bg-peach/40 p-3 text-xs font-semibold">{t("ra.confirmLater")}</p>
+          <p className="text-xs text-muted" data-testid="ra-applynote">{t("ra.applyNote")}</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn-primary !px-6" onClick={apply} data-testid="ra-apply">{t("ra.apply")}</button>
             <button type="button" className="btn-ghost" onClick={() => { ev("resume_suggestions_rejected"); fallback(); }} data-testid="ra-reject"><X size={14} aria-hidden />{t("ra.rejectAll")}</button>

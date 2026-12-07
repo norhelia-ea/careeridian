@@ -25,7 +25,9 @@ class Job(BaseModel):
 class Edu(BaseModel):
     school: str = ""
     program: str = ""
-    _t = field_validator("school", "program", mode="before")(lambda cls, v: _s(v))
+    end: Optional[str] = None      # "YYYY" or "YYYY-MM" (graduation or expected graduation) when stated
+    status: str = ""               # completed | in_progress | expected | unknown (model's reading; the server re-checks it against today's date)
+    _t = field_validator("school", "program", "status", mode="before")(lambda cls, v: _s(v))
 
 
 class Facts(BaseModel):
@@ -51,6 +53,7 @@ class Suggestions(BaseModel):
     industries: list[str] = Field(default_factory=list, max_length=5)
     functionalAreas: list[str] = Field(default_factory=list, max_length=5)
     bio: str = ""
+    professionalSummary: str = ""   # Phase 3.1: previous PROFESSIONAL experience only (not current studies)
     helpWith: list[str] = Field(default_factory=list, max_length=6)
     learn: list[str] = Field(default_factory=list, max_length=6)              # possible future interests, not demonstrated
     networkingObjectives: list[str] = Field(default_factory=list, max_length=5)
@@ -75,15 +78,22 @@ RULES:
 - Never infer or mention protected or sensitive characteristics (nationality, ethnicity, gender, age, religion, health, immigration status) and do not use the person's name to infer anything.
 - Never invent preferences, credentials, availability, pricing or language proficiency. Anything absent goes in "missing".
 - Dates as YYYY or YYYY-MM; use "present" only when the text says current/present. If dates are unclear leave them null and note it in "ambiguous".
+- "currentRole"/"currentOrg" are the person's current PAID professional position. If the person is currently only a student, leave both empty: the degree belongs in "education", never in "currentRole" or "jobs". "jobs" are employment (internships and assistantships count), never degrees or student status. Keep each position's own title and dates; never give the latest title to an earlier period.
+- Education: set "end" to the stated graduation or expected graduation date and "status" to completed, in_progress, expected or unknown. An expected graduation is not a completed degree.
+- TODAY'S DATE is given in the input. A date on or before today is in the PAST, not the future; a date after today is expected. Do not say a past date "may be in the future" and do not rely on your own sense of the current date. If a date is simply missing or unreadable, say that in "ambiguous" instead.
+- "professionalSummary": 1-2 plain sentences (max 280 characters) about the person's PREVIOUS PROFESSIONAL experience from the jobs, skills and projects in the text (for example years in a field plus the kinds of work). It must not describe current studies and must not claim anything not in the text. Leave it empty if there is no professional experience.
+- "missing" and "ambiguous" must list only items that change profile creation or matching (for example unclear dates of a job or an unreadable section). Do NOT list work authorization, visa status, employer names, contact details or salary. At most 4 short items each.
+- "peopleToMeet": kinds of people to meet that follow from the stated career intent (for example roles or fields), never named individuals. "networkingObjectives": short, distinct goals; do not repeat the same goal in different words.
 - Write the bio (max 280 characters) in first person, plain, no hype, no claims not in the text.
 - Write all suggestion text in the requested language. Keep every item short (under 80 characters).
 - Respect the stated career intent when choosing suggestions. Return only the tool call."""
 
 
-def build_user(text: str, *, role: str, intents: list[str], target: str, lang: str) -> str:
+def build_user(text: str, *, role: str, intents: list[str], target: str, lang: str, today: Optional[date] = None) -> str:
+    today = today or date.today()
     intents = [re.sub(r"[<>]", "", i)[:80] for i in intents][:8]
     target = re.sub(r"[<>]", "", target or "")[:100]
-    return (f"Role of the person: {role}\nOutput language: {'Spanish' if lang == 'es' else 'English'}\n"
+    return (f"TODAY'S DATE: {today.isoformat()}\nRole of the person: {role}\nOutput language: {'Spanish' if lang == 'es' else 'English'}\n"
             f"Career/networking intent chosen by the person: {', '.join(intents) or 'not stated'}\nTarget industry/role/field: {target or 'not stated'}\n\n"
             f"<resume_text>\n{text}\n</resume_text>")
 
@@ -130,3 +140,80 @@ def years_of_experience(jobs: list[Job], today: Optional[date] = None) -> dict:
     if cur:
         total += cur[1] - cur[0]
     return {"years": int(total // 12), "months": int(total), "jobsCounted": len(iv), "jobsSkipped": skipped, "approximate": approx}
+
+
+# ---------------------------------------------------------------- Phase 3.1 deterministic reconciliation of the model draft
+_STUDENT_TITLE = re.compile(r"^\s*(?:(?:full[- ]time|part[- ]time|current|graduate|master'?s?|masters?|phd|ph\.d\.?|doctoral|undergraduate|mba|msba|m\.s\.?)\s+)*(?:student|candidate|estudiante|alumn[oa]|maestrante)\b(?!\s+(?:assistant|worker|intern|ambassador|researcher|aide|employee|asistente|ayudante))", re.I)
+_FUTURE_CLAIM = re.compile(r"future|futur[oa]|not yet|a[uú]n no|todav[ií]a no|hasn'?t (?:happened|started)|has not (?:happened|started)", re.I)
+
+
+def is_student_title(title: str) -> bool:
+    return bool(_STUDENT_TITLE.match(title or ""))
+
+
+def date_status(s: Optional[str], today: Optional[date] = None) -> str:
+    """past | current | future | unknown for a YYYY / YYYY-MM / present string (year-only = that whole year)."""
+    today = today or date.today()
+    if not s:
+        return "unknown"
+    s = s.strip().lower()
+    if s in ("present", "current", "now"):
+        return "current"
+    m = re.fullmatch(r"((?:19|20)\d{2})(?:-(\d{1,2}))?", s)
+    if not m:
+        return "unknown"
+    y, mo = int(m.group(1)), m.group(2)
+    if mo:
+        idx, cur = y * 12 + int(mo), today.year * 12 + today.month
+        return "past" if idx < cur else "current" if idx == cur else "future"
+    return "past" if y < today.year else "current" if y == today.year else "future"
+
+
+def reconcile(d: ProfileDraft, today: Optional[date] = None, lang: str = "en") -> dict:
+    """Server-side guard rails on the model draft. Returns notes about what was changed. Never invents facts."""
+    today = today or date.today()
+    notes: list[str] = []
+    # 1) student status is education, not employment
+    kept = []
+    for j in d.facts.jobs:
+        if is_student_title(j.title):   # a student title is never employment
+            notes.append("student_title_removed_from_jobs")
+            continue
+        kept.append(j)
+    d.facts.jobs = kept
+    if is_student_title(d.facts.currentRole):
+        d.facts.currentRole, d.facts.currentOrg = "", ""
+        notes.append("student_title_removed_from_current_role")
+    # 2) education status re-derived from the date when one is stated
+    for e in d.facts.education:
+        if e.end:
+            st = date_status(e.end, today)
+            e.status = {"past": "completed", "current": "in_progress", "future": "expected"}.get(st, e.status or "unknown")
+    # 3) "that date may be in the future" claims about dates that are in the past are removed
+    out = []
+    for a in d.ambiguous:
+        years = [int(y) for y in re.findall(r"\b((?:19|20)\d{2})\b", a)]
+        if years and _FUTURE_CLAIM.search(a) and max(years) < today.year:
+            notes.append("past_date_future_claim_removed")
+            continue
+        out.append(a)
+    d.ambiguous = out
+    # 4) cap the confirmation lists and drop sensitive-admin items that ordinary networking never needs
+    drop = re.compile(r"work authori|visa|immigra|sponsorship|salary|salario|autorizaci[oó]n de trabajo", re.I)
+    d.missing = [m for m in d.missing if not drop.search(m)][:4]
+    d.ambiguous = [m for m in d.ambiguous if not drop.search(m)][:4]
+    return {"notes": notes}
+
+
+def fallback_background(jobs: list[Job], years: int, lang: str = "en") -> str:
+    """Deterministic, editable draft of 'previous professional experience' built only from the stated jobs (used when the model gave no summary)."""
+    if not jobs:
+        return ""
+    parts = []
+    for j in jobs[:3]:
+        who = " @ ".join(x for x in (j.title, j.org) if x)
+        span = f" ({j.start}-{'present' if (j.end or '') == 'present' else (j.end or '?')})" if j.start else ""
+        if who:
+            parts.append(who + span)
+    lead = (f"Aproximadamente {years} años de experiencia profesional. " if lang == "es" else f"About {years} years of professional experience. ") if years else ""
+    return (lead + ("; ".join(parts))).strip()[:300]

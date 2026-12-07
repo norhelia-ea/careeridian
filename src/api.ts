@@ -35,15 +35,15 @@ export type ProInput = Omit<Professional, "id" | "role" | "avatar" | "synthetic"
 
 export type AIStatus = { configured: boolean; model: string; features: Record<"profile" | "matching" | "coach", { available: boolean; reason: string; spentUsd: number; budgetUsd: number }>; totalSpentUsd: number; totalBudgetUsd: number; remainingUsd: number };
 export type ProfileDraft = {
-  facts: { currentRole: string; currentOrg: string; jobs: { title: string; org: string; start: string | null; end: string | null }[]; education: { school: string; program: string }[]; skills: string[]; languages: string[] };
+  facts: { currentRole: string; currentOrg: string; jobs: { title: string; org: string; start: string | null; end: string | null }[]; education: { school: string; program: string; end?: string | null; status?: string }[]; skills: string[]; languages: string[] };
   inferred: { industry: string; functionalArea: string; seniority: string };
-  suggestions: { specialties: string[]; interests: string[]; industries: string[]; functionalAreas: string[]; bio: string; helpWith: string[]; learn: string[]; networkingObjectives: string[]; peopleToMeet: string[] };
+  suggestions: { specialties: string[]; interests: string[]; industries: string[]; functionalAreas: string[]; bio: string; professionalSummary: string; helpWith: string[]; learn: string[]; networkingObjectives: string[]; peopleToMeet: string[] };
   missing: string[]; ambiguous: string[]; excerpts: string[];
 };
 export type SuggestResult =
   | { available: false; kind: string; message: string; label: "rule_based_fallback" }
   | { available: true; label: "live_ai" | "cached_ai"; source: "live" | "cache"; usage: { inputTokens: number; outputTokens: number; costUsd: number; latencyMs: number; model: string }; draft: ProfileDraft;
-      computed: { years: number; months: number; jobsCounted: number; jobsSkipped: number; industryCategory: string; backgroundField: string }; truncated: boolean };
+      computed: { years: number; months: number; jobsCounted: number; jobsSkipped: number; industryCategory: string; backgroundField: string; approximate?: boolean; reconciled?: string[]; customInterests?: string[] }; truncated: boolean };
 
 async function aiForm(path: string, form: FormData): Promise<{ resumeId: string; fileType: string; characters: number; truncated: boolean; redactions: Record<string, number> }> {
   let res: Response;

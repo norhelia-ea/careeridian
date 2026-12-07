@@ -200,6 +200,7 @@ class StudentIn(BaseModel):
     networkingObjectives: str = Field(default="", max_length=500)
     specialties: list[str] = []
     learnTopics: list[str] = []
+    peopleToMeet: list[str] = []
     languages: list[str] = Field(min_length=1)
     preferredLanguage: str = ""
     preferSameLanguage: bool = False
@@ -207,7 +208,7 @@ class StudentIn(BaseModel):
     timeWindows: list[str] = []
     meetingFormat: str = ""
 
-    @field_validator("learnTopics")
+    @field_validator("learnTopics", "peopleToMeet")
     @classmethod
     def _lt(cls, v): return _topics(v)
 
@@ -348,7 +349,7 @@ class ProIn(BaseModel):
 STUDENT_COLS = {
     "firstName": ("first_name", "s"), "lastName": ("last_name", "s"), "university": ("university", "s"), "level": ("level", "s"),
     "fieldOfStudy": ("field_of_study", "s"), "background": ("background", "s"), "backgroundField": ("background_field", "s"),
-    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"), "learnTopics": ("learn_topics", "j"),
+    "interests": ("interests", "j"), "goals": ("goals", "j"), "wantsToLearn": ("wants_to_learn", "s"), "networkingObjectives": ("networking_objectives", "s"), "specialties": ("specialties", "j"), "learnTopics": ("learn_topics", "j"), "peopleToMeet": ("people_to_meet", "j"),
     "languages": ("languages", "j"), "preferredLanguage": ("preferred_language", "s"), "preferSameLanguage": ("prefer_same_language", "b"),
     "availabilityDays": ("availability_days", "j"), "timeWindows": ("time_windows", "j"), "meetingFormat": ("meeting_format", "s"),
 }
@@ -389,7 +390,7 @@ def student_out(r: sqlite3.Row, self_view: bool = False, synthetic: bool = False
         "backgroundField": r["background_field"], "interests": jl(r["interests"]), "goals": jl(r["goals"]), "wantsToLearn": r["wants_to_learn"],
         "networkingObjectives": r["networking_objectives"], "languages": jl(r["languages"]), "preferredLanguage": r["preferred_language"],
         "preferSameLanguage": bool(r["prefer_same_language"]), "availabilityDays": jl(r["availability_days"]), "timeWindows": jl(r["time_windows"]),
-        "meetingFormat": r["meeting_format"], "specialties": jl(r["specialties"]), "learnTopics": jl(r["learn_topics"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
+        "meetingFormat": r["meeting_format"], "specialties": jl(r["specialties"]), "learnTopics": jl(r["learn_topics"]), "peopleToMeet": jl(r["people_to_meet"]), "avatar": {"top": r["avatar_color"], "photo": photo}, "synthetic": synthetic,
     }
 
 

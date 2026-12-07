@@ -52,6 +52,7 @@ def migrate(con: sqlite3.Connection) -> list[str]:
         ("professional_profiles", "specialties", "TEXT NOT NULL DEFAULT '[]'"),
         ("users", "photo_updated_at", "INTEGER"),
         ("student_profiles", "learn_topics", "TEXT NOT NULL DEFAULT '[]'"),
+        ("student_profiles", "people_to_meet", "TEXT NOT NULL DEFAULT '[]'"),   # Phase 3.1
         ("bookings", "price", "INTEGER"),
         ("connection_requests", "simulated_response", "INTEGER NOT NULL DEFAULT 0"),
         ("evaluation_events", "simulated", "INTEGER NOT NULL DEFAULT 0"),

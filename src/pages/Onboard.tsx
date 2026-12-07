@@ -21,7 +21,7 @@ import type { Role } from "../types";
 const TOTAL = 6;
 const STUDENT0: StudentInput = {
   firstName: "", lastName: "", university: "", level: "Master’s", fieldOfStudy: "", background: "", backgroundField: "", interests: [], goals: [], wantsToLearn: "",
-  networkingObjectives: "", specialties: [], learnTopics: [], languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], timeWindows: [], meetingFormat: "",
+  networkingObjectives: "", specialties: [], learnTopics: [], peopleToMeet: [], languages: ["English"], preferredLanguage: "", preferSameLanguage: false, availabilityDays: [], timeWindows: [], meetingFormat: "",
 };
 const PRO0: ProInput = {
   firstName: "", lastName: "", title: "", industry: "", field: "", years: 0, background: "", bio: "", expertise: [], canHelp: [], interestedIn: "", interests: [],
@@ -80,7 +80,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
     else { if (!p.title.trim()) missing.push(t("ob3.needRole")); if (!p.industry.trim()) missing.push(t("ob3.needIndustry")); if (!p.field) missing.push(t("ob3.needArea")); }
   }
   if (step === 3) {
-    if (isStu) { if (!s.goals.length) missing.push(t("ob4.needGoal")); if (!s.interests.length) missing.push(t("ob4.needInterest")); }
+    if (isStu) { if (!s.goals.length && !s.networkingObjectives.trim()) missing.push(t("ob4.needGoal")); if (!s.interests.length) missing.push(t("ob4.needInterest")); }
     else if (!p.canHelp.length) missing.push(t("ob4.needTopic"));
   }
   if (step === 4) {
@@ -201,7 +201,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                     <Field label={t("f.level")}><select className="field" value={s.level} onChange={(e) => setStu({ level: e.target.value })}>{["Bachelor’s", "Master’s", "PhD", "Other"].map((l) => <option key={l}>{l}</option>)}</select></Field>
                     <Field label={t("f.program")}><input className="field" value={s.fieldOfStudy} onChange={(e) => setStu({ fieldOfStudy: e.target.value })} maxLength={120} data-testid="program" /></Field>
                   </div>
-                  <Field label={t("f.background")} hint={t("common.optional")}><textarea className="field" rows={3} maxLength={300} value={s.background} onChange={(e) => setStu({ background: e.target.value })} placeholder={t("f.backgroundPh")} /></Field>
+                  <Field label={t("f.background")} hint={t("f.backgroundHint")}><textarea className="field" rows={3} maxLength={300} value={s.background} onChange={(e) => setStu({ background: e.target.value })} placeholder={t("f.backgroundPh")} data-testid="stu-background" /></Field>
                   <fieldset><legend className="text-sm font-semibold">{t("f.backgroundField")}</legend>
                     <div className="mt-2 flex flex-wrap gap-2">{BACKGROUND_FIELDS.map((b) => <button type="button" key={b} aria-pressed={s.backgroundField === b} onClick={() => setStu({ backgroundField: s.backgroundField === b ? "" : b })} className={pill(s.backgroundField === b)}>{b}</button>)}</div>
                   </fieldset>
@@ -226,8 +226,9 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   <div><p className="text-sm font-semibold">{t("ob4.interests")}</p><div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={s.interests.includes(g)} onClick={() => setStu({ interests: toggle(s.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
                   <TopicPicker label={t("ob4.topicsStudent")} value={s.learnTopics} onChange={(v) => setStu({ learnTopics: v })} suggestions={sugg} onEvent={topicEv} idPrefix="stu-topics" />
                   <SpecialtiesInput value={s.specialties} onChange={(v) => setStu({ specialties: v })} />
+                  <TagInput label={t("ob4.peopleStudent")} value={s.peopleToMeet} onChange={(v) => setStu({ peopleToMeet: v })} placeholder={t("ob4.peoplePh")} />
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Field label={t("ob4.wants")} hint={t("common.optional")}><textarea className="field" rows={3} maxLength={300} value={s.wantsToLearn} onChange={(e) => setStu({ wantsToLearn: e.target.value })} placeholder={t("ob4.wantsPh")} /></Field>
+                    <Field label={t("ob4.wants")} hint={method === "resume" && s.wantsToLearn ? t("ob4.wantsAuto") : t("common.optional")}><textarea className="field" rows={3} maxLength={300} value={s.wantsToLearn} onChange={(e) => setStu({ wantsToLearn: e.target.value })} placeholder={t("ob4.wantsPh")} /></Field>
                     <Field label={t("ob4.objectives")} hint={t("ob4.objectivesHint")}><textarea className="field" rows={3} maxLength={500} value={s.networkingObjectives} onChange={(e) => setStu({ networkingObjectives: e.target.value })} /></Field>
                   </div>
                 </div>
@@ -289,23 +290,39 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
               )}
 
               {step === 5 && (() => {
-                const rows: [string, string, number][] = [
+                type Row = [string, string, number] | { h: string };
+                const none = t("ob6.none");
+                const list = (x: string[]) => x.join(", ");
+                const dayNames = (d: number[]) => d.map((n) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n]).join(", ");
+                const langLine = (l: { languages: string[]; preferredLanguage: string; preferSameLanguage: boolean }) => l.languages.join(" · ");
+                const pref = (l: { preferredLanguage: string; preferSameLanguage: boolean }) => l.preferredLanguage ? `${l.preferredLanguage}${l.preferSameLanguage ? ` · ${t("ob6.prio")}` : ""}` : t("ob6.noPref");
+                const rows: Row[] = [
+                  { h: t("ob6.groupStart") },
                   [t("ob6.name"), [first.trim(), last.trim()].filter(Boolean).join(" "), 0],
                   [t("ob6.joining"), isStu ? t("common.student") : t("common.professional"), 0],
                   [t("ob6.method"), method === "resume" ? t("ob6.resume") : t("ob6.manual"), 1],
+                  { h: t("ob6.groupAbout") },
                   ...(isStu
-                    ? [[t("f.program"), [s.university, s.level, s.fieldOfStudy].filter(Boolean).join(" · "), 2], [t("ob6.topics"), s.learnTopics.join(", ") || t("ob6.none"), 3], [t("ob4.goals"), s.goals.join(", "), 3], [t("ob4.interests"), s.interests.join(", "), 3], [t("ob6.langs"), s.languages.join(" · "), 4]] as [string, string, number][]
-                    : [[t("f.role"), [p.title, p.industry, p.field, `${p.years}y`].filter(Boolean).join(" · "), 2], [t("ob6.topics"), p.canHelp.join(", "), 3], [t("ob6.langs"), p.languages.join(" · "), 4], [t("ob6.avail"), `${p.availabilityDays.length} days · ${p.times.length} slots · ${p.monthlyCapacity}/mo · ${p.price ? `$${p.price}` : t("common.free")}`, 4]] as [string, string, number][]),
+                    ? [[t("f.program"), [s.university, s.level, s.fieldOfStudy].filter(Boolean).join(" · "), 2], [t("ob6.bg"), s.background, 2], [t("ob6.bgField"), s.backgroundField, 2],
+                       { h: t("ob6.groupGoals") }, [t("ob4.goals"), list(s.goals), 3], [t("ob6.objectives"), s.networkingObjectives, 3], [t("ob4.interests"), list(s.interests), 3], [t("ob6.specialties"), list(s.specialties), 3],
+                       [t("ob6.topics"), list(s.learnTopics), 3], [t("ob6.wants"), s.wantsToLearn, 3], [t("ob6.meet"), list(s.peopleToMeet), 3],
+                       { h: t("ob6.groupChats") }, [t("ob6.langs"), langLine(s), 4], [t("ob6.prefLang"), pref(s), 4], [t("ob6.days"), dayNames(s.availabilityDays), 4], [t("ob6.avail"), list(s.timeWindows), 4], [t("ob6.format"), s.meetingFormat, 4]] as Row[]
+                    : [[t("f.role"), [p.title, p.industry, p.field, `${p.years}y`].filter(Boolean).join(" · "), 2], [t("ob6.bg"), p.background, 2], [t("ob6.bio"), p.bio, 2],
+                       { h: t("ob6.groupGoals") }, [t("ob6.topics"), list(p.canHelp), 3], [t("ob6.specialties"), list(p.specialties), 3], [t("ob4.expertise"), list(p.expertise), 3], [t("ob4.interests"), list(p.interests), 3],
+                       [t("ob4.transition"), list(p.transitionFrom), 3], [t("ob6.meet"), p.interestedIn, 3], [t("ob6.objectives"), p.networkingObjectives, 3],
+                       { h: t("ob6.groupChats") }, [t("ob6.langs"), langLine(p), 4], [t("ob6.prefLang"), pref(p), 4], [t("ob6.days"), dayNames(p.availabilityDays), 4], [t("ob6.avail"), `${p.times.length} slots · ${p.monthlyCapacity}/mo`, 4], [t("ob6.price"), p.price ? `$${p.price}` : t("common.free"), 4]] as Row[]),
                 ];
                 return (
                   <div>
                     <dl className="divide-y divide-line rounded-tile border border-line" data-testid="review">
-                      {rows.map(([k, v, to], i) => (
+                      {rows.map((row, i) => "h" in row ? (
+                        <div key={i} className="bg-cloud px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted">{row.h}</div>
+                      ) : (() => { const [k, v, to] = row; return (
                         <div key={i} className="grid grid-cols-[130px_1fr_auto] items-start gap-3 px-4 py-3 text-sm sm:grid-cols-[170px_1fr_auto]">
-                          <dt className="font-semibold text-muted">{k}</dt><dd className="min-w-0 break-words font-semibold">{v || t("ob6.none")}</dd>
-                          <dd>{i > 1 && <button type="button" onClick={() => setStep(to)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-lavender hover:bg-lavender-soft" aria-label={`${t("common.edit")}: ${k}`}><Pencil size={12} aria-hidden />{t("common.edit")}</button>}</dd>
+                          <dt className="font-semibold text-muted">{k}</dt><dd className="min-w-0 break-words font-semibold">{v || none}</dd>
+                          <dd>{to > 1 && <button type="button" onClick={() => setStep(to)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-lavender hover:bg-lavender-soft" aria-label={`${t("common.edit")}: ${k}`}><Pencil size={12} aria-hidden />{t("common.edit")}</button>}</dd>
                         </div>
-                      ))}
+                      ); })())}
                     </dl>
                     <p className="mt-5 rounded-tile bg-cloud p-3 text-xs text-muted">{t("ob6.note")}</p>
                     {err && <p role="alert" className="mt-4 rounded-tile bg-peach/60 p-3 text-sm font-semibold">{err}</p>}

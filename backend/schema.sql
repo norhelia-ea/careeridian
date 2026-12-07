@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
   wants_to_learn       TEXT NOT NULL DEFAULT '',
   networking_objectives TEXT NOT NULL DEFAULT '',
   specialties          TEXT NOT NULL DEFAULT '[]',
+  people_to_meet       TEXT NOT NULL DEFAULT '[]',   -- Phase 3.1: approved types of people the student wants to meet (free text chips)
   learn_topics         TEXT NOT NULL DEFAULT '[]',   -- Phase 2.2: topics the student wants to learn about (chips); not used by matching
   languages            TEXT NOT NULL DEFAULT '[]',
   preferred_language   TEXT NOT NULL DEFAULT '',
