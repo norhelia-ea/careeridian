@@ -122,7 +122,7 @@ def profile_suggest(b: SuggestIn):
     return {"available": True, "label": "cached_ai" if r.source == "cache" else "live_ai", "source": r.source, "usage": r.usage,
             "draft": d.model_dump(), "computed": {**yrs, "industryCategory": industry, "reconciled": rec["notes"], "customInterests": extra_learn,
                                                    "jobDates": [{"title": j.title, "start": date_status(j.start), "end": date_status(j.end)} for j in d.facts.jobs],
-                                                   "backgroundField": (lambda a, b: a if a != "Other industries" else b)(map_field(d.inferred.functionalArea), map_field(d.inferred.industry))},
+                                                   "backgroundField": (lambda a, b: a if a != "Other industries" else b)(map_field(d.inferred.industry), map_field(d.inferred.functionalArea))},
             "truncated": parsed.truncated}
 
 

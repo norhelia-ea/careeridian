@@ -13,3 +13,4 @@ backend/*.db-shm
 *.db-shm
 phase2-private/
 backups-private/
+uat_tmp/

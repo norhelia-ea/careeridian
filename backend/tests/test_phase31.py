@@ -138,3 +138,9 @@ def test_ai_prompt_never_contains_identifiers_or_contact_data():
     body = mt.build_user(me, [("c1", cand)], "en")
     for leak in ("Quincy", "Secret", "u_123", "u_999", "Zed", "a@b.c"):
         assert leak not in body
+
+
+def test_background_field_prefers_industry_over_functional_area():
+    import inspect, backend.ai_routes as r
+    src = inspect.getsource(r)
+    assert "map_field(d.inferred.industry), map_field(d.inferred.functionalArea)" in src   # prior experience field = where the person worked, not the skill area
