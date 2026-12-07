@@ -52,7 +52,7 @@ export default function Evaluation() {
         <table className="w-full text-left text-sm">
           <thead className="bg-cloud text-xs uppercase text-muted"><tr><th className="p-4">{tx("Metric")}</th><th className="p-4">{tx("Baseline")}</th><th className="p-4">{tx("Enhanced Rules (rule-based)")}</th></tr></thead>
           <tbody>
-            {([["Profiles viewed", "viewed"], ["Connection requests", "requested"], ["Accepted", "accepted"], ["Connections", "matches"], ["Chats scheduled", "scheduled"], ["Chats completed", "completed"]] as const).map(([l, k]) => (
+            {([["Profiles viewed", "viewed"], ["Connection requests", "requested"], ["Accepted", "accepted"], [tx("Connections"), "matches"], ["Chats scheduled", "scheduled"], ["Chats completed", "completed"]] as const).map(([l, k]) => (
               <tr key={k} className="border-t border-lavender-soft"><td className="p-4 font-semibold">{l}</td>{stats.map((s) => <td key={s.m} className="p-4">{s[k]}</td>)}</tr>
             ))}
             <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">{tx("Median time to first connection request")}</td>{stats.map((s) => <td key={s.m} className="p-4">{sec(s.ttfc)}</td>)}</tr>

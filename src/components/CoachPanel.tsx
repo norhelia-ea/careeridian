@@ -76,7 +76,7 @@ export function CoachPanel({ match }: { match: Match }) {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />{tx("Regenerate")}</button>}
         <button className="btn-ghost !px-4 !py-2" onClick={copy}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy topics"}</button>
-        {ai && <><SimBadge text={tx("Rule-based, not live AI")} /><span className="text-[11px] text-muted">{SIMULATION_LABEL}</span></>}
+        {ai && <><SimBadge text={tx("Rule-based, not live AI")} /><span className="text-[11px] text-muted">{tx(SIMULATION_LABEL)}</span></>}
       </div>
     </section>
   );

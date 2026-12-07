@@ -9,7 +9,7 @@ import { similar } from "../lib/dedupe";
 /** Specialties that repeat something already shown as a topic/interest chip are hidden on the card only (the data keeps both). */
 const distinct = (items: string[], shown: string[]) => items.filter((x) => !shown.some((s) => similar(s, x)));
 
-export const priceLabel = (p: Professional) => (p.price === 0 ? "Free" : `$${p.price}`);
+export const priceLabel = (p: Professional) => (p.price === 0 ? tx("Free") : `$${p.price}`);
 
 interface Common { saved: boolean; onPass: () => void; onConnect: () => void; onSave: () => void; disabled?: boolean; leaving?: "pass" | "connect" | null }
 
@@ -29,7 +29,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
       <div className="space-y-3 p-5">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight">{pro.firstName} {pro.lastName}</h2>
-          <p className="text-[15px] font-semibold">{pro.title} · {pro.industry} <span className="font-medium text-muted">· {pro.years} yrs</span></p>
+          <p className="text-[15px] font-semibold">{pro.title} · {pro.industry} <span className="font-medium text-muted">· {pro.years} {tx("yrs")}</span></p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <span className="flex items-center gap-1.5 font-medium"><Globe2 size={15} className="text-lavender" aria-hidden />{pro.languages.join(" · ")}</span>
@@ -46,7 +46,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${pro.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
           <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />{tx("Let’s connect")}</button>
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends a request. You’re connected only if {pro.firstName} accepts too.</p>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />{tx("Sends a request. You’re connected only if {name} accepts too.", { name: pro.firstName })}</p>
       </div>
     </article>
   );
@@ -69,7 +69,7 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
       <div className="space-y-3 p-5">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight">{student.firstName}</h2>
-          <p className="text-[15px] font-semibold">{student.fieldOfStudy || "Student"}{student.university ? ` · ${student.university}` : ""}</p>
+          <p className="text-[15px] font-semibold">{student.fieldOfStudy || tx("Student")}{student.university ? ` · ${student.university}` : ""}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <span className="flex items-center gap-1.5 font-medium"><Globe2 size={15} className="text-lavender" aria-hidden />{student.languages.join(" · ")}</span>
@@ -83,7 +83,7 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${student.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
           <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />{tx("Offer to meet")}</button>
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends an invitation. You’re connected only if {student.firstName} accepts too.</p>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />{tx("Sends an invitation. You’re connected only if {name} accepts too.", { name: student.firstName })}</p>
       </div>
     </article>
   );

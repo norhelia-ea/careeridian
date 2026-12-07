@@ -86,7 +86,7 @@ export function Scheduler() {
   const existing = state.bookings.find((b) => b.matchId === m.id && b.status === "scheduled");
   // Price: an existing booking keeps the price agreed when it was made; a new one uses the professional's current price.
   const price = existing ? existing.price : pro.price;
-  const priceText = price === 0 ? "Free" : `$${price}`;
+  const priceText = price === 0 ? tx("Free") : `$${price}`;
   const takenSlots = state.proSlots.filter((t) => !(existing && t.proId === existing.proId && t.date === existing.date && t.time === existing.time));
   const days = slotsFor(pro, takenSlots);
   const zone = tzLabel(state.slotTz || SLOT_TZ);

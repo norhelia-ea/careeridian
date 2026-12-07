@@ -109,7 +109,7 @@ export default function Chats() {
       <PageTitle title={tx("Coffee Chats")} sub={tx("Schedule, prepare, and follow up. Twenty minutes is plenty.")} />
       {mine.length === 0 ? (
         <Empty title={tx("No coffee chats yet")} text={tx("Once you connect with someone, you can schedule a chat and get conversation ideas here.")}>
-          <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? "Find your people" : "Review requests"}</button>
+          <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? tx("Find your people") : tx("Review requests")}</button>
         </Empty>
       ) : <ul className="mx-auto max-w-4xl space-y-5">{mine.map((m) => <ChatCard key={m.id} match={m} />)}</ul>}
     </div>

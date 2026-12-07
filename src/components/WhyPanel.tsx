@@ -30,7 +30,7 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle, se
               <p className="mt-2 text-sm leading-relaxed">{explanation}</p>
             </details>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">{t("why.both")} <SimBadge text={t("why.badge")} /></p>
-            <p className="mt-1 text-[11px] text-muted">{SIMULATION_LABEL}</p>
+            <p className="mt-1 text-[11px] text-muted">{tx(SIMULATION_LABEL)}</p>
           </>
         ) : (
           <>
@@ -66,5 +66,5 @@ export function WhyPanel({ current, student, mode, next, secondary }: { current:
 export function WhyPanelPro({ current, pro, mode, next, secondary }: { current: ScoredStudent; pro: Professional; mode: RecMode; next: ScoredStudent[]; secondary?: boolean }) {
   const s = current.student;
   return <Panel name={s.firstName} mode={mode} bullets={insightBulletsForPro(s, pro)} explanation={current.explanation?.text ?? null} baseline={baselineReasonsForPro(s, pro)}
-    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || "Student", avatar: x.avatar }))} nextTitle="More students to meet" secondary={secondary} />;
+    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || tx("Student"), avatar: x.avatar }))} nextTitle="More students to meet" secondary={secondary} />;
 }

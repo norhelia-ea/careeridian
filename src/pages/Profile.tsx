@@ -83,7 +83,7 @@ export function Profile() {
 
   return (
     <div className="max-w-6xl pb-32 lg:pb-24">
-      <PageTitle title={tx("My Profile")} sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
+      <PageTitle title={tx("My Profile")} sub={isStudent ? tx("Changes here shape your recommendations. Press Save to apply them.") : tx("This is how students see you. Press Save to apply changes.")} />
       <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="card space-y-4 lg:sticky lg:top-24">
         <Avatar id={me.id} style={me.avatar} name={me.firstName} className="mx-auto block aspect-[4/5] w-full max-w-[260px] rounded-card" />
@@ -99,27 +99,27 @@ export function Profile() {
       <div className="card min-w-0 space-y-6">
 
         {isStudent ? (<>
-          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", tx("First name"), { max: 60 })}{text("lastName", tx("Last name"), { max: 60, hint: tx("Only you can see it") })}</div>
           <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120, rows: 2 })}{text("fieldOfStudy", "Field of study", { max: 120, rows: 2 })}</div>
-          {text("background", "Previous professional experience", { rows: 3, max: 300, hint: "Optional. Your work history, not your current studies." })}
+          {text("background", tx("Previous professional experience"), { rows: 3, max: 300, hint: tx("Optional. Your work history, not your current studies.") })}
           <div><p className="text-sm font-semibold">{tx("Background field")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={tx(b)} />)}</div></div>
           <div><p className="text-sm font-semibold">{tx("Career goals")}</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={tx(g)} />)}</div></div>
           <div><p className="text-sm font-semibold">{tx("Industry interests")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={tx(g)} />)}</div></div>
           <TopicPicker label={tx("Topics I want to learn about")} value={arr<string>("learnTopics")} onChange={(x) => set({ learnTopics: x })} suggestions={sugg} idPrefix="edit-learn" />
-          {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
+          {text("wantsToLearn", tx("What I want to learn"), { rows: 3, max: 300 })}
           <TagInput label={tx("Types of people I’d like to meet")} value={arr<string>("peopleToMeet")} onChange={(x) => set({ peopleToMeet: x })} placeholder={tx("Type a kind of person and press Enter")} />
           {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
           <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} />
           <StudentAvailability days={arr<number>("availabilityDays")} windows={arr<string>("timeWindows")} format={str("meetingFormat")} onChange={(p) => set(p)} />
         </>) : (<>
-          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60 })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">{text("firstName", tx("First name"), { max: 60 })}{text("lastName", tx("Last name"), { max: 60 })}</div>
           <div className="grid gap-4 sm:grid-cols-2">{text("title", "Current role", { max: 120 })}{text("industry", "Industry", { max: 120 })}</div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={tx("Functional area")}><select className="field" value={str("field")} onChange={(e) => set({ field: e.target.value })}>{INTERESTS.map((i) => <option key={i} value={i}>{tx(i)}</option>)}</select></Field>
             <Field label={tx("Years of experience")}><input type="number" min={0} max={60} className="field" value={(v.years as number) ?? 0} onChange={(e) => set({ years: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></Field>
           </div>
-          {text("background", "Professional background", { rows: 3, max: 400 })}
+          {text("background", tx("Professional background"), { rows: 3, max: 400 })}
           {text("bio", "Short bio", { rows: 2, max: 300 })}
           <TagInput label={tx("Areas of expertise")} value={arr<string>("expertise")} onChange={(x) => set({ expertise: x })} />
           <TopicPicker label={tx("Topics I can help with")} value={arr<string>("canHelp")} onChange={(x) => { if (x.length) set({ canHelp: x }); }} suggestions={sugg} idPrefix="edit-help" />
@@ -133,9 +133,9 @@ export function Profile() {
         </>)}
 
         <div className="sticky bottom-24 z-10 flex items-center gap-3 rounded-tile border border-line bg-white/95 p-3 shadow-soft backdrop-blur lg:bottom-4">
-          <button className="btn-primary" disabled={dirtyKeys.length === 0 || saving} onClick={save}><Save size={16} aria-hidden />{saving ? "Saving…" : "Save changes"}</button>
+          <button className="btn-primary" disabled={dirtyKeys.length === 0 || saving} onClick={save}><Save size={16} aria-hidden />{saving ? tx("Saving…") : tx("Save changes")}</button>
           {dirtyKeys.length > 0 && <button className="btn-ghost" onClick={() => setDraft({})}>{tx("Discard")}</button>}
-          <span className="text-xs text-muted" aria-live="polite">{saved ? "Saved." : dirtyKeys.length ? `${dirtyKeys.length} unsaved ${dirtyKeys.length === 1 ? "change" : "changes"}` : "No changes"}</span>
+          <span className="text-xs text-muted" aria-live="polite">{saved ? tx("Saved.") : dirtyKeys.length ? tx(dirtyKeys.length === 1 ? "{n} unsaved change" : "{n} unsaved changes", { n: dirtyKeys.length }) : tx("No changes")}</span>
         </div>
       </div>
       </div>

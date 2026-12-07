@@ -28,17 +28,17 @@ const ic = (C: typeof Compass) => <C size={20} aria-hidden />;
 export const NAV: Record<Role, NavItem[]> = {
   student: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
-    { key: "matches", label: tx("My Connections"), short: "Connections", icon: ic(Users) },
-    { key: "chats", label: tx("Coffee Chats"), short: "Chats", icon: ic(Coffee) },
+    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
+    { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
     { key: "saved", label: "Saved", short: "Saved", icon: ic(Bookmark) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
   ],
   professional: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
     { key: "requests", label: "Requests", short: "Requests", icon: ic(Inbox) },
-    { key: "matches", label: tx("My Connections"), short: "Connections", icon: ic(Users) },
-    { key: "chats", label: tx("Coffee Chats"), short: "Chats", icon: ic(Coffee) },
-    { key: "availability", label: tx("Availability"), short: "Hours", icon: ic(Calendar) },
+    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
+    { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
+    { key: "availability", label: "Availability", short: "Hours", icon: ic(Calendar) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
   ],
 };
@@ -113,7 +113,7 @@ export function TopNav({ page }: { page: string }) {
         <nav className="hidden items-center gap-1 lg:flex" aria-label={tx("Main navigation")}>
           {NAV[role].map((n) => (
             <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
-              className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${page === n.key ? "bg-lavender-soft text-lavender-dark" : "text-muted hover:text-midnight"}`}>{n.label}<Badge n={badges[n.key] ?? 0} /></button>
+              className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${page === n.key ? "bg-lavender-soft text-lavender-dark" : "text-muted hover:text-midnight"}`}>{tx(n.label)}<Badge n={badges[n.key] ?? 0} /></button>
           ))}
         </nav>
         <div className="flex items-center gap-1">
@@ -181,7 +181,7 @@ export function BottomNav({ page }: { page: string }) {
       {NAV[state.role].map((n) => (
         <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
           className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold ${page === n.key ? "text-lavender" : "text-muted"}`}>
-          {n.icon}<span className="max-w-full truncate">{n.short}</span>
+          {n.icon}<span className="max-w-full truncate">{tx(n.short)}</span>
           {(badges[n.key] ?? 0) > 0 && <span className="absolute right-[22%] top-1.5 grid min-w-[16px] place-items-center rounded-full bg-lavender px-1 text-[9px] font-extrabold leading-4 text-white" aria-label={`${badges[n.key]} new`}>{badges[n.key]}</span>}
         </button>
       ))}
@@ -292,5 +292,5 @@ export const SimBadge = ({ text = "Rule-based" }: { text?: string }) => (
 
 /** Marks built-in fictional people vs. people who registered locally. */
 export const OriginTag = ({ synthetic, className = "" }: { synthetic: boolean; className?: string }) => (
-  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${synthetic ? "bg-white/90 text-muted" : "bg-sage text-sage-dark"} ${className}`}>{synthetic ? "Synthetic demo profile" : "Registered local profile"}</span>
+  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${synthetic ? "bg-white/90 text-muted" : "bg-sage text-sage-dark"} ${className}`}>{synthetic ? tx("Synthetic demo profile") : tx("Registered local profile")}</span>
 );

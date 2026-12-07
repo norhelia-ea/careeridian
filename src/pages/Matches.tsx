@@ -43,7 +43,7 @@ export default function Matches() {
 
   return (
     <div>
-      <PageTitle title={tx("My Connections")} sub={student ? "People who said yes to meeting you." : "Students you chose to meet."} />
+      <PageTitle title={tx("My Connections")} sub={student ? tx("People who said yes to meeting you.") : tx("Students you chose to meet.")} />
       {student && incoming.length > 0 && (
         <section aria-labelledby="w-h" className="mb-10">
           <h2 id="w-h" className="label mb-3">Wants to meet you ({incoming.length})</h2>
@@ -54,8 +54,8 @@ export default function Matches() {
       <section aria-labelledby="m-h" className="mb-10">
         <h2 id="m-h" className="label mb-3">Connections ({mine.length})</h2>
         {mine.length === 0 ? (
-          <Empty title={tx("No connections yet")} text={student ? "A connection appears here when someone accepts your request, or you accept theirs. Keep exploring while you wait." : "A connection appears here when a student accepts your invitation or you accept their request."}>
-            <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? "Keep exploring" : "Review requests"}</button>
+          <Empty title={tx("No connections yet")} text={student ? tx("A connection appears here when someone accepts your request, or you accept theirs. Keep exploring while you wait.") : tx("A connection appears here when a student accepts your invitation or you accept their request.")}>
+            <button className="btn-primary" onClick={() => go(student ? "discover" : "requests")}>{student ? tx("Keep exploring") : tx("Review requests")}</button>
           </Empty>
         ) : (
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
@@ -93,7 +93,7 @@ export default function Matches() {
       </section>
 
       <section aria-labelledby="p-h" className="mb-10">
-        <h2 id="p-h" className="label mb-3">{student ? "Waiting to hear back" : "Invitations you sent"} ({pending.length})</h2>
+        <h2 id="p-h" className="label mb-3">{student ? tx("Waiting to hear back") : tx("Invitations you sent")} ({pending.length})</h2>
         {pending.length === 0 ? <p className="text-sm text-muted">{tx("No pending requests.")}</p> : (
           <ul className="space-y-3">
             {pending.map((r) => {

@@ -1,3 +1,4 @@
+import { tx } from "./i18n";
 // Recommendation logic for both directions (students -> professionals, professionals -> students).
 // Two modes with an identical downstream workflow:
 //  - baseline: simple deterministic filters/weights, no explanation (kept as the comparison condition).
@@ -25,8 +26,8 @@ export function tokens(text: string): string[] {
 }
 
 const inter = <T,>(a: T[], b: T[]) => a.filter((x) => b.includes(x));
-const lower = (s: string) => s.toLowerCase();
-const list = (items: string[]) => (items.length <= 1 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1]);
+const lower = (s: string) => tx(s).toLowerCase();
+const list = (items: string[]) => (items.length <= 1 ? items.map((x) => tx(x)).join("") : items.slice(0, -1).map((x) => tx(x)).join(", ") + " " + tx("and") + " " + tx(items[items.length - 1]));
 
 export interface Facts {
   sharedInterests: string[];
@@ -94,10 +95,10 @@ function enhancedScoreForPro(pro: Professional, student: Student, f: Facts): num
 function signalsFrom(f: Facts, enhanced: boolean): string[] {
   const out: string[] = [];
   if (f.sharedInterests.length) out.push(...f.sharedInterests.slice(0, 2));
-  else if (f.industryMatch) out.push("Same industry interest");
+  else if (f.industryMatch) out.push(tx("Same industry interest"));
   const nonEnglish = f.sharedLanguages.filter((l) => l !== "English");
-  if (nonEnglish.length) out.push(...nonEnglish.map((l) => `Speaks ${l}`));
-  if (enhanced && f.transitionFrom) out.push(`${f.transitionFrom} background`);
+  if (nonEnglish.length) out.push(...nonEnglish.map((l) => tx("Speaks {v0}", { v0: l })));
+  if (enhanced && f.transitionFrom) out.push(tx("{v0} background", { v0: f.transitionFrom }));
   return out.slice(0, 4);
 }
 
@@ -107,27 +108,27 @@ export function explainForStudent(student: Student, pro: Professional): Explanat
   const f = facts(student, pro);
   const parts: string[] = [];
   if (f.transitionFrom) {
-    const tail = student.goals.includes("Explore career transitions") ? ", which fits your interest in exploring a career transition." : ".";
-    parts.push(`${pro.firstName} moved from ${lower(f.transitionFrom)} into ${pro.industry} and now works as a ${lower(pro.title)}${tail}`);
+    const tail = student.goals.includes("Explore career transitions") ? tx(", which fits your interest in exploring a career transition.") : ".";
+    parts.push(tx("{v0} moved from {v1} into {v2} and now works as a {v3}{v4}", { v0: pro.firstName, v1: lower(f.transitionFrom), v2: pro.industry, v3: lower(pro.title), v4: tail }));
   }
-  if (f.helpMatches.length) parts.push(`${pro.firstName} can help with ${lower(list(f.helpMatches))}, which connects to what you want to learn.`);
-  if (f.speaksPreferred) parts.push(`${pro.firstName} speaks ${student.preferredLanguage}, the language you picked for a first chat.`);
-  else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(`You can both talk in ${list(f.sharedLanguages.filter((x) => x !== "English"))}.`);
-  if (parts.length < 3 && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests.slice(0, 2)))}.`);
-  if (!parts.length) parts.push(`${pro.firstName} works in ${pro.industry}, an area that may be worth exploring.`);
+  if (f.helpMatches.length) parts.push(tx("{v0} can help with {v1}, which connects to what you want to learn.", { v0: pro.firstName, v1: lower(list(f.helpMatches)) }));
+  if (f.speaksPreferred) parts.push(tx("{v0} speaks {v1}, the language you picked for a first chat.", { v0: pro.firstName, v1: tx(student.preferredLanguage) }));
+  else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(tx("You can both talk in {v0}.", { v0: list(f.sharedLanguages.filter((x) => x !== "English")) }));
+  if (parts.length < 3 && f.sharedInterests.length) parts.push(tx("You share an interest in {v0}.", { v0: lower(list(f.sharedInterests.slice(0, 2))) }));
+  if (!parts.length) parts.push(tx("{v0} works in {v1}, an area that may be worth exploring.", { v0: pro.firstName, v1: pro.industry }));
   return { text: parts.slice(0, 3).join(" "), signals: signalsFrom(f, true), simulated: true };
 }
 
 export function explainForPro(student: Student, pro: Professional): Explanation {
   const f = facts(student, pro);
   const parts: string[] = [];
-  if (f.transitionFrom) parts.push(`You also moved into your field from ${lower(f.transitionFrom)}, the background ${student.firstName} comes from.`);
+  if (f.transitionFrom) parts.push(tx("You also moved into your field from {v0}, the background {v1} comes from.", { v0: lower(f.transitionFrom), v1: student.firstName }));
   // Never paste the student's own long text back: only name the overlap with what the professional offers.
-  if (f.helpMatches.length) parts.push(`${student.firstName} is looking for guidance that overlaps with what you offer: ${lower(list(f.helpMatches.slice(0, 3)))}.`);
-  if (pro.preferredLanguage && f.studentSpeaksProPreferred) parts.push(`${student.firstName} speaks ${pro.preferredLanguage}, your preferred language.`);
-  else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(`You both speak ${list(f.sharedLanguages.filter((x) => x !== "English"))}.`);
-  if (parts.length < 3 && f.sharedInterests.length) parts.push(`You share an interest in ${lower(list(f.sharedInterests.slice(0, 2)))}.`);
-  if (!parts.length) parts.push(`${student.firstName} is exploring ${lower(student.interests[0] ?? "new areas")}.`);
+  if (f.helpMatches.length) parts.push(tx("{v0} is looking for guidance that overlaps with what you offer: {v1}.", { v0: student.firstName, v1: lower(list(f.helpMatches.slice(0, 3))) }));
+  if (pro.preferredLanguage && f.studentSpeaksProPreferred) parts.push(tx("{v0} speaks {v1}, your preferred language.", { v0: student.firstName, v1: tx(pro.preferredLanguage) }));
+  else if (f.sharedLanguages.some((l) => l !== "English")) parts.push(tx("You both speak {v0}.", { v0: list(f.sharedLanguages.filter((x) => x !== "English")) }));
+  if (parts.length < 3 && f.sharedInterests.length) parts.push(tx("You share an interest in {v0}.", { v0: lower(list(f.sharedInterests.slice(0, 2))) }));
+  if (!parts.length) parts.push(tx("{v0} is exploring {v1}.", { v0: student.firstName, v1: lower(student.interests[0] ?? "new areas") }));
   return { text: parts.slice(0, 3).join(" "), signals: signalsFrom(f, true), simulated: true };
 }
 
@@ -179,25 +180,25 @@ export function baselineReasonsForPro(student: Student, pro: Professional): stri
 export function insightBullets(student: Student, pro: Professional): string[] {
   const f = facts(student, pro);
   const out: string[] = [];
-  if (f.transitionFrom) out.push(`Shared ${lower(f.transitionFrom)} background`);
-  if (f.helpMatches.length) out.push(`Can help with ${lower(f.helpMatches[0])}`);
-  if (f.speaksPreferred) out.push(`Speaks ${student.preferredLanguage}, your first-chat language`);
-  else if (f.sharedLanguages.some((l) => l !== "English")) out.push(`You can both speak ${list(f.sharedLanguages.filter((l) => l !== "English"))}`);
-  if (f.sharedInterests.length) out.push(`Shared interest: ${lower(list(f.sharedInterests.slice(0, 2)))}`);
-  else if (f.industryMatch) out.push(`Works in a field you want to explore`);
-  if (!out.length) out.push(`Works in ${pro.industry}`);
+  if (f.transitionFrom) out.push(tx("Shared {v0} background", { v0: lower(f.transitionFrom) }));
+  if (f.helpMatches.length) out.push(tx("Can help with {v0}", { v0: lower(f.helpMatches[0]) }));
+  if (f.speaksPreferred) out.push(tx("Speaks {v0}, your first-chat language", { v0: tx(student.preferredLanguage) }));
+  else if (f.sharedLanguages.some((l) => l !== "English")) out.push(tx("You can both speak {v0}", { v0: list(f.sharedLanguages.filter((l) => l !== "English")) }));
+  if (f.sharedInterests.length) out.push(tx("Shared interest: {v0}", { v0: lower(list(f.sharedInterests.slice(0, 2))) }));
+  else if (f.industryMatch) out.push(tx(`Works in a field you want to explore`));
+  if (!out.length) out.push(tx("Works in {v0}", { v0: pro.industry }));
   return out.slice(0, 4);
 }
 
 export function insightBulletsForPro(student: Student, pro: Professional): string[] {
   const f = facts(student, pro);
   const out: string[] = [];
-  if (f.transitionFrom) out.push(`Shared ${lower(f.transitionFrom)} background`);
-  if (f.helpMatches.length) out.push(`Wants help with ${lower(f.helpMatches[0])}`);
-  if (pro.preferredLanguage && f.studentSpeaksProPreferred) out.push(`Speaks ${pro.preferredLanguage}, your preferred language`);
-  else if (f.sharedLanguages.some((l) => l !== "English")) out.push(`You can both speak ${list(f.sharedLanguages.filter((l) => l !== "English"))}`);
-  if (f.sharedInterests.length) out.push(`Shared interest: ${lower(list(f.sharedInterests.slice(0, 2)))}`);
-  else if (f.industryMatch) out.push(`Interested in ${lower(pro.field)}`);
-  if (!out.length) out.push(`Studying ${student.fieldOfStudy || "at " + student.university || "a related field"}`);
+  if (f.transitionFrom) out.push(tx("Shared {v0} background", { v0: lower(f.transitionFrom) }));
+  if (f.helpMatches.length) out.push(tx("Wants help with {v0}", { v0: lower(f.helpMatches[0]) }));
+  if (pro.preferredLanguage && f.studentSpeaksProPreferred) out.push(tx("Speaks {v0}, your preferred language", { v0: tx(pro.preferredLanguage) }));
+  else if (f.sharedLanguages.some((l) => l !== "English")) out.push(tx("You can both speak {v0}", { v0: list(f.sharedLanguages.filter((l) => l !== "English")) }));
+  if (f.sharedInterests.length) out.push(tx("Shared interest: {v0}", { v0: lower(list(f.sharedInterests.slice(0, 2))) }));
+  else if (f.industryMatch) out.push(tx("Interested in {v0}", { v0: lower(pro.field) }));
+  if (!out.length) out.push(tx("Studying {v0}", { v0: student.fieldOfStudy || "at " + student.university || "a related field" }));
   return out.slice(0, 4);
 }
