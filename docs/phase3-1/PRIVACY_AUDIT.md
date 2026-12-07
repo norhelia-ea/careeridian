@@ -1,0 +1,8 @@
+# Privacy audit and cleanup (final)
+
+- **Founder's CV:** a temporary copy used for UAT (`uat_tmp/real_cv.pdf`) and two synthetic test .docx files were **deleted** (`uat_tmp/` removed). The founder's original CV was never touched. The CV was analysed by the live AI once earlier in Phase 3.1 with the founder's approval; it was not re-sent in this stage. Nothing derived from it is committed; the temporary demo database that held its cached analysis is wiped at each `tools/live_demo.sh start`.
+- **Not committed:** `.env` (ignored, kept: live AI is needed for the demo), `uat_tmp/`, `backups-private/`, databases, uploads. No API key pattern exists in tracked files except obviously fake keys used by two tests (`sk-ant-...FAKE`/`SECRET-VALUE`).
+- **Names:** first names of the founder appear in test fixtures and in `docs/phase2-2/DATA_PRESERVATION.md` from earlier phases (history kept; not rewritten). The evidence ZIP excludes tests, tools and phase 2.2 documents.
+- **Screenshots:** only synthetic identities and synthetic portraits; none shows the founder's CV, photo or profile.
+- **Leftovers outside the repo (founder to remove if desired):** `/tmp/careeridian_live_api.log` (technical log lines; may include short error details), `/tmp/es_scan.txt`, `/tmp/careeridian_live_demo.db`. Command: `rm -f /tmp/careeridian_live_api.log /tmp/es_scan.txt /tmp/careeridian_live_demo.db`. A copy of the CV that the founder attached to this chat remains in the chat attachment store; it cannot be deleted from here.
+- **Not done on purpose:** the API key was not revoked and `.env` was not deleted (the demo needs live AI). Revoke `norhe-api-key` after the presentation.

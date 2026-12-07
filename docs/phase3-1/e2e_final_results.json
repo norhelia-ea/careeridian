@@ -163,9 +163,7 @@
  ],
  "spanishUntranslatedCandidates": {
   "student/discover": [
-   "More people to discover",
-   "SQL and Python",
-   "“I remember how hard the first analyst job search felt. Happy to share what worked.”"
+   "“I help students think in metrics and prepare for analytics interviews at product companies.”"
   ],
   "student/matches": [
    "Aún no hay conexiones"
@@ -179,12 +177,9 @@
   "student/profile": [
    "Aún no hay temas elegidos. Puedes continuar sin ninguno.",
    "Experiencia profesional previaOpcional. Tu historial laboral, no tus estudios actuales.",
-   "No preference",
    "Sugerencias basadas en reglas a partir de lo que escribiste. Son ideas, no experiencia verificada, y nada se a"
   ],
-  "professional/discover": [
-   "More students to meet"
-  ],
+  "professional/discover": [],
   "professional/requests": [
    "How quantitative roles in finance differ from analytics roles."
   ],
@@ -199,7 +194,6 @@
    "Las conversaciones de pago son una hipótesis de negocio sin validar. No se asume que los estudiantes quieran p"
   ],
   "professional/profile": [
-   "No preference",
    "Sugerencias basadas en reglas a partir de lo que escribiste. Son ideas, no experiencia verificada, y nada se a"
   ]
  }

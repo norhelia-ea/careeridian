@@ -21,3 +21,7 @@ Every item was reproduced or read in the code before it was changed. "Regression
 | 15 | Demo Mode text in narrow columns | One column | `<p class="flex">` made every text node a flex item | Inline icon in a normal paragraph | frontend only | |
 | 16 | Long university/program names cut; Save bar covered fields | Readable | Single-line inputs; no bottom padding | Two-row text areas; extra bottom padding | frontend only | |
 | 17 | Same concept twice on a card (specialty + mentoring topic) | One tag | Both lists shown | Card hides specialties already shown as a topic (data keeps both) | frontend only | |
+| 18 | Graduation date "illegible" | Date reaches the AI | Address-redaction regex crossed a line break (case-insensitive) and erased "December 2017" + next heading as an address | One-line, capitalised-word match | test_phase31 (year before next line) | End-to-end AI re-run pending approval |
+| 19 | Plain words after "visa"/"id" redacted as identifiers | Only identifiers with digits | Pattern allowed letters only | Requires a digit | test_phase31 | |
+| 20 | Spanish missing on older post-login screens | Spanish everywhere | ~250 hard-coded English strings | `tx()` layer + dictionary | final e2e ES scan | Dialogs/errors not scanned |
+| 21 | Request rank position wrong after skipping | Real position | Position taken from a shrinking list | Position map fixed per list | final e2e RANK | AI-ordered path not re-run in browser |
