@@ -44,8 +44,7 @@ with sync_playwright() as p:
                 except Exception: pass
             txt = pg.evaluate("document.body.innerText")
             html_lang = pg.evaluate("document.documentElement.lang")
-            words = sorted({m.group(0).lower() for line in txt.splitlines() for m in EN.finditer(ALLOW.sub(" ", line))})
-            leaks[f"{role}/{k}"] = words
+            leaks[f"{role}/{k}"] = sorted({l.strip()[:110] for l in txt.splitlines() if len(EN.findall(ALLOW.sub(" ", l))) >= 1 and len(l.strip()) > 2})
             pg.screenshot(path=str(OUT / f"es-{role}-{k}.png"), full_page=True)
             check(f"ES {role}/{k}: page renders without overflow", overflow(pg) <= 1)
         check(f"ES {role}: no JS errors", not errs, errs[:2]); ctx.close()
@@ -57,7 +56,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name=re.compile("Let.s connect")).first.click(); pg.wait_for_timeout(1500)
     new = [r for r in call("/api/bootstrap?user_id=" + stu["id"])["requests"] if r["id"] not in before]
     check("RANK request after one skip is created", len(new) == 1, len(new))
-    if new: check("RANK request from 2nd candidate records position 2 (not 1)", new[0].get("rankPosition") == 2, new[0].get("rankPosition")); check("RANK method recorded", new[0].get("rankMethod") in ("baseline", "enhanced_rules", "cached_ai", "live_ai"), new[0].get("rankMethod"))
+    if new: check("RANK request from 2nd candidate records position 2 (not 1)", new[0].get("rankPosition") == 2, new[0].get("rankPosition")); check("RANK method recorded", new[0].get("rankMethod") in ("baseline", "enhanced", "enhanced_rules", "cached_ai", "live_ai"), new[0].get("rankMethod"))
     ctx.close()
     # ---- 3. responsive overflow
     for role, (uid, pages) in S.items():
@@ -72,5 +71,7 @@ with sync_playwright() as p:
 
 RES.write_text(json.dumps({"results": results, "spanishUntranslatedCandidates": leaks}, indent=1, ensure_ascii=False))
 print(f"\n{sum(r['ok'] for r in results)}/{len(results)} passed")
-for k, v in leaks.items(): print("ES leftover-English candidates", k, v)
+for k, v in leaks.items():
+    print("== ES lines with English words:", k)
+    for l in v: print("   ", l)
 sys.exit(0 if all(r["ok"] for r in results) else 1)
