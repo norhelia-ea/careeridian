@@ -304,5 +304,19 @@
  "lr.refreshNote": "Usa la IA otra vez (una llamada nueva). Si cambian tu perfil o los filtros, también se actualiza.",
  "lr.titleCached": "Análisis de IA para ti (resultado guardado)",
  "lr.details": "Cómo se hizo este orden",
- "why.secondary": "Explicación basada en reglas (para comparar)"
+ "why.secondary": "Explicación basada en reglas (para comparar)",
+ "ph.title": "Tu foto de perfil",
+ "ph.sub": "Ayuda a que otros te reconozcan antes de tu café.",
+ "ph.choose": "Elegir foto",
+ "ph.replace": "Cambiar foto",
+ "ph.use": "Usar esta foto",
+ "ph.useReplace": "Reemplazar con esta foto",
+ "ph.uploading": "Subiendo…",
+ "ph.cancel": "Cancelar",
+ "ph.remove": "Quitar foto",
+ "ph.formats": "JPG, PNG o WebP · Hasta 5 MB",
+ "ph.optional": "Opcional. Puedes cambiarla o quitarla cuando quieras.",
+ "ph.badType": "Elige una imagen JPG, PNG o WebP.",
+ "ph.tooBig": "Ese archivo pesa más de 5 MB.",
+ "ph.preview": "Vista previa de tu nueva foto"
 }

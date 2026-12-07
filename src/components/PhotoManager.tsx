@@ -1,6 +1,7 @@
 import { Camera, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { useI18n } from "../lib/i18n";
 import { useSession } from "../state/store";
 
 const MAX = 5 * 1024 * 1024;
@@ -13,6 +14,7 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"];
  */
 export function PhotoManager() {
   const { me, refresh } = useSession();
+  const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [err, setErr] = useState("");
@@ -24,8 +26,8 @@ export function PhotoManager() {
   const pick = (f: File | undefined) => {
     setErr("");
     if (!f) return;
-    if (!TYPES.includes(f.type)) return setErr("Please choose a JPG, PNG or WebP image.");
-    if (f.size > MAX) return setErr("That file is larger than 5 MB.");
+    if (!TYPES.includes(f.type)) return setErr(t("ph.badType"));
+    if (f.size > MAX) return setErr(t("ph.tooBig"));
     if (preview) URL.revokeObjectURL(preview);
     setFile(f); setPreview(URL.createObjectURL(f));
   };
@@ -41,23 +43,23 @@ export function PhotoManager() {
   };
 
   return (
-    <section aria-label="Profile photo" className="flex flex-col items-center gap-3 rounded-tile bg-cloud p-5 text-center" data-testid="photo-manager">
-      {preview && <img src={preview} alt="Preview of your new photo" className="h-28 w-28 rounded-full object-cover object-top ring-2 ring-lavender" />}
+    <section aria-label={t("ph.title")} className="flex flex-col items-center gap-3 rounded-tile bg-cloud p-5 text-center" data-testid="photo-manager">
+      {preview && <img src={preview} alt={t("ph.preview")} className="h-28 w-28 rounded-full object-cover object-top ring-2 ring-lavender" />}
       <div className="w-full">
-        <h2 className="text-base font-extrabold">Your profile photo</h2>
-        <p className="mt-1 text-sm text-muted">Help others recognize you before your coffee chat.</p>
+        <h2 className="text-base font-extrabold">{t("ph.title")}</h2>
+        <p className="mt-1 text-sm text-muted">{t("ph.sub")}</p>
       </div>
       <input ref={input} id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       <div className="flex w-full flex-col gap-2">
-        {!file && <label htmlFor="photo-file" className="btn-ghost w-full cursor-pointer justify-center"><Camera size={16} aria-hidden />{has ? "Replace photo" : "Choose photo"}</label>}
+        {!file && <label htmlFor="photo-file" className="btn-ghost w-full cursor-pointer justify-center"><Camera size={16} aria-hidden />{has ? t("ph.replace") : t("ph.choose")}</label>}
         {file && <>
-          <button className="btn-primary w-full justify-center" disabled={busy} onClick={upload}><Upload size={16} aria-hidden />{busy ? "Uploading…" : has ? "Replace with this photo" : "Use this photo"}</button>
-          <button className="btn-ghost w-full justify-center" disabled={busy} onClick={cancel}>Cancel</button>
+          <button className="btn-primary w-full justify-center" disabled={busy} onClick={upload}><Upload size={16} aria-hidden />{busy ? t("ph.uploading") : has ? t("ph.useReplace") : t("ph.use")}</button>
+          <button className="btn-ghost w-full justify-center" disabled={busy} onClick={cancel}>{t("ph.cancel")}</button>
         </>}
-        {has && !file && <button className="btn-ghost w-full justify-center" disabled={busy} onClick={remove}><Trash2 size={16} aria-hidden />Remove photo</button>}
+        {has && !file && <button className="btn-ghost w-full justify-center" disabled={busy} onClick={remove}><Trash2 size={16} aria-hidden />{t("ph.remove")}</button>}
       </div>
-      <p className="text-xs text-muted">JPG, PNG or WebP · Up to 5 MB</p>
-      <p className="text-xs text-muted">Optional. You can change or remove it anytime.</p>
+      <p className="text-xs text-muted">{t("ph.formats")}</p>
+      <p className="text-xs text-muted">{t("ph.optional")}</p>
       {err && <p role="alert" className="w-full rounded-tile bg-peach/60 p-2 text-sm font-semibold">{err}</p>}
     </section>
   );

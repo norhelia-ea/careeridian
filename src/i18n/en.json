@@ -304,5 +304,19 @@
  "lr.refreshNote": "Uses the AI again (one new call). Your profile or filters changing also refreshes it.",
  "lr.titleCached": "AI analysis for you (saved result)",
  "lr.details": "How this order was made",
- "why.secondary": "Rule-based explanation (for comparison)"
+ "why.secondary": "Rule-based explanation (for comparison)",
+ "ph.title": "Your profile photo",
+ "ph.sub": "Help others recognize you before your coffee chat.",
+ "ph.choose": "Choose photo",
+ "ph.replace": "Replace photo",
+ "ph.use": "Use this photo",
+ "ph.useReplace": "Replace with this photo",
+ "ph.uploading": "Uploading…",
+ "ph.cancel": "Cancel",
+ "ph.remove": "Remove photo",
+ "ph.formats": "JPG, PNG or WebP · Up to 5 MB",
+ "ph.optional": "Optional. You can change or remove it anytime.",
+ "ph.badType": "Please choose a JPG, PNG or WebP image.",
+ "ph.tooBig": "That file is larger than 5 MB.",
+ "ph.preview": "Preview of your new photo"
 }

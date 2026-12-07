@@ -22,7 +22,7 @@ out = {"label": r["label"], "source": r["source"], "usage": r["usage"],
        "education": [(e["school"], e["program"], e.get("end"), e.get("status")) for e in d["facts"]["education"]],
        "years": c["years"], "yearsApprox": c.get("approximate"), "backgroundField": c["backgroundField"], "reconciled": c.get("reconciled"), "customInterests": c.get("customInterests"),
        "professionalSummary": d["suggestions"].get("professionalSummary"), "bio": d["suggestions"].get("bio"),
-       "interests": d["suggestions"]["interests"], "objectives": d["suggestions"]["objectives"], "learnTopics": d["suggestions"]["learnTopics"],
+       "interests": d["suggestions"].get("interests"), "objectives": d["suggestions"].get("networkingObjectives"), "learnTopics": d["suggestions"].get("learn"), "helpWith": d["suggestions"].get("helpWith"),
        "specialties": d["suggestions"].get("specialties"), "peopleToMeet": d["suggestions"].get("peopleToMeet"),
        "missing": d["missing"], "ambiguous": d["ambiguous"], "languages": d["facts"]["languages"]}
 print(json.dumps(out, indent=1, ensure_ascii=False))

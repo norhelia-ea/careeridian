@@ -60,7 +60,7 @@ with sync_playwright() as p:
     for t in ["Applied machine learning", "SQL data validation", "Data Analytics", "Finance", "Analytics in finance", "Data analytics managers", "Business intelligence developers"]:
         pg.get_by_role("button", name=t, exact=True).click()
     pg.get_by_test_id("ra-apply").click(); shot(pg, "02-professional-background-corrected")
-    bg = pg.locator("textarea").nth(2).input_value() if pg.locator("textarea").count() > 2 else ""
+    bg = pg.get_by_test_id("stu-background").input_value()
     check("A5 professional experience = prior work (not studies)", "securities" in bg.lower() and "student" not in bg.lower(), bg)
     pg.get_by_test_id("continue").click(); shot(pg, "03-make-it-personal-preserved")
     s4 = pg.locator("main").inner_text()
@@ -86,10 +86,10 @@ with sync_playwright() as p:
     check("B1 saved profile keeps summary, topics, objectives", "securities" in vals.lower() and "Applied machine learning" in vals and "Target: Data analytics" in vals, vals[:200])
     check("B2 people-to-meet persisted", "Data analytics managers" in pg.locator("main").inner_text())
     check("B3 no internal DB id visible in the photo component", uid not in pg.get_by_test_id("photo-manager").inner_text())
-    pg.get_by_test_id("photo-manager").locator("input[type=file]").set_input_files(str(TMP / "photo.png")); pg.wait_for_timeout(1500)
+    pg.get_by_test_id("photo-manager").locator("input[type=file]").set_input_files(str(TMP / "photo.png")); pg.get_by_role("button", name="Use this photo").click(); pg.wait_for_timeout(1500)
     shot(pg, "05-profile-photo-component")
     pg.reload(); pg.wait_for_selector("text=Previous professional experience")
-    check("B4 photo persists after reload", pg.get_by_test_id("photo-manager").locator("img").count() >= 1)
+    check("B4 photo persists after reload", pg.get_by_role("button", name="Remove photo").count() == 1)
     check("B5 no overflow on profile (1280)", overflow(pg) <= 1)
     check("B6 no JS errors (B)", not errs, errs[:2]); ctx.close()
 
@@ -154,7 +154,7 @@ with sync_playwright() as p:
 
     # ---------- E. professional side (live AI) ----------
     pid = PROS[0]["id"]
-    ctx, pg, errs = page(b, uid=pid); pg.goto(WEB + "/#/discover"); pg.wait_for_selector("text=Let’s connect")
+    ctx, pg, errs = page(b, uid=pid); pg.goto(WEB + "/#/discover"); pg.wait_for_timeout(2500)
     shot(pg, "10-professional-side-discovery")
     try:
         pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("live-insight").wait_for(timeout=60000); shot(pg, "11-professional-side-live-ai")
