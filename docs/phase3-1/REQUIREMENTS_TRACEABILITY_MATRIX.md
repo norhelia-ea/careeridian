@@ -3,7 +3,7 @@
 **Provenance.** The original Phase 3.1 prompt text was not re-read verbatim in this stage; requirements are reconstructed from the Phase 3.1 root-cause register, user-acceptance notes, readiness report, and the completion brief (sections 3–24). IDs are therefore mine, and the list is material requirements (51), not every sentence of the prompts.
 A requirement is "verified" only if a test, script run, or reviewed screenshot supports it, not because code was modified.
 
-**Totals:** Implemented and verified **34** · Implemented but not fully verified **11** · Partially implemented **4** · Not implemented **0** · Not applicable **2** (total 51).
+**Totals:** Implemented and verified **37** · Implemented but not fully verified **11** · Partially implemented **4** · Not implemented **0** · Not applicable **2** (total 54).
 
 | ID | Requirement | Status | File / function | Verification method | Evidence / UAT item | Remaining limitation | Decision |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ A requirement is "verified" only if a test, script run, or reviewed screenshot s
 | R26 | Photo persistence after reload | Implemented and verified | /api/profile/photo | E2E B4 | UAT #25 | Sign-in persistence not tested | Keep |
 | R27 | Counterpart-facing photo and nav avatar | Implemented but not fully verified | ProfileCard.tsx | not tested | UAT #26 | Not tested | Document |
 | R28 | Internal ID hidden in normal UI | Implemented and verified | Profile.tsx | E2E B3 | UAT #23 | Shown for synthetic profiles in Demo Mode | Keep |
-| R29 | Long text readable; sticky Save not covering fields | Implemented but not fully verified | Profile.tsx | code only | UAT #24 | Not tested | Document |
+| R29 | Long text readable; sticky Save not covering fields | Implemented and verified | ResumeAssist.tsx AutoText; Profile.tsx | uat2 U7 | UAT #24,#37 | Review screen only; My Profile not retested | Keep |
 | R30 | Demo Mode panel layout | Implemented and verified | Shell.tsx | screenshot 15 | UAT #20 | — | Keep |
 | R31 | Complete Spanish localization | Partially implemented | i18n.ts tx(); es.json; es-ui.json | final e2e ES scan (11 pages) | UAT #28 | Dialogs, notifications, error messages, Evaluation page not scanned | Do not claim full ES support |
 | R32 | Language switch does not reset selections | Implemented but not fully verified | i18n.ts | not tested | — | Not tested | Document |
@@ -56,5 +56,8 @@ A requirement is "verified" only if a test, script run, or reviewed screenshot s
 | R47 | Final evidence ZIP v2 verified | Implemented and verified | repo root | inventory + checks | — | — | Keep |
 | R48 | No push, no deploy, local commits only | Implemented and verified | git | git log/remote untouched | — | — | Keep |
 | R49 | .env and API key preserved, not committed | Implemented and verified | .gitignore | git check-ignore | — | — | Keep |
+| R52 | Coach: one generation control, AI first, rule-based for comparison, Copy copies active set, second-person wording | Implemented and verified | CoachPanel.tsx; ai/coach.py | uat2 U9-U13 | UAT #39-#43 | One synthetic pair | Keep |
+| R53 | Onboarding scroll reset between steps | Implemented and verified | Onboard.tsx | uat2 U14 | UAT #44 | 1280 px only | Keep |
+| R54 | Running stack matches the checkpoint (health build / prompt version) | Implemented but not fully verified | app.py /api/health | demo stack verified; founder stack as found was stale | UAT #45 | Founder stack not yet restarted | Founder to restart and confirm |
 | R50 | Messaging | Not applicable | — | — | — | Outside product scope; absent by design | Documented, not built |
 | R51 | Payments | Not applicable | — | — | — | No payment processing by design | Documented, not built |

@@ -25,3 +25,10 @@ Every item was reproduced or read in the code before it was changed. "Regression
 | 19 | Plain words after "visa"/"id" redacted as identifiers | Only identifiers with digits | Pattern allowed letters only | Requires a digit | test_phase31 | |
 | 20 | Spanish missing on older post-login screens | Spanish everywhere | ~250 hard-coded English strings | `tx()` layer + dictionary | final e2e ES scan | Dialogs/errors not scanned |
 | 21 | Request rank position wrong after skipping | Real position | Position taken from a shrinking list | Position map fixed per list | final e2e RANK | AI-ordered path not re-run in browser |
+| 22 | UAT2: "future" for May/Nov 2026 | Dates up to today not future | Guard compared years only; model compared loosely | Month-aware guard + prompt rule | test_phase31; uat2 U3 | Bare current year is kept |
+| 23 | UAT2: stale API behind 5173 | Frontend and API on same build | API on 8765 predated the fixes (Vite hot-reloads, Python does not) | /api/health build + promptVersion; cache key v3.1.1 | founder diagnostics; uat2 V0 | Founder must restart own API |
+| 24 | UAT2: empty summary / Step 3 | Summary and background filled when jobs exist | Summary empty when the AI left it blank | Client fallback from the jobs | uat2 U1, U2 | |
+| 25 | UAT2: previous field = target field | Past field only | Prompt did not separate past work from desired field | Prompt rule | uat2 U6 | One live run |
+| 26 | UAT2: clipped university/program | Fully visible | Fixed-row text areas | Auto-growing text areas | uat2 U7 | |
+| 27 | UAT2: next step heading clipped | Step starts at top | No scroll reset on step change | scrollTo(0) on step | uat2 U14 | |
+| 28 | UAT2: Coach controls/hierarchy/wording | One control, AI first, copy active set, "you" | Two buttons, rules first, third-person prompts | CoachPanel rewrite; prompt rules | uat2 U9-U13 | Wording not human-rated |

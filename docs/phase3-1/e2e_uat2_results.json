@@ -1,0 +1,127 @@
+[
+ {
+  "name": "V0 API reports build and prompt version 3.1.1",
+  "ok": true,
+  "detail": "{'ok': True, 'service': 'careeridian-api', 'auth': 'demo identities only (not secure authentication)', 'liveAI': True, 'build': '2d93118', 'promptVersion': '3.1.1'}"
+ },
+ {
+  "name": "U1 three previous positions listed",
+  "ok": true,
+  "detail": "Cached AI suggestions (no new call)\nNothing is saved yet. Edit, select or reject everything below.\n\nInformation found in your resume\n\nTaken from the text of your resume. Correct anything that is wrong.\n\nUniversity\nProgram or field of study\n\u2022 MSc Business Analytics \u00b7 Fictional State University of App"
+ },
+ {
+  "name": "U1 suggested professional summary is not empty and mentions the work",
+  "ok": true,
+  "detail": "About five years as a financial regulatory analyst plus data and research internships. Work covered portfolio supervision, regulatory reporting review, and SQL and Power BI reporting."
+ },
+ {
+  "name": "U1 'No previous professional experience' is not shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U3 no past project/education date is called future",
+  "ok": true,
+  "detail": ".\n\nNot found in your resume (add it later if you like):\n\nWork since August 2023 not stated\nSchool for the bachelor's degree\n\nYou will confirm availability, preferred language, meeting format and price yourself in step 5. They are never filled from the resume.\n\nThis only fills the next steps. Your profile is created at the end, after Review.\n\nUse selected in my profile\nReject all and build manually"
+ },
+ {
+  "name": "U4 graduation date not described as garbled/missing/illegible",
+  "ok": true,
+  "detail": "Cached AI suggestions (no new call)\nNothing is saved yet. Edit, select or reject everything below.\n\nInformation found in your resume\n\nTaken from the text of your resume. Correct anything that is wrong.\n\nUniversity\nProgram or field of study\n\u2022 MSc Business Analytics \u00b7 Fictional State University of Applied Analytics and Management Sciences - Graduate School of Business (in progress 2026-12)\n\u2022 BSc Sys"
+ },
+ {
+  "name": "U5 redaction removed no ids/addresses from this synthetic resume",
+  "ok": true,
+  "detail": "{'email': 1, 'url': 1, 'phone': 1, 'address': 0, 'id': 0}"
+ },
+ {
+  "name": "U5 privacy safeguards still redact email, phone and link",
+  "ok": true,
+  "detail": "{'email': 1, 'url': 1, 'phone': 1, 'address': 0, 'id': 0}"
+ },
+ {
+  "name": "U7 university and program are fully visible (no clipping)",
+  "ok": true,
+  "detail": "['Fictional State University of Applied Analytics and Manageme', 'MSc Business Analytics']"
+ },
+ {
+  "name": "U7 program remains editable",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U2 Previous professional experience is filled after applying",
+  "ok": true,
+  "detail": "About five years as a financial regulatory analyst plus data and research internships. Work covered portfolio supervision, regulatory reporting review, and SQL and Power BI reporting."
+ },
+ {
+  "name": "U6 previous field is Finance, not the target 'Data Analytics'",
+  "ok": true,
+  "detail": "['Finance']"
+ },
+ {
+  "name": "U14 next step starts at the top and its heading is visible",
+  "ok": true,
+  "detail": "[0, {'x': 465.59375, 'y': 44, 'width': 87.3125, 'height': 20}]"
+ },
+ {
+  "name": "U14 second step change also starts at the top",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U0 no JS errors (onboarding)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "U12 before AI, Copy copies the rule-based set on screen",
+  "ok": true,
+  "detail": "1. \u00bfC\u00f3mo construiste tu carrera en anal\u00edtica de datos dentro de la industria de fintech en EE. UU.?\n2. \u00bfQu\u00e9 habilidades "
+ },
+ {
+  "name": "U9 coach returns 3 personalized questions",
+  "ok": true,
+  "detail": "['1. T\u00fa tambi\u00e9n hiciste una transici\u00f3n desde finanzas hacia anal\u00edtica. \u00bfQu\u00e9 fue lo m\u00e1s dif\u00edcil y qu\u00e9 de tu experiencia previa te result\u00f3 m\u00e1s \u00fatil?\\nWhy: Ambos vienen de finanzas y t\u00fa quieres explorar una transici\u00f3n hacia anal\u00edtica de datos.', '2. Yo trabaj\u00e9 con SQL y Power BI en reportes regulatorios. \u00bfC\u00f3mo aprovechar\u00edas esa base para orientarte hacia Business Intelligence y qu\u00e9 habilidades reforz"
+ },
+ {
+  "name": "U13 coach speaks to 'you', not 'the student'/'the requester'",
+  "ok": true,
+  "detail": "Goal for this chat: Tu meta es entender c\u00f3mo pasar de analista regulatorio financiero a anal\u00edtica de datos y qu\u00e9 pasos concretos dar durante tu m\u00e1ster.\n\n1. T\u00fa tambi\u00e9n hiciste una transici\u00f3n desde finanzas hacia anal\u00edtica. \u00bfQu\u00e9 fue lo m\u00e1s dif\u00edcil y qu\u00e9 de tu experiencia previa te result\u00f3 m\u00e1s \u00fatil?\nWh"
+ },
+ {
+  "name": "U10 exactly one generation control",
+  "ok": true,
+  "detail": "['Generate again']"
+ },
+ {
+  "name": "U11 AI preparation is first; rule-based questions hidden but accessible",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U12 with AI, Copy copies the AI questions",
+  "ok": true,
+  "detail": "1. T\u00fa tambi\u00e9n hiciste una transici\u00f3n desde finanzas hacia anal\u00edtica. \u00bfQu\u00e9 fue lo m\u00e1s dif\u00edcil y qu\u00e9 de tu experiencia previa te result\u00f3 m\u00e1s \u00fatil?\n2. Yo trabaj\u00e9 con SQL y Power BI en reportes regulatori"
+ },
+ {
+  "name": "U11 rule-based questions open for comparison below the AI result",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U12 Copy still copies the AI set while comparison is open",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "U10 'Generate again' produces a fresh result labelled Live AI",
+  "ok": true,
+  "detail": "Live AI"
+ },
+ {
+  "name": "U0 no JS errors (coach)",
+  "ok": true,
+  "detail": "[]"
+ }
+]
