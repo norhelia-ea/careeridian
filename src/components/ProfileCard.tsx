@@ -1,4 +1,5 @@
 import { Bookmark, Check, Clock, Globe2, Heart, X } from "lucide-react";
+import { tx } from "../lib/i18n";
 import { DAY_NAMES } from "../data/vocab";
 import type { Professional, Student } from "../types";
 import { Avatar } from "./Avatar";
@@ -32,18 +33,18 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <span className="flex items-center gap-1.5 font-medium"><Globe2 size={15} className="text-lavender" aria-hidden />{pro.languages.join(" · ")}</span>
-          <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />20 min · {pro.availabilityDays.map((d) => DAY_NAMES[d]).join(", ")}</span>
+          <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />20 min · {pro.availabilityDays.map((d) => tx(DAY_NAMES[d])).join(", ")}</span>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${pro.price === 0 ? "bg-sage text-sage-dark" : "bg-peach text-midnight"}`}>{priceLabel(pro)}</span>
         </div>
-        <ul className="flex flex-wrap gap-2" aria-label="Can help with">
+        <ul className="flex flex-wrap gap-2" aria-label={tx("Can help with")}>
           {shown.map((c) => <li key={c} className="chip">{c}</li>)}
           {pro.canHelp.length > shown.length && <li className="chip-plain">+{pro.canHelp.length - shown.length}</li>}
         </ul>
-        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
+        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label={tx("Specialties")}>{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
         {pro.bio && <p className="line-clamp-2 hidden text-sm leading-relaxed text-muted sm:block">“{pro.bio}”</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${pro.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
-          <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />Let’s connect</button>
+          <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />{tx("Let’s connect")}</button>
         </div>
         <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends a request. You’re connected only if {pro.firstName} accepts too.</p>
       </div>
@@ -72,15 +73,15 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <span className="flex items-center gap-1.5 font-medium"><Globe2 size={15} className="text-lavender" aria-hidden />{student.languages.join(" · ")}</span>
-          {student.availabilityDays.length > 0 && <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />{student.availabilityDays.map((d) => DAY_NAMES[d]).join(", ")}</span>}
+          {student.availabilityDays.length > 0 && <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />{student.availabilityDays.map((d) => tx(DAY_NAMES[d])).join(", ")}</span>}
         </div>
-        <ul className="flex flex-wrap gap-2" aria-label="Interests">{shown.map((c) => <li key={c} className="chip">{c}</li>)}</ul>
-        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
-        {student.background && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">Experience:</span> {student.background}</p>}
-        {student.wantsToLearn && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">Wants to learn:</span> {student.wantsToLearn}</p>}
+        <ul className="flex flex-wrap gap-2" aria-label={tx("Interests")}>{shown.map((c) => <li key={c} className="chip">{c}</li>)}</ul>
+        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label={tx("Specialties")}>{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
+        {student.background && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">{tx("Experience:")}</span> {student.background}</p>}
+        {student.wantsToLearn && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">{tx("Wants to learn:")}</span> {student.wantsToLearn}</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${student.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
-          <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />Offer to meet</button>
+          <button onClick={onConnect} disabled={disabled} className="btn-primary h-12 flex-1 text-base"><Heart size={17} aria-hidden />{tx("Offer to meet")}</button>
         </div>
         <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Check size={12} aria-hidden />Sends an invitation. You’re connected only if {student.firstName} accepts too.</p>
       </div>

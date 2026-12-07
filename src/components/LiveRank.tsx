@@ -61,7 +61,14 @@ export function useLiveRank<T>(items: T[], getId: (t: T) => string, uid: string,
   );
   // What actually ordered the list on screen right now (recorded with a connection request for attribution).
   const method: RankMethod = live ? (live.label === "cached_ai" ? "cached_ai" : "live_ai") : failed ? "rule_based_fallback" : baseMethod;
-  return { view, bar, itemFor, live, method };
+  // Rank attribution: the position each person had in the ordering that was on screen when that ordering was produced. Skipping people does not renumber
+  // the others; a new ordering (other method, new AI result, other filters or profile) starts a new numbering. After a page reload the people already
+  // skipped are no longer in the list, so numbering restarts from what is left (earlier history is never reconstructed).
+  const tag = `${method}|${key}|${live ? live.order.map((o) => o.id).join(",") : ""}`;
+  const pos = useRef<{ tag: string; map: Map<string, number> }>({ tag: "", map: new Map() });
+  if (pos.current.tag !== tag) pos.current = { tag, map: new Map(view.map((x, i) => [getId(x), i + 1] as [string, number])) };
+  const positionOf = (id: string): number => pos.current.map.get(id) ?? pos.current.map.size + 1;
+  return { view, bar, itemFor, live, method, positionOf };
 }
 
 export function LiveInsight({ item, total, cached }: { item: RankItem; total: number; cached: boolean }) {

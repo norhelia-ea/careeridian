@@ -1,7 +1,7 @@
 import { Bell, BarChart3, ChevronDown, LogOut, Bookmark, Calendar, Check, Coffee, Compass, Inbox, Info, RotateCcw, SlidersHorizontal, Trash2, User, UserPlus, Users, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MODE_LABEL } from "../lib/aiProvider";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { describeNotification } from "../lib/notifications";
 import { useSession, useStore } from "../state/store";
 import type { Role } from "../types";
@@ -28,17 +28,17 @@ const ic = (C: typeof Compass) => <C size={20} aria-hidden />;
 export const NAV: Record<Role, NavItem[]> = {
   student: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
-    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
-    { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
+    { key: "matches", label: tx("My Connections"), short: "Connections", icon: ic(Users) },
+    { key: "chats", label: tx("Coffee Chats"), short: "Chats", icon: ic(Coffee) },
     { key: "saved", label: "Saved", short: "Saved", icon: ic(Bookmark) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
   ],
   professional: [
     { key: "discover", label: "Discover", short: "Discover", icon: ic(Compass) },
     { key: "requests", label: "Requests", short: "Requests", icon: ic(Inbox) },
-    { key: "matches", label: "My Connections", short: "Connections", icon: ic(Users) },
-    { key: "chats", label: "Coffee Chats", short: "Chats", icon: ic(Coffee) },
-    { key: "availability", label: "Availability", short: "Hours", icon: ic(Calendar) },
+    { key: "matches", label: tx("My Connections"), short: "Connections", icon: ic(Users) },
+    { key: "chats", label: tx("Coffee Chats"), short: "Chats", icon: ic(Coffee) },
+    { key: "availability", label: tx("Availability"), short: "Hours", icon: ic(Calendar) },
     { key: "profile", label: "Profile", short: "Profile", icon: ic(User) },
   ],
 };
@@ -76,12 +76,12 @@ function NotificationBell() {
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-lavender px-1 text-[10px] font-extrabold leading-[18px] text-white">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Notifications" className="pop absolute right-0 top-12 z-40 w-[340px] max-w-[calc(100vw-24px)] rounded-card border border-line bg-white p-3 shadow-soft">
+        <div role="dialog" aria-label={tx("Notifications")} className="pop absolute right-0 top-12 z-40 w-[340px] max-w-[calc(100vw-24px)] rounded-card border border-line bg-white p-3 shadow-soft">
           <div className="flex items-center justify-between px-2 pb-2">
-            <p className="text-sm font-extrabold">Notifications</p>
-            {unread > 0 && <button className="text-xs font-bold text-lavender hover:underline" onClick={() => dispatch({ t: "markRead", all: true })}><Check size={12} className="mr-1 inline" aria-hidden />Mark all as read</button>}
+            <p className="text-sm font-extrabold">{tx("Notifications")}</p>
+            {unread > 0 && <button className="text-xs font-bold text-lavender hover:underline" onClick={() => dispatch({ t: "markRead", all: true })}><Check size={12} className="mr-1 inline" aria-hidden />{tx("Mark all as read")}</button>}
           </div>
-          {items.length === 0 ? <p className="px-2 py-6 text-center text-sm text-muted">You’re all caught up.</p> : (
+          {items.length === 0 ? <p className="px-2 py-6 text-center text-sm text-muted">{tx("You’re all caught up.")}</p> : (
             <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
               {items.map((n) => {
                 const v = describeNotification(n, state);
@@ -89,7 +89,7 @@ function NotificationBell() {
                   <li key={n.id}>
                     <button onClick={() => { void dispatch({ t: "markRead", ids: [n.id] }); setOpen(false); go(v.page); }} className={`flex w-full gap-3 rounded-tile px-3 py-2.5 text-left hover:bg-cloud ${n.read ? "" : "bg-lavender-soft/40"}`}>
                       <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-lavender"}`} aria-hidden />
-                      <span className="min-w-0"><span className="block text-sm font-bold leading-snug">{v.title}</span>{v.detail && <span className="mt-0.5 block text-xs text-muted">{v.detail}</span>}{v.demo && <SimBadge text="Demo response" />}</span>
+                      <span className="min-w-0"><span className="block text-sm font-bold leading-snug">{v.title}</span>{v.detail && <span className="mt-0.5 block text-xs text-muted">{v.detail}</span>}{v.demo && <SimBadge text={tx("Demo response")} />}</span>
                     </button>
                   </li>
                 );
@@ -109,8 +109,8 @@ export function TopNav({ page }: { page: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-4 px-5 lg:px-10">
-        <button onClick={() => go(defaultPage(role))} aria-label="Careeridian home" className="shrink-0"><Logo size="sm" /></button>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <button onClick={() => go(defaultPage(role))} aria-label={tx("Careeridian home")} className="shrink-0"><Logo size="sm" /></button>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={tx("Main navigation")}>
           {NAV[role].map((n) => (
             <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
               className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${page === n.key ? "bg-lavender-soft text-lavender-dark" : "text-muted hover:text-midnight"}`}>{n.label}<Badge n={badges[n.key] ?? 0} /></button>
@@ -170,14 +170,14 @@ export function AccountMenu() {
 
 export function LangSwitch({ lang, setLang, dark = false }: { lang: "en" | "es"; setLang: (l: "en" | "es") => void; dark?: boolean }) {
   const b = (l: "en" | "es") => `rounded-full px-2.5 py-1 text-xs font-bold ${lang === l ? (dark ? "bg-white text-midnight" : "bg-lavender text-white") : dark ? "text-white/80 hover:text-white" : "text-muted hover:text-midnight"}`;
-  return <div className={`inline-flex gap-0.5 rounded-full p-0.5 ${dark ? "bg-white/10" : "bg-cloud"}`} role="group" aria-label="Language"><button className={b("en")} aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button><button className={b("es")} aria-pressed={lang === "es"} onClick={() => setLang("es")}>ES</button></div>;
+  return <div className={`inline-flex gap-0.5 rounded-full p-0.5 ${dark ? "bg-white/10" : "bg-cloud"}`} role="group" aria-label={tx("Language")}><button className={b("en")} aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button><button className={b("es")} aria-pressed={lang === "es"} onClick={() => setLang("es")}>ES</button></div>;
 }
 
 export function BottomNav({ page }: { page: string }) {
   const { state, go } = useSession();
   const badges = useBadges();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Main navigation">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={tx("Main navigation")}>
       {NAV[state.role].map((n) => (
         <button key={n.key} onClick={() => go(n.key)} aria-current={page === n.key ? "page" : undefined}
           className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold ${page === n.key ? "text-lavender" : "text-muted"}`}>
@@ -200,12 +200,12 @@ export function PresenterDock() {
   const mine = state.identities.find((i) => i.id === me.id);
   const switchTo = async (id: string) => { if (id && id !== me.id) { await signIn(id); const role = state.identities.find((i) => i.id === id)?.role ?? "student"; go(defaultPage(role)); } };
   return (
-    <div className="fixed bottom-[68px] left-3 z-40 opacity-80 hover:opacity-100 focus-within:opacity-100 lg:bottom-4 lg:left-4" role="region" aria-label="Demo controls">
+    <div className="fixed bottom-[68px] left-3 z-40 opacity-80 hover:opacity-100 focus-within:opacity-100 lg:bottom-4 lg:left-4" role="region" aria-label={tx("Demo controls")}>
       {open && (
         <div className="pop mb-2 max-h-[75vh] w-[320px] max-w-[calc(100vw-24px)] space-y-4 overflow-y-auto rounded-card border border-line bg-white p-4 shadow-soft">
           <div className="flex items-start justify-between gap-3">
-            <p className="min-w-0 text-xs leading-snug text-muted" data-testid="demo-disclosure"><Info size={14} className="mr-1.5 inline-block align-text-bottom text-lavender" aria-hidden />Local prototype. Identities are local demo identities with <strong>no passwords: this is not secure authentication</strong>. Built-in profiles are synthetic and fictional. Default recommendations are rule-based. Optional AI features work only when an API key is configured on this computer and are always labelled “Live AI”.</p>
-            <button onClick={() => setOpen(false)} aria-label="Close demo controls" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-cloud"><X size={14} /></button>
+            <p className="min-w-0 text-xs leading-snug text-muted" data-testid="demo-disclosure"><Info size={14} className="mr-1.5 inline-block align-text-bottom text-lavender" aria-hidden />{tx("Local prototype. Identities are local demo identities with")} <strong>{tx("no passwords: this is not secure authentication")}</strong>{tx(". Built-in profiles are synthetic and fictional. Default recommendations are rule-based. Optional AI features work only when an API key is configured on this computer and are always labelled “Live AI”.")}</p>
+            <button onClick={() => setOpen(false)} aria-label={tx("Close demo controls")} className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-cloud"><X size={14} /></button>
           </div>
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-tile bg-cloud px-3 py-2.5 text-sm font-bold">
             Demo mode
@@ -213,37 +213,37 @@ export function PresenterDock() {
           </label>
           {demoMode && (<>
             <div>
-              <p className="label mb-1.5">Your demo identity</p>
+              <p className="label mb-1.5">{tx("Your demo identity")}</p>
               <p className="rounded-tile bg-cloud px-3 py-2 text-sm"><strong>{me.firstName}</strong> · <span className="capitalize">{state.role}</span> · {mine?.synthetic ? "synthetic demo person" : "registered here"}<span className="mt-0.5 block break-all text-[11px] text-muted">id: {me.id}</span></p>
               <label className="mt-2 block text-xs font-semibold text-muted">Switch identity (does not log in, only changes who you act as)
-                <select className="field mt-1 !py-2 text-xs" value={me.id} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo identity">
-                  {registered.length > 0 && <optgroup label="You (registered profile)">{registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>}
-                  <optgroup label="Synthetic demo people">{synthetic.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>
+                <select className="field mt-1 !py-2 text-xs" value={me.id} onChange={(e) => switchTo(e.target.value)} aria-label={tx("Switch demo identity")}>
+                  {registered.length > 0 && <optgroup label={tx("You (registered profile)")}>{registered.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>}
+                  <optgroup label={tx("Synthetic demo people")}>{synthetic.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.role})</option>)}</optgroup>
                 </select>
               </label>
-              <button onClick={() => { signOut(); location.hash = "/register"; }} className="btn-ghost mt-2 w-full !px-3 !py-2 text-xs"><UserPlus size={14} aria-hidden />Register a new person</button>
+              <button onClick={() => { signOut(); location.hash = "/register"; }} className="btn-ghost mt-2 w-full !px-3 !py-2 text-xs"><UserPlus size={14} aria-hidden />{tx("Register a new person")}</button>
             </div>
             <div>
-              <p className="label mb-1.5">Recommendations</p>
-              <div className="flex gap-1 rounded-full bg-cloud p-1" role="group" aria-label="Recommendation mode">
-                <button className={seg(state.mode === "baseline")} aria-pressed={state.mode === "baseline"} onClick={() => setMode("baseline")}>Baseline</button>
-                <button className={seg(state.mode === "enhanced")} aria-pressed={state.mode === "enhanced"} onClick={() => setMode("enhanced")}>Enhanced Rules</button>
+              <p className="label mb-1.5">{tx("Recommendations")}</p>
+              <div className="flex gap-1 rounded-full bg-cloud p-1" role="group" aria-label={tx("Recommendation mode")}>
+                <button className={seg(state.mode === "baseline")} aria-pressed={state.mode === "baseline"} onClick={() => setMode("baseline")}>{tx("Baseline")}</button>
+                <button className={seg(state.mode === "enhanced")} aria-pressed={state.mode === "enhanced"} onClick={() => setMode("enhanced")}>{tx("Enhanced Rules")}</button>
               </div>
-              <p className="mt-1.5 text-[11px] text-muted">Enhanced Rules is rule-based: local weighted rules, not an AI model.</p>
+              <p className="mt-1.5 text-[11px] text-muted">{tx("Enhanced Rules is rule-based: local weighted rules, not an AI model.")}</p>
             </div>
-            <button onClick={() => go("evaluation")} className={`btn-ghost w-full !px-3 !py-2 text-xs ${page === "evaluation" ? "!bg-lavender-soft" : ""}`}><BarChart3 size={14} aria-hidden />Evaluation</button>
-            <p className="rounded-tile bg-peach/50 p-2.5 text-[11px] leading-snug">With demo mode on, pending requests you sent to a <strong>synthetic</strong> profile show a “Simulate reply” button in My Connections. Replies are flagged as simulated and never count as real behaviour.</p>
+            <button onClick={() => go("evaluation")} className={`btn-ghost w-full !px-3 !py-2 text-xs ${page === "evaluation" ? "!bg-lavender-soft" : ""}`}><BarChart3 size={14} aria-hidden />{tx("Evaluation")}</button>
+            <p className="rounded-tile bg-peach/50 p-2.5 text-[11px] leading-snug">{tx("With demo mode on, pending requests you sent to a")} <strong>{tx("synthetic")}</strong> {tx("profile show a “Simulate reply” button in My Connections. Replies are flagged as simulated and never count as real behaviour.")}</p>
             <details className="rounded-tile border border-line p-3">
-              <summary className="cursor-pointer text-xs font-bold">Demo data maintenance</summary>
-              <p className="mt-2 text-[11px] text-muted">Nothing here runs unless you confirm. Your profile is never changed by “Reset demo activity”.</p>
+              <summary className="cursor-pointer text-xs font-bold">{tx("Demo data maintenance")}</summary>
+              <p className="mt-2 text-[11px] text-muted">{tx("Nothing here runs unless you confirm. Your profile is never changed by “Reset demo activity”.")}</p>
               <div className="mt-2 flex flex-col gap-2">
-                <button className="btn-ghost !px-3 !py-2 text-xs" onClick={async () => { if (confirm("Reset demo activity?\n\nThis deletes ALL requests, connections, bookings, notifications, saves, passes and evaluation events for everyone. Profiles (synthetic and registered) are kept.")) { const r = await resetActivity(); if (r.ok) go(defaultPage(state.role)); } }}><RotateCcw size={14} aria-hidden />Reset demo activity</button>
+                <button className="btn-ghost !px-3 !py-2 text-xs" onClick={async () => { if (confirm("Reset demo activity?\n\nThis deletes ALL requests, connections, bookings, notifications, saves, passes and evaluation events for everyone. Profiles (synthetic and registered) are kept.")) { const r = await resetActivity(); if (r.ok) go(defaultPage(state.role)); } }}><RotateCcw size={14} aria-hidden />{tx("Reset demo activity")}</button>
                 <button className="btn-ghost !px-3 !py-2 text-xs !text-red-700" onClick={async () => {
                   if (!confirm("Delete ALL registered users?\n\nThis permanently removes every profile created through registration, plus their requests, connections and bookings. Synthetic demo people are kept. This cannot be undone.")) return;
                   if (prompt("Type DELETE to confirm") !== "DELETE") return;
                   const r = await deleteRegistered();
                   if (r.ok && !registered.every((i) => i.id !== me.id)) { signOut(); }
-                }}><Trash2 size={14} aria-hidden />Delete registered users</button>
+                }}><Trash2 size={14} aria-hidden />{tx("Delete registered users")}</button>
               </div>
             </details>
           </>)}
@@ -264,7 +264,7 @@ export function Toast() {
   return (
     <div role={notice.kind === "error" ? "alert" : "status"} className={`pop fixed inset-x-3 top-3 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-tile border px-4 py-3 text-sm font-semibold shadow-soft ${notice.kind === "error" ? "border-red-200 bg-red-50 text-red-900" : "border-sage-dark/20 bg-sage"}`}>
       <span className="flex-1">{notice.text}</span>
-      <button onClick={dismissNotice} aria-label="Dismiss" className="grid h-6 w-6 place-items-center rounded-full hover:bg-black/5"><X size={14} /></button>
+      <button onClick={dismissNotice} aria-label={tx("Dismiss")} className="grid h-6 w-6 place-items-center rounded-full hover:bg-black/5"><X size={14} /></button>
     </div>
   );
 }

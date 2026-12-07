@@ -1,6 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { DAY_NAMES, MEETING_FORMATS, SUGGESTED_SPECIALTIES, TIME_SLOTS, TIME_WINDOWS } from "../data/vocab";
 
 export const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`;
@@ -64,7 +64,7 @@ export function SpecialtiesInput({ value, onChange }: { value: string[]; onChang
       <legend className="text-sm font-semibold">{tr("sp.title")} <span className="ml-1 text-xs font-medium text-muted">{tr("sp.optional")}</span></legend>
       <p className="text-xs text-muted">{tr("sp.hint")}</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={tr("sp.group")}>
-        {SUGGESTED_SPECIALTIES.map((sp) => <button type="button" key={sp} aria-pressed={has(sp)} onClick={() => onChange(has(sp) ? value.filter((x) => x.toLowerCase() !== sp.toLowerCase()) : value.length < 12 ? [...value, sp] : value)} className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${has(sp) ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`}>{sp}</button>)}
+        {SUGGESTED_SPECIALTIES.map((sp) => <button type="button" key={sp} aria-pressed={has(sp)} onClick={() => onChange(has(sp) ? value.filter((x) => x.toLowerCase() !== sp.toLowerCase()) : value.length < 12 ? [...value, sp] : value)} className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${has(sp) ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`}>{tx(sp)}</button>)}
       </div>
       <div className="mt-3 flex gap-2">
         <input className="field" aria-label={tr("sp.addAria")} maxLength={60} value={text} placeholder={tr("sp.ph")} onChange={(e) => setText(e.target.value)}
@@ -72,7 +72,7 @@ export function SpecialtiesInput({ value, onChange }: { value: string[]; onChang
         <button type="button" className="btn-ghost !px-4" onClick={add} disabled={!text.trim()}>{tr("sp.add")}</button>
       </div>
       {custom.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2" aria-label="Custom specialties, added">
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={tx("Custom specialties, added")}>
           {custom.map((t) => <li key={t} className="chip">{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(value.filter((x) => x !== t))} className="-mr-1 grid h-5 w-5 place-items-center rounded-full hover:bg-white/60"><X size={12} /></button></li>)}
         </ul>
       )}
@@ -85,7 +85,7 @@ export function DayPicker({ value, onChange, label = "Days available" }: { value
     <fieldset>
       <legend className="text-sm font-semibold">{label}</legend>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={label}>
-        {DAY_NAMES.map((d, i) => <button type="button" key={d} aria-pressed={value.includes(i)} onClick={() => onChange(toggle(value, i).sort())} className={pill(value.includes(i))}>{d}</button>)}
+        {DAY_NAMES.map((d, i) => <button type="button" key={d} aria-pressed={value.includes(i)} onClick={() => onChange(toggle(value, i).sort())} className={pill(value.includes(i))}>{tx(d)}</button>)}
       </div>
     </fieldset>
   );
@@ -94,8 +94,8 @@ export function DayPicker({ value, onChange, label = "Days available" }: { value
 export function TimePicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">Time slots you can offer</legend>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Time slots">
+      <legend className="text-sm font-semibold">{tx("Time slots you can offer")}</legend>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={tx("Time slots")}>
         {TIME_SLOTS.map((t) => <button type="button" key={t} aria-pressed={value.includes(t)} onClick={() => onChange(toggle(value, t).sort())} className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${value.includes(t) ? "border-lavender bg-lavender text-white" : "border-line bg-white"}`}>{t}</button>)}
       </div>
     </fieldset>
@@ -107,18 +107,18 @@ export function StudentAvailability({ days, windows, format, onChange }: { days:
     <div className="space-y-6">
       <DayPicker value={days} onChange={(v) => onChange({ availabilityDays: v })} />
       <fieldset>
-        <legend className="text-sm font-semibold">Best time of day</legend>
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Time of day">
-          {TIME_WINDOWS.map((w) => <button type="button" key={w} aria-pressed={windows.includes(w)} onClick={() => onChange({ timeWindows: toggle(windows, w) })} className={`${pill(windows.includes(w))} capitalize`}>{w}</button>)}
+        <legend className="text-sm font-semibold">{tx("Best time of day")}</legend>
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={tx("Time of day")}>
+          {TIME_WINDOWS.map((w) => <button type="button" key={w} aria-pressed={windows.includes(w)} onClick={() => onChange({ timeWindows: toggle(windows, w) })} className={`${pill(windows.includes(w))} capitalize`}>{tx(w)}</button>)}
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-sm font-semibold">Preferred meeting format</legend>
-        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Meeting format">
-          {[{ value: "", label: "No preference" }, ...MEETING_FORMATS].map((m) => <button type="button" role="radio" aria-checked={format === m.value} key={m.value || "none"} onClick={() => onChange({ meetingFormat: m.value })} className={pill(format === m.value)}>{m.label}</button>)}
+        <legend className="text-sm font-semibold">{tx("Preferred meeting format")}</legend>
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={tx("Meeting format")}>
+          {[{ value: "", label: "No preference" }, ...MEETING_FORMATS].map((m) => <button type="button" role="radio" aria-checked={format === m.value} key={m.value || "none"} onClick={() => onChange({ meetingFormat: m.value })} className={pill(format === m.value)}>{tx(m.label)}</button>)}
         </div>
       </fieldset>
-      <p className="text-xs text-muted">Optional. Used to show where your availability overlaps with a professional's open days. Final times are always picked from the professional's own slots.</p>
+      <p className="text-xs text-muted">{tx("Optional. Used to show where your availability overlaps with a professional's open days. Final times are always picked from the professional's own slots.")}</p>
     </div>
   );
 }

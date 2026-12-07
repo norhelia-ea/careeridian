@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { tx } from "../lib/i18n";
 import { CalendarCheck, Clock, Globe2, X } from "lucide-react";
 import { bookingCta } from "../lib/booking";
 import { fmtDate, fmtTime, localEquivalent, slotsFor, tzLabel, SLOT_TZ } from "../lib/slots";
@@ -46,7 +47,7 @@ export function MatchModal() {
   const cta = bookingCta(state.bookings, m.id);
   const onCta = () => { close(); if (cta.action === "schedule") setScheduleFor(m.id); else go("chats"); };
   return (
-    <Overlay onClose={close} label="You're connected">
+    <Overlay onClose={close} label={tx("You're connected")}>
       <div className="pop relative overflow-hidden rounded-card bg-white p-8 text-center shadow-soft">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {Array.from({ length: 16 }).map((_, i) => (
@@ -57,12 +58,12 @@ export function MatchModal() {
           <Avatar id={stu.id} style={stu.avatar} name={stu.firstName} className="h-32 w-32 rounded-full border-4 border-white shadow-soft" />
           <Avatar id={pro.id} style={pro.avatar} name={`${pro.firstName} ${pro.lastName}`} className="-ml-10 h-32 w-32 rounded-full border-4 border-white shadow-soft" />
         </div>
-        <h2 className="relative mt-6 text-4xl font-extrabold tracking-tight text-lavender">You’re connected!</h2>
-        <p className="relative mt-2 text-lg">You both want to connect.</p>
+        <h2 className="relative mt-6 text-4xl font-extrabold tracking-tight text-lavender">{tx("You’re connected!")}</h2>
+        <p className="relative mt-2 text-lg">{tx("You both want to connect.")}</p>
         <p className="relative mt-1 text-sm text-muted">You and {other} can now plan a 20-minute coffee chat.</p>
         <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button ref={btn} className="btn-primary" onClick={onCta}>{cta.label}</button>
-          <button className="btn-ghost" onClick={() => { close(); go(defaultPage(state.role)); }}>Keep exploring</button>
+          <button className="btn-ghost" onClick={() => { close(); go(defaultPage(state.role)); }}>{tx("Keep exploring")}</button>
         </div>
       </div>
     </Overlay>
@@ -97,19 +98,19 @@ export function Scheduler() {
     if (r.ok) setDone({ ...pick, tz: zone, reschedule: !!existing }); else setPick(null);
   };
   return (
-    <Overlay onClose={close} label="Schedule a coffee chat">
+    <Overlay onClose={close} label={tx("Schedule a coffee chat")}>
       <div className="pop rounded-card bg-white p-7 shadow-soft">
-        <button onClick={close} aria-label="Close" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-cloud"><X size={18} /></button>
+        <button onClick={close} aria-label={tx("Close")} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-cloud"><X size={18} /></button>
         {done ? (
           <div className="text-center">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage text-sage-dark"><CalendarCheck size={30} aria-hidden /></div>
             <h2 className="mt-4 text-2xl font-extrabold">{done.reschedule ? "Chat rescheduled" : "You’re booked!"}</h2>
             <p className="mt-2 text-lg font-semibold">{fmtDate(done.date)} · {fmtTime(done.time)}</p>
             <p className="text-sm text-muted">20-minute coffee chat with {other.full} · {done.tz}</p>
-            <p className="mt-4 rounded-tile bg-cloud p-3 text-xs text-muted">This confirmation lives inside Careeridian. No calendar event or video link has been created in this prototype, so agree on where to meet.</p>
+            <p className="mt-4 rounded-tile bg-cloud p-3 text-xs text-muted">{tx("This confirmation lives inside Careeridian. No calendar event or video link has been created in this prototype, so agree on where to meet.")}</p>
             <div className="mt-6 flex justify-center gap-3">
-              <button className="btn-primary" onClick={() => { close(); go("chats"); }}>See my coffee chats</button>
-              <button className="btn-ghost" onClick={close}>Done</button>
+              <button className="btn-primary" onClick={() => { close(); go("chats"); }}>{tx("See my coffee chats")}</button>
+              <button className="btn-ghost" onClick={close}>{tx("Done")}</button>
             </div>
           </div>
         ) : (
@@ -122,13 +123,13 @@ export function Scheduler() {
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="chip"><Clock size={13} aria-hidden />20 minutes</span>
+              <span className="chip"><Clock size={13} aria-hidden />{tx("20 minutes")}</span>
               <span className="chip"><Globe2 size={13} aria-hidden />{zone}</span>
               <span className={`chip ${price === 0 ? "!bg-sage !text-sage-dark" : "!bg-peach !text-midnight"}`}>{priceText}</span>
             </div>
             {price > 0 && <p className="mt-2 text-xs text-muted">{existing ? "Rescheduling keeps the price you agreed. " : ""}Price shown for transparency. No payment is processed in this prototype.</p>}
             <div className="mt-5 max-h-[320px] space-y-4 overflow-y-auto pr-1">
-              {days.length === 0 && <p className="text-sm text-muted">No open times right now.</p>}
+              {days.length === 0 && <p className="text-sm text-muted">{tx("No open times right now.")}</p>}
               {days.map((d) => (
                 <div key={d.date}>
                   <p className="label">{d.label}</p>

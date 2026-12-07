@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import en from "../i18n/en.json";
 import es from "../i18n/es.json";
+import esUi from "../i18n/es-ui.json";
 
 export type Lang = "en" | "es";
 const DICT: Record<Lang, Record<string, string>> = { en, es };
@@ -29,4 +30,13 @@ export function translate(lang: Lang, key: string, vars?: Record<string, string 
 export function useI18n() {
   const lang = useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => current);
   return { lang, setLang, t: (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars) };
+}
+
+/** Spanish for interface text that is still written as an English string in the component (older screens). Falls back to the English text itself.
+ *  Components that call it re-render with the language because the app root and the shell subscribe to it. */
+const ES_UI = esUi as Record<string, string>;
+export function tx(text: string, vars?: Record<string, string | number>): string {
+  let s = current === "es" ? ES_UI[text] ?? text : text;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  return s;
 }

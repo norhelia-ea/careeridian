@@ -13,7 +13,7 @@ import { FIELD_ICON, GOAL_META } from "../components/meta";
 import { LangSwitch, Logo } from "../components/Shell";
 import { TopicPicker, type TopicEvent } from "../components/TopicPicker";
 import { BACKGROUND_FIELDS, GOALS, INTERESTS } from "../data/vocab";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { suggestForProfessional, suggestForStudent } from "../lib/suggestions";
 import { useStore } from "../state/store";
 import type { Role } from "../types";
@@ -112,11 +112,11 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
   return (
     <main className="flex min-h-screen flex-col bg-white lg:flex-row">
       <aside className="flex flex-col gap-6 bg-midnight p-6 text-white lg:sticky lg:top-0 lg:h-screen lg:w-[32%] lg:max-w-[460px] lg:shrink-0 lg:justify-between lg:p-10">
-        <div className="flex items-center justify-between"><a href="#/" aria-label="Careeridian home"><Logo light size="md" /></a><span className="lg:hidden"><LangSwitch lang={lang} setLang={setLang} dark /></span></div>
+        <div className="flex items-center justify-between"><a href="#/" aria-label={tx("Careeridian home")}><Logo light size="md" /></a><span className="lg:hidden"><LangSwitch lang={lang} setLang={setLang} dark /></span></div>
         <div className="hidden lg:block">
           <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight">{t("ob.left.h")}</h2>
           <p className="mt-3 text-base text-white/75">{role === "professional" ? t("ob.left.proK") : t("ob.left.studentK")}</p>
-          <ol className="mt-8 space-y-3" aria-label="Progress">
+          <ol className="mt-8 space-y-3" aria-label={tx("Progress")}>
             {stepTitles.map((_, i) => (
               <li key={i} aria-current={i === step ? "step" : undefined} className={`flex items-center gap-3 text-sm font-semibold ${i === step ? "text-white" : i < step ? "text-white/80" : "text-white/45"}`}>
                 <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${i < step ? "bg-sage text-midnight" : i === step ? "bg-lavender text-white" : "border border-white/25"}`}>{i < step ? <Check size={14} aria-hidden /> : i + 1}</span>
@@ -134,7 +134,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
             <span className="font-bold uppercase tracking-wider text-muted" data-testid="step-label">{t("common.stepOf", { n: step + 1, total: TOTAL })}</span>
             <span className="flex items-center gap-4"><span className="hidden lg:block"><LangSwitch lang={lang} setLang={setLang} /></span><a className="font-semibold text-lavender underline-offset-2 hover:underline" href="#/">{t("common.cancel")}</a></span>
           </div>
-          <div className="mt-3 flex gap-2" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-label="Progress">{Array.from({ length: TOTAL }).map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-lavender" : "bg-lavender-soft"}`} />)}</div>
+          <div className="mt-3 flex gap-2" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-label={tx("Progress")}>{Array.from({ length: TOTAL }).map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-lavender" : "bg-lavender-soft"}`} />)}</div>
           <div className="flex-1 py-7">
             <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl" data-testid="step-title">{stepTitles[step]}</h1>
             <p className="mt-2 max-w-xl text-base text-muted">{subs[step]}</p>
@@ -203,7 +203,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   </div>
                   <Field label={t("f.background")} hint={t("f.backgroundHint")}><textarea className="field" rows={3} maxLength={300} value={s.background} onChange={(e) => setStu({ background: e.target.value })} placeholder={t("f.backgroundPh")} data-testid="stu-background" /></Field>
                   <fieldset><legend className="text-sm font-semibold">{t("f.backgroundField")}</legend>
-                    <div className="mt-2 flex flex-wrap gap-2">{BACKGROUND_FIELDS.map((b) => <button type="button" key={b} aria-pressed={s.backgroundField === b} onClick={() => setStu({ backgroundField: s.backgroundField === b ? "" : b })} className={pill(s.backgroundField === b)}>{b}</button>)}</div>
+                    <div className="mt-2 flex flex-wrap gap-2">{BACKGROUND_FIELDS.map((b) => <button type="button" key={b} aria-pressed={s.backgroundField === b} onClick={() => setStu({ backgroundField: s.backgroundField === b ? "" : b })} className={pill(s.backgroundField === b)}>{tx(b)}</button>)}</div>
                   </fieldset>
                 </div>
               )}
@@ -212,7 +212,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label={t("f.role")}><input className="field" value={p.title} onChange={(e) => setPro({ title: e.target.value })} maxLength={120} placeholder={t("f.rolePh")} data-testid="pro-title" /></Field>
                     <Field label={t("f.industry")}><input className="field" value={p.industry} onChange={(e) => setPro({ industry: e.target.value })} maxLength={120} placeholder={t("f.industryPh")} data-testid="pro-industry" /></Field>
-                    <Field label={t("f.area")}><select className="field" value={p.field} onChange={(e) => setPro({ field: e.target.value })} data-testid="pro-field"><option value="">{t("f.choose")}</option>{INTERESTS.map((i) => <option key={i}>{i}</option>)}</select></Field>
+                    <Field label={t("f.area")}><select className="field" value={p.field} onChange={(e) => setPro({ field: e.target.value })} data-testid="pro-field"><option value="">{t("f.choose")}</option>{INTERESTS.map((i) => <option key={i} value={i}>{tx(i)}</option>)}</select></Field>
                     <Field label={t("f.years")}><input type="number" min={0} max={60} className="field" value={p.years} onChange={(e) => setPro({ years: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></Field>
                   </div>
                   <Field label={t("f.background")} hint={t("common.optional")}><textarea className="field" rows={3} maxLength={400} value={p.background} onChange={(e) => setPro({ background: e.target.value })} placeholder={t("f.bgPh")} /></Field>
@@ -222,8 +222,8 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
 
               {step === 3 && isStu && (
                 <div className="space-y-6">
-                  <div><p className="text-sm font-semibold">{t("ob4.goals")}</p><div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{GOALS.map((g) => <Card key={g} on={s.goals.includes(g)} onClick={() => setStu({ goals: toggle(s.goals, g) })} icon={GOAL_META[g].icon} title={g} sub={GOAL_META[g].sub} />)}</div></div>
-                  <div><p className="text-sm font-semibold">{t("ob4.interests")}</p><div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={s.interests.includes(g)} onClick={() => setStu({ interests: toggle(s.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+                  <div><p className="text-sm font-semibold">{t("ob4.goals")}</p><div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{GOALS.map((g) => <Card key={g} on={s.goals.includes(g)} onClick={() => setStu({ goals: toggle(s.goals, g) })} icon={GOAL_META[g].icon} title={tx(g)} sub={tx(GOAL_META[g].sub)} />)}</div></div>
+                  <div><p className="text-sm font-semibold">{t("ob4.interests")}</p><div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={s.interests.includes(g)} onClick={() => setStu({ interests: toggle(s.interests, g) })} icon={FIELD_ICON[g]} title={tx(g)} />)}</div></div>
                   <TopicPicker label={t("ob4.topicsStudent")} value={s.learnTopics} onChange={(v) => setStu({ learnTopics: v })} suggestions={sugg} onEvent={topicEv} idPrefix="stu-topics" />
                   <SpecialtiesInput value={s.specialties} onChange={(v) => setStu({ specialties: v })} />
                   <TagInput label={t("ob4.peopleStudent")} value={s.peopleToMeet} onChange={(v) => setStu({ peopleToMeet: v })} placeholder={t("ob4.peoplePh")} />
@@ -239,7 +239,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   <SpecialtiesInput value={p.specialties} onChange={(v) => setPro({ specialties: v })} />
                   <TagInput label={t("ob4.expertise")} value={p.expertise} onChange={(v) => setPro({ expertise: v })} placeholder={t("ob4.expertisePh")} />
                   <div><p className="text-sm font-semibold">{t("ob4.proInterests")}</p><p className="text-xs text-muted">{t("ob4.proInterestsHint")}</p>
-                    <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={p.interests.includes(g)} onClick={() => setPro({ interests: toggle(p.interests, g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
+                    <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={p.interests.includes(g)} onClick={() => setPro({ interests: toggle(p.interests, g) })} icon={FIELD_ICON[g]} title={tx(g)} />)}</div></div>
                   <div><p className="text-sm font-semibold">{t("ob4.transition")}</p><p className="text-xs text-muted">{t("ob4.transitionHint")}</p>
                     <div className="mt-2 flex flex-wrap gap-2">{BACKGROUND_FIELDS.map((b) => <button type="button" key={b} aria-pressed={p.transitionFrom.includes(b)} onClick={() => setPro({ transitionFrom: toggle(p.transitionFrom, b) })} className={pill(p.transitionFrom.includes(b))}>{b}</button>)}</div></div>
                   <div className="grid gap-4 md:grid-cols-2">
@@ -260,7 +260,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
                   <LanguagePrefs value={p} onChange={(x) => setPro(x)} variant="professional" />
                   <div className="grid gap-6 md:grid-cols-2">
                     <div className="space-y-5">
-                      <DayPicker value={p.availabilityDays} onChange={(v) => setPro({ availabilityDays: v })} label="Days you’re open" />
+                      <DayPicker value={p.availabilityDays} onChange={(v) => setPro({ availabilityDays: v })} label={tx("Days you’re open")} />
                       <TimePicker value={p.times} onChange={(v) => setPro({ times: v })} />
                       <p className="rounded-tile bg-cloud p-3 text-xs text-muted">{t("ob5.tz")}</p>
                     </div>

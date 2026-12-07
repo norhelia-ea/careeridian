@@ -1,4 +1,5 @@
 import { Bookmark, Save } from "lucide-react";
+import { tx } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { Card, Field, SpecialtiesInput, StudentAvailability, TagInput, toggle } from "../components/forms";
@@ -20,10 +21,10 @@ export function Saved() {
   const requestedWith = (id: string) => state.requests.some((r) => r.studentId === id || r.proId === id) || state.matches.some((m) => m.studentId === id || m.proId === id);
   return (
     <div>
-      <PageTitle title="Saved Profiles" sub="People you want to come back to." />
+      <PageTitle title={tx("Saved Profiles")} sub={tx("People you want to come back to.")} />
       {saved.length === 0 ? (
-        <Empty title="Nothing saved yet" text="Tap the bookmark on a profile to keep it here for later.">
-          <button className="btn-primary" onClick={() => go("discover")}>Go to Discover</button>
+        <Empty title={tx("Nothing saved yet")} text={tx("Tap the bookmark on a profile to keep it here for later.")}>
+          <button className="btn-primary" onClick={() => go("discover")}>{tx("Go to Discover")}</button>
         </Empty>
       ) : (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
@@ -82,7 +83,7 @@ export function Profile() {
 
   return (
     <div className="max-w-6xl pb-32 lg:pb-24">
-      <PageTitle title="My Profile" sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
+      <PageTitle title={tx("My Profile")} sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
       <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="card space-y-4 lg:sticky lg:top-24">
         <Avatar id={me.id} style={me.avatar} name={me.firstName} className="mx-auto block aspect-[4/5] w-full max-w-[260px] rounded-card" />
@@ -92,7 +93,7 @@ export function Profile() {
           <div className="mt-2"><OriginTag synthetic={!!mine?.synthetic} className="!bg-cloud" /></div>
         </div>
         {mine?.synthetic
-          ? (demoMode ? <p className="rounded-tile bg-cloud p-3 text-xs text-muted">Synthetic demo profile (id <code className="break-all">{me.id}</code>).</p> : <p className="rounded-tile bg-cloud p-3 text-xs text-muted">This is a fictional, synthetic profile.</p>)
+          ? (demoMode ? <p className="rounded-tile bg-cloud p-3 text-xs text-muted">{tx("Synthetic demo profile (id")} <code className="break-all">{me.id}</code>).</p> : <p className="rounded-tile bg-cloud p-3 text-xs text-muted">{tx("This is a fictional, synthetic profile.")}</p>)
           : <PhotoManager />}
       </aside>
       <div className="card min-w-0 space-y-6">
@@ -101,12 +102,12 @@ export function Profile() {
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
           <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120, rows: 2 })}{text("fieldOfStudy", "Field of study", { max: 120, rows: 2 })}</div>
           {text("background", "Previous professional experience", { rows: 3, max: 300, hint: "Optional. Your work history, not your current studies." })}
-          <div><p className="text-sm font-semibold">Background field</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
-          <div><p className="text-sm font-semibold">Career goals</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={g} />)}</div></div>
-          <div><p className="text-sm font-semibold">Industry interests</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
-          <TopicPicker label="Topics I want to learn about" value={arr<string>("learnTopics")} onChange={(x) => set({ learnTopics: x })} suggestions={sugg} idPrefix="edit-learn" />
+          <div><p className="text-sm font-semibold">{tx("Background field")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={tx(b)} />)}</div></div>
+          <div><p className="text-sm font-semibold">{tx("Career goals")}</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={tx(g)} />)}</div></div>
+          <div><p className="text-sm font-semibold">{tx("Industry interests")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={tx(g)} />)}</div></div>
+          <TopicPicker label={tx("Topics I want to learn about")} value={arr<string>("learnTopics")} onChange={(x) => set({ learnTopics: x })} suggestions={sugg} idPrefix="edit-learn" />
           {text("wantsToLearn", "What I want to learn", { rows: 3, max: 300 })}
-          <TagInput label="Types of people I’d like to meet" value={arr<string>("peopleToMeet")} onChange={(x) => set({ peopleToMeet: x })} placeholder="Type a kind of person and press Enter" />
+          <TagInput label={tx("Types of people I’d like to meet")} value={arr<string>("peopleToMeet")} onChange={(x) => set({ peopleToMeet: x })} placeholder={tx("Type a kind of person and press Enter")} />
           {text("networkingObjectives", "Networking objectives", { rows: 3, max: 500, hint: "Optional" })}
           <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} />
@@ -115,25 +116,25 @@ export function Profile() {
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60 })}</div>
           <div className="grid gap-4 sm:grid-cols-2">{text("title", "Current role", { max: 120 })}{text("industry", "Industry", { max: 120 })}</div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Functional area"><select className="field" value={str("field")} onChange={(e) => set({ field: e.target.value })}>{INTERESTS.map((i) => <option key={i}>{i}</option>)}</select></Field>
-            <Field label="Years of experience"><input type="number" min={0} max={60} className="field" value={(v.years as number) ?? 0} onChange={(e) => set({ years: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></Field>
+            <Field label={tx("Functional area")}><select className="field" value={str("field")} onChange={(e) => set({ field: e.target.value })}>{INTERESTS.map((i) => <option key={i} value={i}>{tx(i)}</option>)}</select></Field>
+            <Field label={tx("Years of experience")}><input type="number" min={0} max={60} className="field" value={(v.years as number) ?? 0} onChange={(e) => set({ years: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></Field>
           </div>
           {text("background", "Professional background", { rows: 3, max: 400 })}
           {text("bio", "Short bio", { rows: 2, max: 300 })}
-          <TagInput label="Areas of expertise" value={arr<string>("expertise")} onChange={(x) => set({ expertise: x })} />
-          <TopicPicker label="Topics I can help with" value={arr<string>("canHelp")} onChange={(x) => { if (x.length) set({ canHelp: x }); }} suggestions={sugg} idPrefix="edit-help" />
-          <div><p className="text-sm font-semibold">Fields I’d like to connect with students in</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={g} />)}</div></div>
-          <div><p className="text-sm font-semibold">I moved into my field from</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={arr<string>("transitionFrom").includes(b)} onClick={() => set({ transitionFrom: toggle(arr<string>("transitionFrom"), b) })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
+          <TagInput label={tx("Areas of expertise")} value={arr<string>("expertise")} onChange={(x) => set({ expertise: x })} />
+          <TopicPicker label={tx("Topics I can help with")} value={arr<string>("canHelp")} onChange={(x) => { if (x.length) set({ canHelp: x }); }} suggestions={sugg} idPrefix="edit-help" />
+          <div><p className="text-sm font-semibold">{tx("Fields I’d like to connect with students in")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{INTERESTS.map((g) => <Card key={g} on={arr<string>("interests").includes(g)} onClick={() => set({ interests: toggle(arr<string>("interests"), g) })} icon={FIELD_ICON[g]} title={tx(g)} />)}</div></div>
+          <div><p className="text-sm font-semibold">{tx("I moved into my field from")}</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={arr<string>("transitionFrom").includes(b)} onClick={() => set({ transitionFrom: toggle(arr<string>("transitionFrom"), b) })} icon={FIELD_ICON[b]} title={tx(b)} />)}</div></div>
           {text("interestedIn", "Who I’d enjoy meeting", { rows: 2, max: 300 })}
           {text("networkingObjectives", "My networking objectives", { rows: 2, max: 500 })}
           <SpecialtiesInput value={arr<string>("specialties")} onChange={(x) => set({ specialties: x })} />
           <LanguagePrefs value={v as never} onChange={(p) => set(p)} variant="professional" />
-          <p className="text-xs text-muted">Open days, time slots, monthly capacity and price are under Availability.</p>
+          <p className="text-xs text-muted">{tx("Open days, time slots, monthly capacity and price are under Availability.")}</p>
         </>)}
 
         <div className="sticky bottom-24 z-10 flex items-center gap-3 rounded-tile border border-line bg-white/95 p-3 shadow-soft backdrop-blur lg:bottom-4">
           <button className="btn-primary" disabled={dirtyKeys.length === 0 || saving} onClick={save}><Save size={16} aria-hidden />{saving ? "Saving…" : "Save changes"}</button>
-          {dirtyKeys.length > 0 && <button className="btn-ghost" onClick={() => setDraft({})}>Discard</button>}
+          {dirtyKeys.length > 0 && <button className="btn-ghost" onClick={() => setDraft({})}>{tx("Discard")}</button>}
           <span className="text-xs text-muted" aria-live="polite">{saved ? "Saved." : dirtyKeys.length ? `${dirtyKeys.length} unsaved ${dirtyKeys.length === 1 ? "change" : "changes"}` : "No changes"}</span>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import type { AIStatus, CoachResult } from "../api";
 import { api } from "../api";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { conversationTopics, genericTopics, type Lang } from "../lib/coach";
 import { SIMULATION_LABEL } from "../lib/aiProvider";
 import { proById, studentById, useSession } from "../state/store";
@@ -36,10 +36,10 @@ export function CoachPanel({ match }: { match: Match }) {
     try { await navigator.clipboard.writeText(topics.map((t, i) => `${i + 1}. ${t}`).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard unavailable */ }
   };
   return (
-    <section className="rounded-tile border border-lavender-soft bg-lavender-soft/40 p-5" aria-label="Conversation coach">
+    <section className="rounded-tile border border-lavender-soft bg-lavender-soft/40 p-5" aria-label={tx("Conversation coach")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-extrabold"><Sparkles size={17} className="text-lavender" aria-hidden />Make the most of your coffee chat.</h3>
-        <div className="flex items-center gap-1 rounded-full bg-white p-1 text-xs font-bold" role="group" aria-label="Language">
+        <h3 className="flex items-center gap-2 text-lg font-extrabold"><Sparkles size={17} className="text-lavender" aria-hidden />{tx("Make the most of your coffee chat.")}</h3>
+        <div className="flex items-center gap-1 rounded-full bg-white p-1 text-xs font-bold" role="group" aria-label={tx("Language")}>
           {(["en", "es"] as const).map((l) => (
             <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1 ${lang === l ? "bg-lavender text-white" : "text-midnight"}`}>{l === "en" ? "English" : "Español"}</button>
           ))}
@@ -74,9 +74,9 @@ export function CoachPanel({ match }: { match: Match }) {
       </div>
       <p className="mt-5 text-xs font-bold uppercase tracking-wider text-muted">{t("co.ruleSection")}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />Regenerate</button>}
+        {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />{tx("Regenerate")}</button>}
         <button className="btn-ghost !px-4 !py-2" onClick={copy}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy topics"}</button>
-        {ai && <><SimBadge text="Rule-based, not live AI" /><span className="text-[11px] text-muted">{SIMULATION_LABEL}</span></>}
+        {ai && <><SimBadge text={tx("Rule-based, not live AI")} /><span className="text-[11px] text-muted">{SIMULATION_LABEL}</span></>}
       </div>
     </section>
   );

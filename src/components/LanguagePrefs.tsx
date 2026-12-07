@@ -1,4 +1,5 @@
 import { LANGUAGES } from "../data/vocab";
+import { tx } from "../lib/i18n";
 
 interface V { languages: string[]; preferredLanguage: string; preferSameLanguage: boolean }
 
@@ -14,8 +15,8 @@ export function LanguagePrefs({ value, onChange, variant = "student" }: { value:
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="text-[15px] font-bold">Which languages do you speak?</legend>
-        <div className="mt-3 flex flex-wrap gap-2">{LANGUAGES.map((l) => <button type="button" key={l} aria-pressed={value.languages.includes(l)} className={pill(value.languages.includes(l))} onClick={() => toggle(l)}>{l}</button>)}</div>
+        <legend className="text-[15px] font-bold">{tx("Which languages do you speak?")}</legend>
+        <div className="mt-3 flex flex-wrap gap-2">{LANGUAGES.map((l) => <button type="button" key={l} aria-pressed={value.languages.includes(l)} className={pill(value.languages.includes(l))} onClick={() => toggle(l)}>{tx(l)}</button>)}</div>
       </fieldset>
       <fieldset>
         <legend className="text-[15px] font-bold">{pro ? "Which language do you prefer for conversations?" : "Which language would you prefer for your first coffee chat?"}</legend>

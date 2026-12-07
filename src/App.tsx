@@ -1,4 +1,5 @@
 import { MatchModal, Scheduler } from "./components/Modals";
+import { tx } from "./lib/i18n";
 import { BottomNav, NAV, PresenterDock, Toast, TopNav, defaultPage } from "./components/Shell";
 import Chats from "./pages/Chats";
 import Discover from "./pages/Discover";
@@ -15,10 +16,10 @@ function ApiDown({ message }: { message: string }) {
   return (
     <main className="grid min-h-screen place-items-center bg-canvas p-6">
       <div className="card max-w-lg space-y-3" role="alert">
-        <h1 className="text-2xl font-extrabold">Can’t reach the Careeridian API</h1>
+        <h1 className="text-2xl font-extrabold">{tx("Can’t reach the Careeridian API")}</h1>
         <p className="text-sm text-muted">{message}</p>
-        <p className="text-sm">In a second terminal, from the project folder, run <code className="rounded bg-cloud px-1.5 py-0.5">npm run api</code> (it listens on port 8765), then reload this page.</p>
-        <button className="btn-primary" onClick={() => location.reload()}>Reload</button>
+        <p className="text-sm">{tx("In a second terminal, from the project folder, run")} <code className="rounded bg-cloud px-1.5 py-0.5">{tx("npm run api")}</code> {tx("(it listens on port 8765), then reload this page.")}</p>
+        <button className="btn-primary" onClick={() => location.reload()}>{tx("Reload")}</button>
       </div>
     </main>
   );
@@ -27,7 +28,7 @@ function ApiDown({ message }: { message: string }) {
 export default function App() {
   const { state, me, loading, fatal, page } = useStore();
   if (fatal) return <><ApiDown message={fatal} /></>;
-  if (loading) return <main className="grid min-h-screen place-items-center bg-canvas"><p className="text-muted" role="status">Loading…</p></main>;
+  if (loading) return <main className="grid min-h-screen place-items-center bg-canvas"><p className="text-muted" role="status">{tx("Loading…")}</p></main>;
   if (!state || !me) {
     if (page === "register" || page === "register/student" || page === "register/professional")
       return <><Toast /><Onboard presetRole={page === "register/student" ? "student" : page === "register/professional" ? "professional" : undefined} /></>;

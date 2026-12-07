@@ -2,13 +2,13 @@ import { ArrowLeft, Info, Search, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { LangSwitch, Logo } from "../components/Shell";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { useStore } from "../state/store";
 import type { Identity } from "../types";
 
 function Top({ right }: { right?: React.ReactNode }) {
   const { lang, setLang } = useI18n();
-  return <div className="flex items-center justify-between gap-3"><a href="#/" aria-label="Careeridian home"><Logo size="lg" /></a><div className="flex items-center gap-3">{right}<LangSwitch lang={lang} setLang={setLang} /></div></div>;
+  return <div className="flex items-center justify-between gap-3"><a href="#/" aria-label={tx("Careeridian home")}><Logo size="lg" /></a><div className="flex items-center gap-3">{right}<LangSwitch lang={lang} setLang={setLang} /></div></div>;
 }
 
 /** Returning-user access. Never lists registered people: it offers (1) profiles THIS browser already opened and (2) an exact-name lookup. */

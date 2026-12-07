@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { tx } from "../lib/i18n";
 import { Download } from "lucide-react";
 import { PageTitle } from "../components/Shell";
 import { MODE_LABEL } from "../lib/aiProvider";
@@ -45,18 +46,18 @@ export default function Evaluation() {
   const sec = (x: number | null) => (x === null ? "n/a" : `${x}s`);
   return (
     <div>
-      <PageTitle title="Evaluation" sub="Compare Baseline and Enhanced Rules (rule-based) during a demo session. Events are stored in the database for everyone using this prototype." />
+      <PageTitle title={tx("Evaluation")} sub={tx("Compare Baseline and Enhanced Rules (rule-based) during a demo session. Events are stored in the database for everyone using this prototype.")} />
       <p className="mb-6 rounded-tile bg-peach/60 p-4 text-sm font-semibold">Demo data only. Replies produced by the demo simulator are excluded from the table below ({simulatedCount} simulated event{simulatedCount === 1 ? "" : "s"} kept separately). These numbers come from a few people clicking through a prototype with synthetic profiles. They are not evidence that the product works. Real evidence needs real users.</p>
       <div className="card mb-8 overflow-x-auto !p-0">
         <table className="w-full text-left text-sm">
-          <thead className="bg-cloud text-xs uppercase text-muted"><tr><th className="p-4">Metric</th><th className="p-4">Baseline</th><th className="p-4">Enhanced Rules (rule-based)</th></tr></thead>
+          <thead className="bg-cloud text-xs uppercase text-muted"><tr><th className="p-4">{tx("Metric")}</th><th className="p-4">{tx("Baseline")}</th><th className="p-4">{tx("Enhanced Rules (rule-based)")}</th></tr></thead>
           <tbody>
             {([["Profiles viewed", "viewed"], ["Connection requests", "requested"], ["Accepted", "accepted"], ["Connections", "matches"], ["Chats scheduled", "scheduled"], ["Chats completed", "completed"]] as const).map(([l, k]) => (
               <tr key={k} className="border-t border-lavender-soft"><td className="p-4 font-semibold">{l}</td>{stats.map((s) => <td key={s.m} className="p-4">{s[k]}</td>)}</tr>
             ))}
-            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">Median time to first connection request</td>{stats.map((s) => <td key={s.m} className="p-4">{sec(s.ttfc)}</td>)}</tr>
-            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">Acceptance rate</td>{stats.map((s) => <td key={s.m} className="p-4">{s.rate === null ? "n/a" : `${s.rate}%`}</td>)}</tr>
-            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">Surveys submitted</td>{stats.map((s) => <td key={s.m} className="p-4">{surveys.filter((x) => x.mode === s.m).length}</td>)}</tr>
+            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">{tx("Median time to first connection request")}</td>{stats.map((s) => <td key={s.m} className="p-4">{sec(s.ttfc)}</td>)}</tr>
+            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">{tx("Acceptance rate")}</td>{stats.map((s) => <td key={s.m} className="p-4">{s.rate === null ? "n/a" : `${s.rate}%`}</td>)}</tr>
+            <tr className="border-t border-lavender-soft"><td className="p-4 font-semibold">{tx("Surveys submitted")}</td>{stats.map((s) => <td key={s.m} className="p-4">{surveys.filter((x) => x.mode === s.m).length}</td>)}</tr>
           </tbody>
         </table>
       </div>
@@ -66,17 +67,17 @@ export default function Evaluation() {
         void dispatch({ t: "survey", survey: { mode, timeToRelevantSec: st.ttfc, relevance: v.relevance, comfort: v.comfort, pressure: v.pressure, topicsUseful: v.topicsUseful, repeatIntent: v.repeatIntent, comment } });
         setComment("");
       }}>
-        <h2 className="text-xl font-extrabold">Quick survey</h2>
+        <h2 className="text-xl font-extrabold">{tx("Quick survey")}</h2>
         <label className="block text-sm font-semibold">Mode you just tried
-          <select className="field mt-1" value={mode} onChange={(e) => setMode(e.target.value as RecMode)}><option value="baseline">Baseline</option><option value="enhanced">Enhanced Rules (rule-based)</option></select>
+          <select className="field mt-1" value={mode} onChange={(e) => setMode(e.target.value as RecMode)}><option value="baseline">{tx("Baseline")}</option><option value="enhanced">{tx("Enhanced Rules (rule-based)")}</option></select>
         </label>
         {LIK.map(([k, l]) => (
           <fieldset key={k}><legend className="text-sm font-semibold">{l}</legend>
             <div className="mt-2 flex gap-2">{[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} aria-pressed={v[k] === n} onClick={() => setV({ ...v, [k]: n })} className={`h-10 w-10 rounded-full border text-sm font-bold ${v[k] === n ? "border-lavender bg-lavender text-white" : "border-lavender-soft bg-white"}`}>{n}</button>)}</div>
           </fieldset>
         ))}
-        <label className="block text-sm font-semibold">Comments<textarea className="field mt-1" rows={2} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
-        <div className="flex gap-3"><button className="btn-primary" type="submit">Submit survey</button><button type="button" className="btn-ghost" onClick={exportJson}><Download size={16} aria-hidden />Export JSON</button></div>
+        <label className="block text-sm font-semibold">{tx("Comments")}<textarea className="field mt-1" rows={2} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
+        <div className="flex gap-3"><button className="btn-primary" type="submit">{tx("Submit survey")}</button><button type="button" className="btn-ghost" onClick={exportJson}><Download size={16} aria-hidden />{tx("Export JSON")}</button></div>
       </form>
     </div>
   );

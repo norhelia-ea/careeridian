@@ -11,7 +11,7 @@ import { WhyPanel, WhyPanelPro } from "../components/WhyPanel";
 import { Empty } from "../components/Shell";
 import { FilterMenu } from "../components/FilterMenu";
 import { LiveInsight, useLiveRank } from "../components/LiveRank";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 
 interface Filters { industry: string; language: string; interest: string; availability: string; price: string; background: string }
 const NONE: Filters = { industry: "", language: "", interest: "", availability: "", price: "", background: "" };
@@ -56,7 +56,7 @@ function StudentDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const pro = current?.pro; if (!pro) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: pro.id });
-    else { const r = await dispatch({ t: "connect", targetId: pro.id, rankMethod: live.method, rankPosition: live.itemFor(pro.id)?.rank ?? 1 }); if (r.ok && !r.mutual) setSent(pro.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: pro.id, rankMethod: live.method, rankPosition: live.positionOf(pro.id) }); if (r.ok && !r.mutual) setSent(pro.firstName); }
   });
 
   const candidates = useMemo(() => state.pros.filter((p) => state.eligible.includes(p.id)), [state.pros, state.eligible]);
@@ -79,20 +79,20 @@ function StudentDiscover() {
   const set = (k: keyof Filters) => (v: string) => setFilters({ ...filters, [k]: v });
   return (
     <div>
-      <Greeting name={me.firstName} sub="Your next great conversation could be right here." />
-      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
-        <button onClick={() => setFilters(NONE)} aria-pressed={!filtered} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${!filtered ? "bg-lavender text-white" : "border border-line bg-white hover:border-lavender-soft"}`}>For you</button>
-        <FilterMenu label="Industry" value={filters.industry} options={industries.map((i) => ({ value: i, label: i }))} onChange={set("industry")} />
-        <FilterMenu label="Language" value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: i }))} onChange={set("language")} />
-        <FilterMenu label="Interests" value={filters.interest} options={INTERESTS.map((i) => ({ value: i, label: i }))} onChange={set("interest")} />
-        <FilterMenu label="Availability" value={filters.availability} options={[{ value: "weekdays", label: "Has weekday slots" }]} onChange={set("availability")} />
-        <FilterMenu label="Free or paid" value={filters.price} options={[{ value: "free", label: "Free" }, { value: "paid", label: "Paid" }]} onChange={set("price")} />
+      <Greeting name={me.firstName} sub={tx("Your next great conversation could be right here.")} />
+      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label={tx("Filters")}>
+        <button onClick={() => setFilters(NONE)} aria-pressed={!filtered} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${!filtered ? "bg-lavender text-white" : "border border-line bg-white hover:border-lavender-soft"}`}>{tx("For you")}</button>
+        <FilterMenu label={tx("Industry")} value={filters.industry} options={industries.map((i) => ({ value: i, label: tx(i) }))} onChange={set("industry")} />
+        <FilterMenu label={tx("Language")} value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: tx(i) }))} onChange={set("language")} />
+        <FilterMenu label={tx("Interests")} value={filters.interest} options={INTERESTS.map((i) => ({ value: i, label: tx(i) }))} onChange={set("interest")} />
+        <FilterMenu label={tx("Availability")} value={filters.availability} options={[{ value: "weekdays", label: tx("Has weekday slots") }]} onChange={set("availability")} />
+        <FilterMenu label={tx("Free or paid")} value={filters.price} options={[{ value: "free", label: tx("Free") }, { value: "paid", label: tx("Paid") }]} onChange={set("price")} />
       </div>
       {live.bar}
       {sent && <SentBanner text={`Request sent to ${sent}. You’ll be connected only if they accept too. Until then it stays pending in My Connections.`} />}
       {!current ? (
         <Empty title={filtered ? "No one matches those filters" : "You’ve met everyone for now"} text={filtered ? "Try clearing a filter to see more people." : "New professionals join all the time. Check My Connections to see where your requests stand."}>
-          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>Clear filters</button> : <button className="btn-primary" onClick={() => go("matches")}>Go to My Connections</button>}
+          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>{tx("Clear filters")}</button> : <button className="btn-primary" onClick={() => go("matches")}>{tx("Go to My Connections")}</button>}
         </Empty>
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -116,7 +116,7 @@ function ProDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const s = current?.student; if (!s) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: s.id });
-    else { const r = await dispatch({ t: "connect", targetId: s.id, rankMethod: live.method, rankPosition: live.itemFor(s.id)?.rank ?? 1 }); if (r.ok && !r.mutual) setSent(s.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: s.id, rankMethod: live.method, rankPosition: live.positionOf(s.id) }); if (r.ok && !r.mutual) setSent(s.firstName); }
   });
 
   const candidates = useMemo(() => state.students.filter((s) => state.eligible.includes(s.id)), [state.students, state.eligible]);
@@ -137,19 +137,19 @@ function ProDiscover() {
   const atCap = state.eligible.length === 0 && usedThisMonth(state.matches, me.id) >= me.monthlyCapacity;
   return (
     <div>
-      <Greeting name={me.firstName} sub="Students who might benefit from a conversation with you." />
-      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
-        <button onClick={() => setFilters(NONE)} aria-pressed={!filtered} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${!filtered ? "bg-lavender text-white" : "border border-line bg-white hover:border-lavender-soft"}`}>For you</button>
-        <FilterMenu label="Interests" value={filters.interest} options={INTERESTS.map((i) => ({ value: i, label: i }))} onChange={set("interest")} />
-        <FilterMenu label="Language" value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: i }))} onChange={set("language")} />
-        <FilterMenu label="Background" value={filters.background} options={BACKGROUND_FIELDS.map((i) => ({ value: i, label: i }))} onChange={set("background")} />
+      <Greeting name={me.firstName} sub={tx("Students who might benefit from a conversation with you.")} />
+      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label={tx("Filters")}>
+        <button onClick={() => setFilters(NONE)} aria-pressed={!filtered} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${!filtered ? "bg-lavender text-white" : "border border-line bg-white hover:border-lavender-soft"}`}>{tx("For you")}</button>
+        <FilterMenu label={tx("Interests")} value={filters.interest} options={INTERESTS.map((i) => ({ value: i, label: tx(i) }))} onChange={set("interest")} />
+        <FilterMenu label={tx("Language")} value={filters.language} options={LANGUAGES.map((i) => ({ value: i, label: tx(i) }))} onChange={set("language")} />
+        <FilterMenu label={tx("Background")} value={filters.background} options={BACKGROUND_FIELDS.map((i) => ({ value: i, label: tx(i) }))} onChange={set("background")} />
       </div>
       {live.bar}
       {sent && <SentBanner text={`Invitation sent to ${sent}. You’ll be connected only if they accept too. It stays pending in Requests until then.`} />}
-      {atCap && <p className="mb-4 rounded-tile bg-peach/60 p-4 text-sm font-semibold">You’ve reached your monthly capacity, so no new students are shown. Raise it under Availability when you’re ready to meet more people.</p>}
+      {atCap && <p className="mb-4 rounded-tile bg-peach/60 p-4 text-sm font-semibold">{tx("You’ve reached your monthly capacity, so no new students are shown. Raise it under Availability when you’re ready to meet more people.")}</p>}
       {!current ? (
         <Empty title={filtered ? "No one matches those filters" : "No new students right now"} text={filtered ? "Try clearing a filter to see more students." : "New students join all the time. Check Requests to see who has already asked to meet you."}>
-          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>Clear filters</button> : <button className="btn-primary" onClick={() => go("requests")}>Go to Requests</button>}
+          {filtered ? <button className="btn-primary" onClick={() => setFilters(NONE)}>{tx("Clear filters")}</button> : <button className="btn-primary" onClick={() => go("requests")}>{tx("Go to Requests")}</button>}
         </Empty>
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

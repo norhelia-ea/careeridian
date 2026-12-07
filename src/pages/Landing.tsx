@@ -1,7 +1,7 @@
 import { ArrowRight, Briefcase, Coffee, GraduationCap, Handshake, Info, Sparkles } from "lucide-react";
 import { Avatar } from "../components/Avatar";
 import { LangSwitch, Logo } from "../components/Shell";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 
 // Decorative only: six SYNTHETIC demo portraits (never registered users' photos, never read from the database).
 // x/y are percentages of the composition box; `size` is the portrait's share of its width. Lines connect a student-side and a professional-side portrait.
@@ -44,7 +44,7 @@ export default function Landing() {
       <div className="bg-midnight text-white">
         <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-5 lg:px-10">
           <Logo light size="lg" />
-          <nav className="flex flex-wrap items-center gap-2 sm:gap-3" aria-label="Account">
+          <nav className="flex flex-wrap items-center gap-2 sm:gap-3" aria-label={tx("Account")}>
             <LangSwitch lang={lang} setLang={setLang} dark />
             <a href="#/identities" className="hidden px-2 text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline md:inline" data-testid="nav-demo">{t("land.demo")}</a>
             <a href="#/signin" className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/10" data-testid="nav-signin">{t("land.signIn")}</a>
@@ -66,7 +66,7 @@ export default function Landing() {
         </section>
       </div>
 
-      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-10" aria-label="Who Careeridian is for">
+      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-10" aria-label={tx("Who Careeridian is for")}>
         <div className="grid gap-5 md:grid-cols-2">
           <div className="card flex flex-col" data-testid="value-students">
             <span className="grid h-12 w-12 place-items-center rounded-tile bg-lavender-soft text-lavender"><GraduationCap size={26} aria-hidden /></span>

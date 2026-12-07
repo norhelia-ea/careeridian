@@ -1,5 +1,5 @@
 import { Briefcase, ChevronDown, Compass, Languages, Lightbulb, Sparkles } from "lucide-react";
-import { useI18n } from "../lib/i18n";
+import { useI18n, tx } from "../lib/i18n";
 import { SIMULATION_LABEL } from "../lib/aiProvider";
 import { baselineReasons, baselineReasonsForPro, insightBullets, insightBulletsForPro } from "../lib/matching";
 import type { Professional, RecMode, ScoredPro, ScoredStudent, Student } from "../types";
@@ -16,7 +16,7 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle, se
     ? <details className="group rounded-card bg-lavender-soft/60 p-4" data-testid="rule-explanation"><summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.secondary")}<ChevronDown size={15} className="ml-auto transition group-open:rotate-180" aria-hidden /></summary><div className="mt-3">{children}</div></details>
     : <section className="rounded-card bg-lavender-soft/60 p-5">{children}</section>;
   return (
-    <aside className="space-y-4" aria-label="Connection insight">
+    <aside className="space-y-4" aria-label={tx("Connection insight")}>
       <Wrap>
         {!secondary && <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.title", { name })}</h2>}
         {mode === "enhanced" && explanation ? (
@@ -34,15 +34,15 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle, se
           </>
         ) : (
           <>
-            <p className="mt-2 text-xl font-extrabold tracking-tight">Shown by simple filters.</p>
+            <p className="mt-2 text-xl font-extrabold tracking-tight">{tx("Shown by simple filters.")}</p>
             <p className="mt-2 text-[15px]">{baseline}</p>
-            <p className="mt-2 text-xs text-muted">Baseline mode has no personalized explanation. Enhanced Rules, a rule-based mode, can be switched on from the demo controls.</p>
+            <p className="mt-2 text-xs text-muted">{tx("Baseline mode has no personalized explanation. Enhanced Rules, a rule-based mode, can be switched on from the demo controls.")}</p>
           </>
         )}
       </Wrap>
       <section className="rounded-card border border-line bg-white p-4">
         <h3 className="text-sm font-bold">{nextTitle}</h3>
-        {next.length === 0 ? <p className="mt-2 text-sm text-muted">That’s everyone for now.</p> : (
+        {next.length === 0 ? <p className="mt-2 text-sm text-muted">{tx("That’s everyone for now.")}</p> : (
           <ul className="mt-3 space-y-3">
             {next.map((p) => (
               <li key={p.id} className="flex items-center gap-3">
