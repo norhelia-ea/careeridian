@@ -80,8 +80,9 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _URL = re.compile(r"(?:https?://|www\.)\S+|(?:linkedin|github|twitter|facebook|instagram)\.com/\S*", re.I)
 _PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)")
 _SSN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_LONGID = re.compile(r"\b(?:passport|ssn|dni|id|visa|a-number|ein)\s*(?:no\.?|number|#|:)?\s*[A-Z0-9-]{6,}\b", re.I)
-_STREET = re.compile(r"\b\d{1,6}\s+(?:[A-Z][\w.]*\s+){1,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Calle|Av|Avenida|Jr|Jirón)\b\.?(?:,?\s*(?:Apt|Unit|Suite|#)\s*\w+)?", re.I)
+_LONGID = re.compile(r"\b(?:passport|ssn|dni|id|visa|a-number|ein)\s*(?:no\.?|number|#|:)?\s*(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,}\b", re.I)  # must contain a digit: plain words after "visa"/"id" are not identifiers
+_STREET = re.compile(r"\b\d{1,6}[ \t]+(?:[A-Z][\w.]*[ \t]+){1,4}(?i:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Calle|Av|Avenida|Jr|Jirón)\b\.?(?:,?[ \t]*(?i:Apt|Unit|Suite|#)[ \t]*\w+)?")
+# Same line only and capitalised words only: a year at the end of a line ("December 2017") followed by a heading such as "Skills PL/SQL" was being erased as an address.
 _DATERANGE = re.compile(r"\b(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|present|current|now)\b", re.I)
 
 

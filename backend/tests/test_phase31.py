@@ -152,3 +152,18 @@ def test_long_skill_and_job_lists_are_trimmed_not_rejected():
                                      "suggestions": {"specialties": [f"x{i}" for i in range(15)], "interests": ["a"] * 9}, "missing": ["m"] * 14})
     assert len(d.facts.skills) == 20 and len(d.facts.jobs) == 12 and len(d.facts.education) == 6
     assert len(d.suggestions.specialties) == 8 and len(d.suggestions.interests) == 6 and len(d.missing) == 10
+
+
+def test_year_before_next_line_is_not_redacted_as_address():
+    from backend.ai import resume as R
+    txt = "Bachelor of Science in Systems (GPA 3.7) December 2017\n\nTechnical Skills PL/SQL, SQL, R"
+    red, counts = R.redact(txt)
+    assert "December 2017" in red and counts["address"] == 0
+    red2, c2 = R.redact("Lives at 1600 Pennsylvania Avenue, Apt 4 today")
+    assert c2["address"] == 1 and "Pennsylvania" not in red2
+
+
+def test_identifier_redaction_needs_a_digit():
+    from backend.ai import resume as R
+    red, c = R.redact("Visa sponsorship required; Passport No. X1234567 held; ID verification systems")
+    assert "X1234567" not in red and c["id"] == 1 and "sponsorship" in red and "verification" in red

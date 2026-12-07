@@ -223,7 +223,7 @@
  "why.both": "Basado en ambos perfiles",
  "why.badge": "Basado en reglas",
  "ra.yearsCalc": "Años de experiencia",
- "ra.yearsNote": "Calculado con las fechas de tus cargos. Es aproximado si solo hay años.",
+ "ra.yearsNote": "Calculado con las fechas de empleo de tu CV: incluye pasantías y trabajos de medio tiempo, los empleos superpuestos se cuentan una sola vez y el empleo actual cuenta hasta hoy. Es aproximado si solo hay años. Edítalo si cuentas de otra forma.",
  "ra.bio": "Biografía corta (sugerida, editable)",
  "ra.g.learn": "Temas de aprendizaje sugeridos",
  "ra.g.spec": "Especialidades profesionales (de tu currículum)",

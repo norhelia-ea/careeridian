@@ -223,7 +223,7 @@
  "why.both": "Based on both profiles",
  "why.badge": "Rule-based",
  "ra.yearsCalc": "Years of experience",
- "ra.yearsNote": "Calculated from your job dates. Approximate when only years are given.",
+ "ra.yearsNote": "Calculated from the job dates in your resume: internships and part-time roles are included, overlapping jobs are counted once, and a current job counts up to today. Approximate when only years are given. Edit it if you count differently.",
  "ra.bio": "Short bio (suggested, editable)",
  "ra.g.learn": "Suggested learning topics",
  "ra.g.spec": "Professional specialties (from your resume)",
