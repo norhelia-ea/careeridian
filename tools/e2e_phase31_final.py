@@ -52,10 +52,10 @@ with sync_playwright() as p:
     # ---- 2. Rank attribution after a skip (rules mode, student)
     ctx, pg, errs = page(b, 1280, stu["id"], "en")
     pg.goto(WEB + "/#/discover"); pg.wait_for_selector("text=Let’s connect", timeout=20000)
-    before = {r["id"] for r in call("/api/bootstrap", stu["id"])["requests"]}
+    before = {r["id"] for r in call("/api/bootstrap?user_id=" + stu["id"])["requests"]}
     pg.get_by_role("button", name=re.compile(r"^Pass on ")).first.click(); pg.wait_for_timeout(900)
     pg.get_by_role("button", name=re.compile("Let.s connect")).first.click(); pg.wait_for_timeout(1500)
-    new = [r for r in call("/api/bootstrap", stu["id"])["requests"] if r["id"] not in before]
+    new = [r for r in call("/api/bootstrap?user_id=" + stu["id"])["requests"] if r["id"] not in before]
     check("RANK request after one skip is created", len(new) == 1, len(new))
     if new: check("RANK request from 2nd candidate records position 2 (not 1)", new[0].get("rankPosition") == 2, new[0].get("rankPosition")); check("RANK method recorded", new[0].get("rankMethod") in ("baseline", "enhanced_rules", "cached_ai", "live_ai"), new[0].get("rankMethod"))
     ctx.close()
