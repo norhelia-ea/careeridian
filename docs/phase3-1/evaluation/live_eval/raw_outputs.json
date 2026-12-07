@@ -1,0 +1,3368 @@
+{
+ "matching": {
+  "M1": {
+   "kind": "stay_in_field",
+   "seeker": "T1",
+   "seeker_profile": {
+    "firstName": "Tomas",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Finance",
+    "background": "2 years in banking operations",
+    "backgroundField": "Finance",
+    "interests": [
+     "Finance"
+    ],
+    "goals": [
+     "Learn about an industry"
+    ],
+    "wantsToLearn": "Risk management and regulation in banking",
+    "networkingObjectives": "Grow in finance",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P1": {
+     "firstName": "Rosa",
+     "lastName": "Test",
+     "title": "Senior Risk Manager",
+     "industry": "Banking",
+     "field": "Finance",
+     "years": 12,
+     "background": "Portfolio risk and regulatory reporting",
+     "bio": "",
+     "expertise": [
+      "Risk modeling",
+      "Stress testing"
+     ],
+     "canHelp": [
+      "Careers in risk and compliance",
+      "Regulatory reporting"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "Mentor people moving into risk",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P7": {
+     "firstName": "Elena",
+     "lastName": "Test",
+     "title": "Compliance Officer",
+     "industry": "Fintech",
+     "field": "Finance",
+     "years": 8,
+     "background": "AML controls and regulatory change",
+     "bio": "",
+     "expertise": [
+      "AML",
+      "Data protection"
+     ],
+     "canHelp": [
+      "Compliance careers",
+      "AI governance basics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance",
+      "Technology"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P9": {
+     "firstName": "Victor",
+     "lastName": "Test",
+     "title": "Investment Director",
+     "industry": "Asset management",
+     "field": "Finance",
+     "years": 15,
+     "background": "Portfolio management",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Investment careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 40
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P6": {
+     "firstName": "Omar",
+     "lastName": "Test",
+     "title": "Management Consultant",
+     "industry": "Consulting",
+     "field": "Consulting",
+     "years": 10,
+     "background": "Strategy projects for retail and banking clients",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Consulting recruiting",
+      "Case interviews"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Consulting"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P1",
+     "rank": 1,
+     "score": 95,
+     "evidence": [
+      "Senior Risk Manager in Banking, 12 years",
+      "Portfolio risk and regulatory reporting",
+      "Mentor people moving into risk"
+     ],
+     "explanation": "With your 2 years in banking operations and your wish to learn risk management and regulation in banking, this professional is a direct fit: 12 years in banking with portfolio risk and regulatory reporting. You could learn how risk modeling and stress testing connect to regulatory reporting, and how to move from operations into risk.",
+     "mutualValue": "This professional could mentor someone moving into risk who brings hands-on knowledge of how banking operations work.",
+     "limitations": ""
+    },
+    {
+     "id": "P7",
+     "rank": 2,
+     "score": 84,
+     "evidence": [
+      "AML controls and regulatory change",
+      "Compliance careers",
+      "Fintech, 8 years"
+     ],
+     "explanation": "Your banking operations background and interest in regulation connect with this professional's AML controls and regulatory change work in fintech. You could learn how compliance works day to day and how regulatory requirements shape controls, a different angle from traditional bank risk.",
+     "mutualValue": "This professional could gain a view of how operational processes in a bank work in practice, which is relevant to controls.",
+     "limitations": "The focus is compliance and AML in fintech rather than banking risk management such as credit or market risk."
+    },
+    {
+     "id": "P6",
+     "rank": 3,
+     "score": 52,
+     "evidence": [
+      "Strategy projects for retail and banking clients",
+      "Consulting recruiting, case interviews"
+     ],
+     "explanation": "This professional has done strategy projects for retail and banking clients, which could give you a broader view of the banking industry beyond operations. They could help you think about how your finance studies and 2 years in banking operations might lead into consulting.",
+     "mutualValue": "",
+     "limitations": "No stated risk or regulation experience, so it is less relevant to your main learning goal."
+    },
+    {
+     "id": "P9",
+     "rank": 4,
+     "score": 45,
+     "evidence": [
+      "Investment Director, Asset management",
+      "Portfolio management",
+      "Investment careers"
+     ],
+     "explanation": "This professional has 15 years in finance and portfolio management, so they could help you understand the wider finance industry and investment careers. It is adjacent to your goal of growing in finance, though less tied to your banking operations background.",
+     "mutualValue": "",
+     "limitations": "The profile shows no risk management or banking regulation experience."
+    },
+    {
+     "id": "P4",
+     "rank": 5,
+     "score": 25,
+     "evidence": [
+      "Clinical analytics and machine learning",
+      "Data science careers"
+     ],
+     "explanation": "This professional works in healthcare data science with machine learning and Python. The link to your banking operations background and risk and regulation goals is indirect, though quantitative methods are used in risk modeling.",
+     "mutualValue": "",
+     "limitations": "The industry is healthcare, with no stated finance, risk, or regulation experience."
+    },
+    {
+     "id": "P2",
+     "rank": 6,
+     "score": 18,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "Marketing, Retail"
+     ],
+     "explanation": "This professional has campaign analytics and experimentation experience in retail marketing. It has little connection to your banking operations background or your goal of learning risk and regulation in banking.",
+     "mutualValue": "",
+     "limitations": "No finance, banking, risk, or regulation experience is listed."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M2": {
+   "kind": "career_change",
+   "seeker": "T2",
+   "seeker_profile": {
+    "firstName": "Teresa",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Information Systems",
+    "background": "High school teacher for 7 years; self-taught SQL",
+    "backgroundField": "Education",
+    "interests": [
+     "Product Management",
+     "Technology"
+    ],
+    "goals": [
+     "Explore career transitions"
+    ],
+    "wantsToLearn": "How to move from teaching into product management",
+    "networkingObjectives": "Hear from career changers",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P1": {
+     "firstName": "Rosa",
+     "lastName": "Test",
+     "title": "Senior Risk Manager",
+     "industry": "Banking",
+     "field": "Finance",
+     "years": 12,
+     "background": "Portfolio risk and regulatory reporting",
+     "bio": "",
+     "expertise": [
+      "Risk modeling",
+      "Stress testing"
+     ],
+     "canHelp": [
+      "Careers in risk and compliance",
+      "Regulatory reporting"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "Mentor people moving into risk",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P3": {
+     "firstName": "Priya",
+     "lastName": "Test",
+     "title": "Product Manager",
+     "industry": "Software",
+     "field": "Product Management",
+     "years": 9,
+     "background": "Moved from teaching into product management after learning SQL",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Moving into product management",
+      "Interview preparation"
+     ],
+     "interestedIn": "Career changers",
+     "interests": [
+      "Product Management",
+      "Technology"
+     ],
+     "transitionFrom": [
+      "Education"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P5": {
+     "firstName": "Lucia",
+     "lastName": "Test",
+     "title": "BI Developer",
+     "industry": "Insurance",
+     "field": "Business Intelligence",
+     "years": 7,
+     "background": "Moved from finance into business intelligence",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Careers in BI",
+      "Dashboards"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Business Intelligence",
+      "Finance"
+     ],
+     "transitionFrom": [
+      "Finance"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P6": {
+     "firstName": "Omar",
+     "lastName": "Test",
+     "title": "Management Consultant",
+     "industry": "Consulting",
+     "field": "Consulting",
+     "years": 10,
+     "background": "Strategy projects for retail and banking clients",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Consulting recruiting",
+      "Case interviews"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Consulting"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P3",
+     "rank": 1,
+     "score": 97,
+     "evidence": [
+      "Moved from teaching into product management after learning SQL",
+      "transitionFrom: Education",
+      "interestedIn: Career changers"
+     ],
+     "explanation": "This professional moved from teaching into product management after learning SQL, which matches your seven years as a teacher, your self-taught SQL and your goal of moving into product management. You could learn how they made the transition and how they prepare for product interviews.",
+     "mutualValue": "They have said they are interested in meeting career changers, and you could share your perspective as a current teacher moving into tech.",
+     "limitations": ""
+    },
+    {
+     "id": "P5",
+     "rank": 2,
+     "score": 66,
+     "evidence": [
+      "Moved from finance into business intelligence",
+      "transitionFrom: Finance",
+      "canHelp: Careers in BI, Dashboards"
+     ],
+     "explanation": "This professional moved from finance into business intelligence, so they can speak about a mid-career field change like yours. Their dashboard and BI work also connects to your SQL skills and your Information Systems studies, though it is not product management.",
+     "mutualValue": "They could gain a view of how someone from education builds data skills and approaches a career change.",
+     "limitations": "Their field is BI, not product management, and their previous field was finance rather than education."
+    },
+    {
+     "id": "P2",
+     "rank": 3,
+     "score": 55,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "expertise: A/B testing, Attribution",
+      "canHelp: Growth experiments"
+     ],
+     "explanation": "This professional works on campaign analytics and experimentation in growth marketing, which is close to product thinking and data-informed decisions. You could learn how A/B testing and metrics shape product-like decisions, which builds on your SQL.",
+     "mutualValue": "They could hear how someone with a teaching background thinks about learning and user outcomes.",
+     "limitations": "The profile does not mention product management roles or a career change."
+    },
+    {
+     "id": "P4",
+     "rank": 4,
+     "score": 42,
+     "evidence": [
+      "Clinical analytics and machine learning",
+      "expertise: Python",
+      "canHelp: Data science careers"
+     ],
+     "explanation": "This professional has clinical analytics and machine learning experience, which could show you how data work is used in a technology setting. It is less direct for you, since your goal is product management and a move from teaching.",
+     "mutualValue": "",
+     "limitations": "The profile shows no product management link and no career-change experience."
+    },
+    {
+     "id": "P6",
+     "rank": 5,
+     "score": 38,
+     "evidence": [
+      "Strategy projects for retail and banking clients",
+      "canHelp: Consulting recruiting, Case interviews"
+     ],
+     "explanation": "This professional has strategy consulting experience and can discuss case interviews and structured problem solving. That could help in general, but it is only loosely tied to your wish to move from teaching into product management.",
+     "mutualValue": "",
+     "limitations": "Their focus is consulting recruiting, with no stated product management or career-change experience."
+    },
+    {
+     "id": "P1",
+     "rank": 6,
+     "score": 22,
+     "evidence": [
+      "Portfolio risk and regulatory reporting",
+      "canHelp: Careers in risk and compliance",
+      "Mentor people moving into risk"
+     ],
+     "explanation": "This professional has 12 years in banking risk and regulatory reporting. That is far from product management and from your teaching background, so you would mostly get general career insight.",
+     "mutualValue": "",
+     "limitations": "Their mentoring is aimed at people moving into risk, not product management."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M3": {
+   "kind": "complementary_pro",
+   "seeker": "P1",
+   "seeker_profile": {
+    "firstName": "Rosa",
+    "lastName": "Test",
+    "title": "Senior Risk Manager",
+    "industry": "Banking",
+    "field": "Finance",
+    "years": 12,
+    "background": "Portfolio risk and regulatory reporting",
+    "bio": "",
+    "expertise": [
+     "Risk modeling",
+     "Stress testing"
+    ],
+    "canHelp": [
+     "Careers in risk and compliance",
+     "Regulatory reporting"
+    ],
+    "interestedIn": "",
+    "interests": [
+     "Finance"
+    ],
+    "transitionFrom": [],
+    "networkingObjectives": "Mentor people moving into risk",
+    "specialties": [],
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "preferredLanguage": "Spanish",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "pool": {
+    "T1": {
+     "firstName": "Tomas",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Finance",
+     "background": "2 years in banking operations",
+     "backgroundField": "Finance",
+     "interests": [
+      "Finance"
+     ],
+     "goals": [
+      "Learn about an industry"
+     ],
+     "wantsToLearn": "Risk management and regulation in banking",
+     "networkingObjectives": "Grow in finance",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T2": {
+     "firstName": "Teresa",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Information Systems",
+     "background": "High school teacher for 7 years; self-taught SQL",
+     "backgroundField": "Education",
+     "interests": [
+      "Product Management",
+      "Technology"
+     ],
+     "goals": [
+      "Explore career transitions"
+     ],
+     "wantsToLearn": "How to move from teaching into product management",
+     "networkingObjectives": "Hear from career changers",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T3": {
+     "firstName": "Mara",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "3 years in marketing",
+     "backgroundField": "Marketing",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "goals": [
+      "Explore career paths"
+     ],
+     "wantsToLearn": "Marketing analytics roles",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "Spanish",
+      "English"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": true,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T5": {
+     "firstName": "Mei",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "Statistics degree; one analytics internship",
+     "backgroundField": "Data Analytics",
+     "interests": [
+      "Data Analytics"
+     ],
+     "goals": [
+      "Understand the U.S. job market"
+     ],
+     "wantsToLearn": "How U.S. companies hire analysts",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "Mandarin",
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T6": {
+     "firstName": "Rita",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Finance",
+     "background": "Audit associate",
+     "backgroundField": "Finance",
+     "interests": [
+      "Finance",
+      "Technology"
+     ],
+     "goals": [
+      "Explore career paths"
+     ],
+     "wantsToLearn": "Compliance and AI governance careers",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "Spanish",
+      "English"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T7": {
+     "firstName": "Twin1",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "",
+     "backgroundField": "Data Analytics",
+     "interests": [
+      "Data Analytics"
+     ],
+     "goals": [
+      "Explore career paths"
+     ],
+     "wantsToLearn": "Data careers",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "T1",
+     "rank": 1,
+     "score": 92,
+     "evidence": [
+      "wantsToLearn: Risk management and regulation in banking",
+      "2 years in banking operations",
+      "Your objective: mentor people moving into risk"
+     ],
+     "explanation": "This student has 2 years in banking operations and wants to learn about risk management and regulation in banking, which matches your 12 years in portfolio risk and regulatory reporting. You could help them see how operations experience connects to risk roles and how regulation shapes the day-to-day work.",
+     "mutualValue": "This student could share a frontline operations view of banking processes that feeds into reporting and controls.",
+     "limitations": "The profile doesn't say whether this student wants risk modeling or reporting specifically."
+    },
+    {
+     "id": "T6",
+     "rank": 2,
+     "score": 86,
+     "evidence": [
+      "Audit associate, Finance",
+      "wantsToLearn: Compliance and AI governance careers",
+      "Your canHelp: careers in risk and compliance"
+     ],
+     "explanation": "This student worked as an audit associate and wants to explore compliance and AI governance careers, which links to your regulatory reporting background and your offer to guide careers in risk and compliance. You could explain how audit experience transfers into compliance and risk, and how stress testing and model risk relate to governance.",
+     "mutualValue": "This student's interest in AI governance could give you a view on emerging oversight topics relevant to risk models.",
+     "limitations": "AI governance is outside your listed expertise, so your help would mostly cover compliance and risk fundamentals."
+    },
+    {
+     "id": "T3",
+     "rank": 3,
+     "score": 40,
+     "evidence": [
+      "MS Business Analytics",
+      "wantsToLearn: Marketing analytics roles"
+     ],
+     "explanation": "This student has 3 years in marketing and is studying business analytics, but wants marketing analytics roles rather than risk. The overlap with your risk modeling work is limited to general quantitative analysis, so you could offer only broad advice on analytical careers.",
+     "mutualValue": "You could gain a perspective on how analytics is used in customer-facing work.",
+     "limitations": "The profile shows no interest in finance, risk or regulation."
+    },
+    {
+     "id": "T5",
+     "rank": 4,
+     "score": 36,
+     "evidence": [
+      "Statistics degree; one analytics internship",
+      "wantsToLearn: How U.S. companies hire analysts"
+     ],
+     "explanation": "This student has a statistics degree and one analytics internship, and wants to understand how U.S. companies hire analysts. Your risk modeling and stress testing background touches on quantitative work, but this student shows no stated interest in risk or banking.",
+     "mutualValue": "",
+     "limitations": "The profile shows no finance or risk goals, so the link to your mentoring focus is weak."
+    },
+    {
+     "id": "T7",
+     "rank": 5,
+     "score": 30,
+     "evidence": [
+      "MS Business Analytics",
+      "wantsToLearn: Data careers"
+     ],
+     "explanation": "This student is studying business analytics and wants to explore data careers in general. You could describe how quantitative risk modeling is one such path, but the profile gives no sign of interest in risk or finance.",
+     "mutualValue": "",
+     "limitations": "There is no background information and no stated interest in finance or risk."
+    },
+    {
+     "id": "T2",
+     "rank": 6,
+     "score": 18,
+     "evidence": [
+      "wantsToLearn: move from teaching into product management",
+      "High school teacher for 7 years"
+     ],
+     "explanation": "This student has 7 years of teaching experience and is moving toward product management with self-taught SQL. This goal is far from risk and compliance, so you could mainly offer general career-change perspective.",
+     "mutualValue": "You could hear a career changer's story, though it does not tie to your risk focus.",
+     "limitations": "The profile shows no interest in banking, risk or regulation."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M4": {
+   "kind": "language",
+   "seeker": "T6",
+   "seeker_profile": {
+    "firstName": "Rita",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Finance",
+    "background": "Audit associate",
+    "backgroundField": "Finance",
+    "interests": [
+     "Finance",
+     "Technology"
+    ],
+    "goals": [
+     "Explore career paths"
+    ],
+    "wantsToLearn": "Compliance and AI governance careers",
+    "networkingObjectives": "",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "Spanish",
+     "English"
+    ],
+    "preferredLanguage": "Spanish",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P1": {
+     "firstName": "Rosa",
+     "lastName": "Test",
+     "title": "Senior Risk Manager",
+     "industry": "Banking",
+     "field": "Finance",
+     "years": 12,
+     "background": "Portfolio risk and regulatory reporting",
+     "bio": "",
+     "expertise": [
+      "Risk modeling",
+      "Stress testing"
+     ],
+     "canHelp": [
+      "Careers in risk and compliance",
+      "Regulatory reporting"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "Mentor people moving into risk",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P7": {
+     "firstName": "Elena",
+     "lastName": "Test",
+     "title": "Compliance Officer",
+     "industry": "Fintech",
+     "field": "Finance",
+     "years": 8,
+     "background": "AML controls and regulatory change",
+     "bio": "",
+     "expertise": [
+      "AML",
+      "Data protection"
+     ],
+     "canHelp": [
+      "Compliance careers",
+      "AI governance basics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance",
+      "Technology"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P5": {
+     "firstName": "Lucia",
+     "lastName": "Test",
+     "title": "BI Developer",
+     "industry": "Insurance",
+     "field": "Business Intelligence",
+     "years": 7,
+     "background": "Moved from finance into business intelligence",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Careers in BI",
+      "Dashboards"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Business Intelligence",
+      "Finance"
+     ],
+     "transitionFrom": [
+      "Finance"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P8": {
+     "firstName": "Hana",
+     "lastName": "Test",
+     "title": "People Analytics Lead",
+     "industry": "Technology",
+     "field": "Data Analytics",
+     "years": 7,
+     "background": "Workforce analytics",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "People analytics careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P7",
+     "rank": 1,
+     "score": 95,
+     "evidence": [
+      "AML controls and regulatory change",
+      "canHelp: Compliance careers, AI governance basics",
+      "Interests: Finance, Technology"
+     ],
+     "explanation": "With your audit associate background in finance, this professional's AML controls and regulatory change work in fintech connects directly to your wish to learn about compliance and AI governance careers. They list \"Compliance careers\" and \"AI governance basics\" as areas they can help with, so you could learn how audit skills carry into compliance and where AI governance fits.",
+     "mutualValue": "This professional could gain a view of how someone with an audit background thinks about controls and assurance.",
+     "limitations": "Profile does not describe depth of AI governance experience beyond \"basics\"."
+    },
+    {
+     "id": "P1",
+     "rank": 2,
+     "score": 82,
+     "evidence": [
+      "Portfolio risk and regulatory reporting",
+      "canHelp: Careers in risk and compliance",
+      "Mentor people moving into risk"
+     ],
+     "explanation": "This professional's 12 years in banking risk and regulatory reporting relate to your audit associate finance background and your interest in compliance careers. They offer help with \"Careers in risk and compliance\" and mentor people moving into risk, so you could learn how audit experience translates into risk and regulatory roles.",
+     "mutualValue": "This professional could mentor someone from audit, which matches their stated networking objective.",
+     "limitations": "No stated experience with AI governance, which is a core part of what you want to learn."
+    },
+    {
+     "id": "P5",
+     "rank": 3,
+     "score": 60,
+     "evidence": [
+      "Moved from finance into business intelligence",
+      "transitionFrom: Finance",
+      "canHelp: Careers in BI"
+     ],
+     "explanation": "This professional moved from finance into business intelligence, so they can show you what a career transition from a finance background such as your audit role looks like. Their focus is BI and dashboards rather than compliance or AI governance, so the link to your goals is indirect, mainly through the technology side of your interests.",
+     "mutualValue": "This professional could share their transition story and hear how someone from audit is exploring options.",
+     "limitations": "No compliance or AI governance experience is listed."
+    },
+    {
+     "id": "P4",
+     "rank": 4,
+     "score": 40,
+     "evidence": [
+      "Machine learning, Python",
+      "canHelp: Data science careers",
+      "Clinical analytics and machine learning"
+     ],
+     "explanation": "This professional's machine learning and Python work in healthcare analytics could help you understand the technical side of AI, which relates to your interest in AI governance. Their experience is in data science rather than compliance or finance, so the connection to your audit background and goals is limited.",
+     "mutualValue": "",
+     "limitations": "No governance, compliance or finance experience is listed."
+    },
+    {
+     "id": "P8",
+     "rank": 5,
+     "score": 28,
+     "evidence": [
+      "Workforce analytics",
+      "canHelp: People analytics careers"
+     ],
+     "explanation": "This professional leads workforce analytics in technology, which gives some exposure to data-driven roles that touch on your technology interest. Nothing in the profile links to compliance, AI governance or finance, so it is only loosely relevant to your goals.",
+     "mutualValue": "",
+     "limitations": "Profile is thin and has no link to compliance or AI governance."
+    },
+    {
+     "id": "P2",
+     "rank": 6,
+     "score": 22,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "canHelp: Marketing analytics careers"
+     ],
+     "explanation": "This professional's campaign analytics and experimentation experience in marketing is mostly outside your finance audit background and your compliance and AI governance goals. You could learn how analytics careers work generally, but the overlap with what you want to explore is weak.",
+     "mutualValue": "",
+     "limitations": "Marketing focus with no compliance, risk or AI governance experience."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M5": {
+   "kind": "constraints",
+   "seeker": "T3",
+   "seeker_profile": {
+    "firstName": "Mara",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Business Analytics",
+    "background": "3 years in marketing",
+    "backgroundField": "Marketing",
+    "interests": [
+     "Marketing",
+     "Data Analytics"
+    ],
+    "goals": [
+     "Explore career paths"
+    ],
+    "wantsToLearn": "Marketing analytics roles",
+    "networkingObjectives": "",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "Spanish",
+     "English"
+    ],
+    "preferredLanguage": "Spanish",
+    "preferSameLanguage": true,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P8": {
+     "firstName": "Hana",
+     "lastName": "Test",
+     "title": "People Analytics Lead",
+     "industry": "Technology",
+     "field": "Data Analytics",
+     "years": 7,
+     "background": "Workforce analytics",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "People analytics careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P9": {
+     "firstName": "Victor",
+     "lastName": "Test",
+     "title": "Investment Director",
+     "industry": "Asset management",
+     "field": "Finance",
+     "years": 15,
+     "background": "Portfolio management",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Investment careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 40
+    },
+    "P5": {
+     "firstName": "Lucia",
+     "lastName": "Test",
+     "title": "BI Developer",
+     "industry": "Insurance",
+     "field": "Business Intelligence",
+     "years": 7,
+     "background": "Moved from finance into business intelligence",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Careers in BI",
+      "Dashboards"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Business Intelligence",
+      "Finance"
+     ],
+     "transitionFrom": [
+      "Finance"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P2",
+     "rank": 1,
+     "score": 95,
+     "evidence": [
+      "Field: Marketing; campaign analytics and experimentation",
+      "Expertise: A/B testing, Attribution",
+      "Can help: Marketing analytics careers"
+     ],
+     "explanation": "Your 3 years in marketing and your wish to move into marketing analytics roles line up directly with this professional's marketing field and campaign analytics and experimentation background. You could learn how A/B testing and attribution are used in practice and what the career path into marketing analytics looks like.",
+     "mutualValue": "This professional could gain a view from someone with marketing experience who is now building formal analytics skills in an MS in Business Analytics.",
+     "limitations": "The profile doesn't say how this professional entered analytics, so their path may differ from a student coming from marketing."
+    },
+    {
+     "id": "P5",
+     "rank": 2,
+     "score": 60,
+     "evidence": [
+      "Moved from finance into business intelligence",
+      "Can help: Careers in BI, Dashboards",
+      "Field: Business Intelligence"
+     ],
+     "explanation": "This professional moved into business intelligence from another field and can speak about dashboards and BI careers. That could help you see how a career change into analytics works, and how your marketing background might fit a BI-oriented route. Both of you also speak Spanish and English.",
+     "mutualValue": "This professional could share their transition story and hear how marketing teams use data.",
+     "limitations": "Their background is in finance and insurance BI, with no marketing analytics experience listed."
+    },
+    {
+     "id": "P4",
+     "rank": 3,
+     "score": 48,
+     "evidence": [
+      "Field: Data Analytics; machine learning and Python",
+      "Can help: Data science careers",
+      "Industry: Healthcare"
+     ],
+     "explanation": "This professional's data science work in clinical analytics and machine learning could show you the technical side of the analytics you are studying. It is less tied to marketing, so it is more useful for exploring career paths than for the marketing analytics role you want.",
+     "mutualValue": "This professional could gain a perspective on how customer and marketing questions are framed for analytics.",
+     "limitations": "Their experience is in healthcare, with no marketing analytics exposure listed."
+    },
+    {
+     "id": "P9",
+     "rank": 4,
+     "score": 15,
+     "evidence": [
+      "Field: Finance; portfolio management",
+      "Can help: Investment careers"
+     ],
+     "explanation": "This professional's portfolio management and investment experience is far from your marketing background and your goal of marketing analytics roles. Their ability to help with investment careers does not match what you want to learn.",
+     "mutualValue": "",
+     "limitations": "No analytics or marketing experience is listed, so the overlap with your goals is minimal."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M6": {
+   "kind": "sparse",
+   "seeker": "T4",
+   "seeker_profile": {
+    "firstName": "Sparse",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "",
+    "background": "",
+    "backgroundField": "",
+    "interests": [],
+    "goals": [],
+    "wantsToLearn": "",
+    "networkingObjectives": "",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P1": {
+     "firstName": "Rosa",
+     "lastName": "Test",
+     "title": "Senior Risk Manager",
+     "industry": "Banking",
+     "field": "Finance",
+     "years": 12,
+     "background": "Portfolio risk and regulatory reporting",
+     "bio": "",
+     "expertise": [
+      "Risk modeling",
+      "Stress testing"
+     ],
+     "canHelp": [
+      "Careers in risk and compliance",
+      "Regulatory reporting"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "Mentor people moving into risk",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P3": {
+     "firstName": "Priya",
+     "lastName": "Test",
+     "title": "Product Manager",
+     "industry": "Software",
+     "field": "Product Management",
+     "years": 9,
+     "background": "Moved from teaching into product management after learning SQL",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Moving into product management",
+      "Interview preparation"
+     ],
+     "interestedIn": "Career changers",
+     "interests": [
+      "Product Management",
+      "Technology"
+     ],
+     "transitionFrom": [
+      "Education"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P10": {
+     "firstName": "Sparse",
+     "lastName": "Test",
+     "title": "Analyst",
+     "industry": "",
+     "field": "Other industries",
+     "years": 5,
+     "background": "",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "General career advice"
+     ],
+     "interestedIn": "",
+     "interests": [],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P8": {
+     "firstName": "Hana",
+     "lastName": "Test",
+     "title": "People Analytics Lead",
+     "industry": "Technology",
+     "field": "Data Analytics",
+     "years": 7,
+     "background": "Workforce analytics",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "People analytics careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P1",
+     "rank": 1,
+     "score": 50,
+     "evidence": [
+      "Portfolio risk and regulatory reporting",
+      "Mentor people moving into risk",
+      "Careers in risk and compliance"
+     ],
+     "explanation": "This professional has 12 years in banking risk, with portfolio risk and regulatory reporting experience, and offers help with careers in risk and compliance. You could learn how risk modeling and stress testing work in practice and how people move into risk roles.",
+     "mutualValue": "This professional wants to mentor people moving into risk, so a conversation could fit that goal.",
+     "limitations": "Your profile gives no goals, field or background, so the fit with your aims is unconfirmed."
+    },
+    {
+     "id": "P2",
+     "rank": 2,
+     "score": 46,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "Marketing analytics careers",
+      "A/B testing, Attribution"
+     ],
+     "explanation": "This professional has 8 years in retail marketing, with campaign analytics and experimentation experience such as A/B testing and attribution. You could learn about marketing analytics careers and how growth experiments are run.",
+     "mutualValue": "This professional could gain a student's fresh view on analytics topics.",
+     "limitations": "Your profile does not state an interest in marketing or analytics, so the fit is uncertain."
+    },
+    {
+     "id": "P3",
+     "rank": 3,
+     "score": 42,
+     "evidence": [
+      "Moved from teaching into product management",
+      "Moving into product management",
+      "Interested in career changers"
+     ],
+     "explanation": "This professional moved from teaching into product management after learning SQL, and offers help with career transitions and interview preparation. You could learn how a career change into product management can work and how to prepare for interviews.",
+     "mutualValue": "This professional is interested in helping career changers, so they may value the chance to share their path.",
+     "limitations": "Your profile shows no prior career or interest in product management, so the transition focus may not apply."
+    },
+    {
+     "id": "P8",
+     "rank": 4,
+     "score": 40,
+     "evidence": [
+      "Workforce analytics",
+      "People analytics careers",
+      "Field: Data Analytics"
+     ],
+     "explanation": "This professional is a People Analytics Lead with 7 years in data analytics and workforce analytics, and offers help with people analytics careers. You could learn what this specialised analytics area involves and how to enter it.",
+     "mutualValue": "",
+     "limitations": "Your profile does not show an interest in analytics or HR, and this professional's profile lists no expertise details."
+    },
+    {
+     "id": "P10",
+     "rank": 5,
+     "score": 15,
+     "evidence": [
+      "General career advice",
+      "Industry: Not stated"
+     ],
+     "explanation": "This professional is an analyst with 5 years of experience and offers general career advice. Little else is stated, so you can only expect broad guidance.",
+     "mutualValue": "",
+     "limitations": "Industry, background, expertise and interests are all missing, so relevance cannot be judged."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M8": {
+   "kind": "experienced_transition",
+   "seeker": "T9",
+   "seeker_profile": {
+    "firstName": "Lucia",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Business Analytics",
+    "background": "Seven years of experience in financial regulatory supervision, business intelligence, data quality, SQL-based validation and reporting automation.",
+    "backgroundField": "Finance",
+    "interests": [
+     "Data Analytics",
+     "Business Intelligence",
+     "Finance"
+    ],
+    "goals": [
+     "Explore career transitions",
+     "Understand the U.S. job market"
+    ],
+    "wantsToLearn": "How U.S. employers hire analytics talent; moving from regulation to industry roles",
+    "networkingObjectives": "Move from regulatory work into industry analytics; understand the U.S. job market for analytics",
+    "specialties": [
+     "Data quality",
+     "SQL validation",
+     "Reporting automation"
+    ],
+    "learnTopics": [
+     "How U.S. employers hire analytics talent",
+     "Skills in demand for U.S. analysts",
+     "Moving from regulation to industry roles"
+    ],
+    "languages": [
+     "Spanish",
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video",
+    "peopleToMeet": [
+     "Analytics leaders in fintech",
+     "Hiring managers for analytics roles"
+    ]
+   },
+   "pool": {
+    "P5": {
+     "firstName": "Lucia",
+     "lastName": "Test",
+     "title": "BI Developer",
+     "industry": "Insurance",
+     "field": "Business Intelligence",
+     "years": 7,
+     "background": "Moved from finance into business intelligence",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "Careers in BI",
+      "Dashboards"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Business Intelligence",
+      "Finance"
+     ],
+     "transitionFrom": [
+      "Finance"
+     ],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P11": {
+     "firstName": "Sarah",
+     "lastName": "Test",
+     "title": "Senior Data Analyst",
+     "industry": "Fintech",
+     "field": "Business Intelligence",
+     "years": 9,
+     "background": "Business intelligence and analytics for a fintech lender",
+     "bio": "",
+     "expertise": [
+      "Business Intelligence",
+      "SQL",
+      "Dashboards"
+     ],
+     "canHelp": [
+      "Positioning analytics skills for U.S. roles",
+      "Careers in BI and fintech analytics"
+     ],
+     "interestedIn": "International graduate students with prior industry experience",
+     "interests": [
+      "Data Analytics",
+      "Finance"
+     ],
+     "transitionFrom": [
+      "Finance"
+     ],
+     "networkingObjectives": "",
+     "specialties": [
+      "Business Intelligence",
+      "Reporting automation"
+     ],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P8": {
+     "firstName": "Hana",
+     "lastName": "Test",
+     "title": "People Analytics Lead",
+     "industry": "Technology",
+     "field": "Data Analytics",
+     "years": 7,
+     "background": "Workforce analytics",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "People analytics careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P7": {
+     "firstName": "Elena",
+     "lastName": "Test",
+     "title": "Compliance Officer",
+     "industry": "Fintech",
+     "field": "Finance",
+     "years": 8,
+     "background": "AML controls and regulatory change",
+     "bio": "",
+     "expertise": [
+      "AML",
+      "Data protection"
+     ],
+     "canHelp": [
+      "Compliance careers",
+      "AI governance basics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Finance",
+      "Technology"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P12": {
+     "firstName": "Greg",
+     "lastName": "Test",
+     "title": "Machine Learning Engineer",
+     "industry": "Technology",
+     "field": "Technology",
+     "years": 6,
+     "background": "Recommendation systems",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Machine learning engineering careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Technology"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P11",
+     "rank": 1,
+     "score": 96,
+     "evidence": [
+      "Fintech lender BI and analytics, 9 years",
+      "canHelp: Positioning analytics skills for U.S. roles",
+      "specialties: Reporting automation; transitionFrom Finance"
+     ],
+     "explanation": "This professional is a Senior Data Analyst in fintech with 9 years in business intelligence and analytics, and has transitioned from finance. This links directly to your regulatory supervision, BI and reporting automation background and your goal of moving into fintech analytics, and they can speak to positioning analytics skills for U.S. roles.",
+     "mutualValue": "This professional is interested in international graduate students with prior industry experience, which matches your profile.",
+     "limitations": "Profile does not say whether this professional has been involved in hiring decisions."
+    },
+    {
+     "id": "P5",
+     "rank": 2,
+     "score": 85,
+     "evidence": [
+      "Moved from finance into business intelligence",
+      "canHelp: Careers in BI, Dashboards",
+      "transitionFrom: Finance"
+     ],
+     "explanation": "This professional moved from finance into business intelligence and has 7 years as a BI Developer. This is close to the transition you want from regulatory and data quality work into industry BI, and they can discuss BI careers and dashboards.",
+     "mutualValue": "This professional could gain a view of how regulatory data quality and validation work translates into BI practice.",
+     "limitations": "Works in insurance rather than fintech, and no information on U.S. hiring practices is given."
+    },
+    {
+     "id": "P7",
+     "rank": 3,
+     "score": 62,
+     "evidence": [
+      "AML controls and regulatory change",
+      "Industry: Fintech",
+      "canHelp: Compliance careers"
+     ],
+     "explanation": "This professional works in fintech compliance, with AML controls and regulatory change experience. This is adjacent to your regulatory supervision background, so you could learn how regulatory knowledge is valued in fintech and how data work fits in.",
+     "mutualValue": "This professional could learn how data quality, SQL validation and reporting automation support regulatory oversight.",
+     "limitations": "Focus is compliance rather than analytics, and no analytics hiring experience is listed."
+    },
+    {
+     "id": "P8",
+     "rank": 4,
+     "score": 48,
+     "evidence": [
+      "Workforce analytics",
+      "Field: Data Analytics",
+      "canHelp: People analytics careers"
+     ],
+     "explanation": "This professional leads people analytics in technology, with 7 years in workforce analytics. You could learn how analytics roles are structured and what skills employers value, though the domain differs from finance.",
+     "mutualValue": "",
+     "limitations": "No finance, fintech or career-transition information is provided."
+    },
+    {
+     "id": "P4",
+     "rank": 5,
+     "score": 45,
+     "evidence": [
+      "Clinical analytics and machine learning",
+      "canHelp: Data science careers",
+      "Expertise: Python"
+     ],
+     "explanation": "This professional is a healthcare data scientist with 6 years in clinical analytics and machine learning. You could learn how analytics talent is assessed in industry, though the focus is on data science rather than BI or finance.",
+     "mutualValue": "",
+     "limitations": "Healthcare and machine learning focus is far from your regulatory and BI background."
+    },
+    {
+     "id": "P2",
+     "rank": 6,
+     "score": 38,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "Expertise: A/B testing, Attribution",
+      "canHelp: Marketing analytics careers"
+     ],
+     "explanation": "This professional leads growth marketing in retail, with 8 years in campaign analytics and experimentation. You could gain a view of analytics in a commercial setting, but it is distant from your finance and regulatory path.",
+     "mutualValue": "",
+     "limitations": "Marketing domain with no link to finance, BI or regulation transitions."
+    },
+    {
+     "id": "P12",
+     "rank": 7,
+     "score": 28,
+     "evidence": [
+      "Recommendation systems",
+      "Expertise: Machine learning, Python",
+      "canHelp: ML engineering careers"
+     ],
+     "explanation": "This professional is a machine learning engineer with 6 years on recommendation systems. You could learn about technical skills in demand, but the engineering focus differs from your BI, data quality and fintech analytics goals.",
+     "mutualValue": "",
+     "limitations": "No finance, BI or career-transition experience is listed."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M9": {
+   "kind": "pro_side_experienced",
+   "seeker": "P11",
+   "seeker_profile": {
+    "firstName": "Sarah",
+    "lastName": "Test",
+    "title": "Senior Data Analyst",
+    "industry": "Fintech",
+    "field": "Business Intelligence",
+    "years": 9,
+    "background": "Business intelligence and analytics for a fintech lender",
+    "bio": "",
+    "expertise": [
+     "Business Intelligence",
+     "SQL",
+     "Dashboards"
+    ],
+    "canHelp": [
+     "Positioning analytics skills for U.S. roles",
+     "Careers in BI and fintech analytics"
+    ],
+    "interestedIn": "International graduate students with prior industry experience",
+    "interests": [
+     "Data Analytics",
+     "Finance"
+    ],
+    "transitionFrom": [
+     "Finance"
+    ],
+    "networkingObjectives": "",
+    "specialties": [
+     "Business Intelligence",
+     "Reporting automation"
+    ],
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "pool": {
+    "T9": {
+     "firstName": "Lucia",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "Seven years of experience in financial regulatory supervision, business intelligence, data quality, SQL-based validation and reporting automation.",
+     "backgroundField": "Finance",
+     "interests": [
+      "Data Analytics",
+      "Business Intelligence",
+      "Finance"
+     ],
+     "goals": [
+      "Explore career transitions",
+      "Understand the U.S. job market"
+     ],
+     "wantsToLearn": "How U.S. employers hire analytics talent; moving from regulation to industry roles",
+     "networkingObjectives": "Move from regulatory work into industry analytics; understand the U.S. job market for analytics",
+     "specialties": [
+      "Data quality",
+      "SQL validation",
+      "Reporting automation"
+     ],
+     "learnTopics": [
+      "How U.S. employers hire analytics talent",
+      "Skills in demand for U.S. analysts",
+      "Moving from regulation to industry roles"
+     ],
+     "languages": [
+      "Spanish",
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video",
+     "peopleToMeet": [
+      "Analytics leaders in fintech",
+      "Hiring managers for analytics roles"
+     ]
+    },
+    "T5": {
+     "firstName": "Mei",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "Statistics degree; one analytics internship",
+     "backgroundField": "Data Analytics",
+     "interests": [
+      "Data Analytics"
+     ],
+     "goals": [
+      "Understand the U.S. job market"
+     ],
+     "wantsToLearn": "How U.S. companies hire analysts",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "Mandarin",
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T2": {
+     "firstName": "Teresa",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Information Systems",
+     "background": "High school teacher for 7 years; self-taught SQL",
+     "backgroundField": "Education",
+     "interests": [
+      "Product Management",
+      "Technology"
+     ],
+     "goals": [
+      "Explore career transitions"
+     ],
+     "wantsToLearn": "How to move from teaching into product management",
+     "networkingObjectives": "Hear from career changers",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T3": {
+     "firstName": "Mara",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "3 years in marketing",
+     "backgroundField": "Marketing",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "goals": [
+      "Explore career paths"
+     ],
+     "wantsToLearn": "Marketing analytics roles",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "Spanish",
+      "English"
+     ],
+     "preferredLanguage": "Spanish",
+     "preferSameLanguage": true,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    },
+    "T7": {
+     "firstName": "Twin1",
+     "lastName": "",
+     "university": "Fictional University",
+     "level": "Master’s",
+     "fieldOfStudy": "MS Business Analytics",
+     "background": "",
+     "backgroundField": "Data Analytics",
+     "interests": [
+      "Data Analytics"
+     ],
+     "goals": [
+      "Explore career paths"
+     ],
+     "wantsToLearn": "Data careers",
+     "networkingObjectives": "",
+     "specialties": [],
+     "learnTopics": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      2,
+      4
+     ],
+     "timeWindows": [
+      "evening"
+     ],
+     "meetingFormat": "video"
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "T9",
+     "rank": 1,
+     "score": 96,
+     "evidence": [
+      "Seven years in financial regulatory supervision, BI, SQL validation, reporting automation",
+      "Wants to move from regulatory work into industry analytics",
+      "Meet analytics leaders in fintech"
+     ],
+     "explanation": "This student has seven years in financial regulatory supervision, BI, data quality, SQL validation and reporting automation, which closely matches your BI and reporting automation work in fintech. You could share how to position this background for U.S. analytics roles and how to move from regulation or finance into industry analytics, which is the transition they want.",
+     "mutualValue": "This student could offer a regulatory and data quality view that relates to your own finance transition and fintech lending analytics.",
+     "limitations": "The profile doesn't say which industry roles or companies they are targeting."
+    },
+    {
+     "id": "T5",
+     "rank": 2,
+     "score": 55,
+     "evidence": [
+      "Statistics degree; one analytics internship",
+      "Wants to learn how U.S. companies hire analysts"
+     ],
+     "explanation": "This student is in an MS Business Analytics program with a statistics degree and one analytics internship, and wants to understand how U.S. companies hire analysts. You could explain how analytics skills are positioned for U.S. roles, though their experience is early-stage compared with the seasoned background you want to mentor.",
+     "mutualValue": "This student could give you a view of what early-career analytics candidates are looking for.",
+     "limitations": "The profile shows limited prior industry experience and no finance or BI specifics."
+    },
+    {
+     "id": "T3",
+     "rank": 3,
+     "score": 50,
+     "evidence": [
+      "3 years in marketing",
+      "Wants to learn about marketing analytics roles",
+      "MS Business Analytics"
+     ],
+     "explanation": "This student has 3 years in marketing and is studying Business Analytics, with an interest in marketing analytics roles. You could show how BI and dashboarding skills carry into analytics careers, but their target area is marketing rather than fintech or finance.",
+     "mutualValue": "This student could give you a view of how analytics is used in marketing.",
+     "limitations": "Their marketing focus doesn't overlap with fintech, finance or BI reporting."
+    },
+    {
+     "id": "T2",
+     "rank": 4,
+     "score": 33,
+     "evidence": [
+      "High school teacher for 7 years; self-taught SQL",
+      "Wants to move from teaching into product management"
+     ],
+     "explanation": "This student taught high school for 7 years, has self-taught SQL, and wants to move into product management. You have prior industry experience of your own and have made a career transition, so you could share general perspective on changing careers. Their target of product management is outside your BI and fintech expertise.",
+     "mutualValue": "This student could give you a view on how a non-data career changer approaches the analytics field.",
+     "limitations": "Their goals center on product management, not analytics or finance."
+    },
+    {
+     "id": "T7",
+     "rank": 5,
+     "score": 22,
+     "evidence": [
+      "Wants to learn about data careers",
+      "MS Business Analytics"
+     ],
+     "explanation": "This student is in an MS Business Analytics program and wants to explore data careers, but the profile gives no prior experience or specific goals. You could offer general guidance on BI and fintech analytics careers, though the fit is hard to judge.",
+     "mutualValue": "",
+     "limitations": "The profile has very little detail, with no prior experience or specific goals."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  },
+  "M7": {
+   "kind": "ties",
+   "seeker": "T7",
+   "seeker_profile": {
+    "firstName": "Twin1",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Business Analytics",
+    "background": "",
+    "backgroundField": "Data Analytics",
+    "interests": [
+     "Data Analytics"
+    ],
+    "goals": [
+     "Explore career paths"
+    ],
+    "wantsToLearn": "Data careers",
+    "networkingObjectives": "",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pool": {
+    "P4": {
+     "firstName": "Daniel",
+     "lastName": "Test",
+     "title": "Data Scientist",
+     "industry": "Healthcare",
+     "field": "Data Analytics",
+     "years": 6,
+     "background": "Clinical analytics and machine learning",
+     "bio": "",
+     "expertise": [
+      "Machine learning",
+      "Python"
+     ],
+     "canHelp": [
+      "Data science careers",
+      "Healthcare analytics"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P8": {
+     "firstName": "Hana",
+     "lastName": "Test",
+     "title": "People Analytics Lead",
+     "industry": "Technology",
+     "field": "Data Analytics",
+     "years": 7,
+     "background": "Workforce analytics",
+     "bio": "",
+     "expertise": [],
+     "canHelp": [
+      "People analytics careers"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    },
+    "P2": {
+     "firstName": "Marco",
+     "lastName": "Test",
+     "title": "Growth Marketing Lead",
+     "industry": "Retail",
+     "field": "Marketing",
+     "years": 8,
+     "background": "Campaign analytics and experimentation",
+     "bio": "",
+     "expertise": [
+      "A/B testing",
+      "Attribution"
+     ],
+     "canHelp": [
+      "Marketing analytics careers",
+      "Growth experiments"
+     ],
+     "interestedIn": "",
+     "interests": [
+      "Marketing",
+      "Data Analytics"
+     ],
+     "transitionFrom": [],
+     "networkingObjectives": "",
+     "specialties": [],
+     "languages": [
+      "English"
+     ],
+     "preferredLanguage": "",
+     "preferSameLanguage": false,
+     "availabilityDays": [
+      1,
+      3
+     ],
+     "times": [
+      "10:00",
+      "15:00"
+     ],
+     "monthlyCapacity": 5,
+     "price": 0
+    }
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_order": [
+    {
+     "id": "P4",
+     "rank": 1,
+     "score": 88,
+     "evidence": [
+      "Data Scientist, 6 years",
+      "Clinical analytics and machine learning",
+      "canHelp: Data science careers"
+     ],
+     "explanation": "Your Data Analytics background and MS Business Analytics studies line up with this professional's 6 years in healthcare data science, built on clinical analytics and machine learning. Since you want to explore data careers, you could learn how analytics work turns into a data science path and which Python and machine learning skills matter.",
+     "mutualValue": "This professional could hear how a Business Analytics graduate with an analytics background sees the field and what newer entrants are focusing on.",
+     "limitations": "Experience is in healthcare, so insight into other industries may be limited."
+    },
+    {
+     "id": "P2",
+     "rank": 2,
+     "score": 78,
+     "evidence": [
+      "Campaign analytics and experimentation",
+      "A/B testing, Attribution",
+      "canHelp: Marketing analytics careers"
+     ],
+     "explanation": "This professional's 8 years in campaign analytics and experimentation (A/B testing, attribution) show how your Data Analytics background applies in marketing. You could learn what marketing analytics roles involve and how they compare with other data paths.",
+     "mutualValue": "This professional could gain a view on how analytics training from a Business Analytics master's can strengthen experimentation work.",
+     "limitations": "The field is Marketing rather than core data roles, so the view of broader data careers may be narrower."
+    },
+    {
+     "id": "P8",
+     "rank": 3,
+     "score": 72,
+     "evidence": [
+      "People Analytics Lead",
+      "Workforce analytics",
+      "canHelp: People analytics careers"
+     ],
+     "explanation": "This professional has 7 years in workforce analytics as a People Analytics Lead in Data Analytics, which gives you a concrete example of a specialised data career. You could learn how analytics is applied to people questions and what the path into that area looks like.",
+     "mutualValue": "This professional could gain a fresh perspective from a student with an analytics background on emerging skills.",
+     "limitations": "Profile lists no specific expertise and focuses on people analytics, so it covers fewer general data paths."
+    }
+   ],
+   "fallback_kind": "",
+   "ai_note": ""
+  }
+ },
+ "coach": {
+  "C4": {
+   "kind": "experienced_transition",
+   "student_profile": {
+    "firstName": "Lucia",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Business Analytics",
+    "background": "Seven years of experience in financial regulatory supervision, business intelligence, data quality, SQL-based validation and reporting automation.",
+    "backgroundField": "Finance",
+    "interests": [
+     "Data Analytics",
+     "Business Intelligence",
+     "Finance"
+    ],
+    "goals": [
+     "Explore career transitions",
+     "Understand the U.S. job market"
+    ],
+    "wantsToLearn": "How U.S. employers hire analytics talent; moving from regulation to industry roles",
+    "networkingObjectives": "Move from regulatory work into industry analytics; understand the U.S. job market for analytics",
+    "specialties": [
+     "Data quality",
+     "SQL validation",
+     "Reporting automation"
+    ],
+    "learnTopics": [
+     "How U.S. employers hire analytics talent",
+     "Skills in demand for U.S. analysts",
+     "Moving from regulation to industry roles"
+    ],
+    "languages": [
+     "Spanish",
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video",
+    "peopleToMeet": [
+     "Analytics leaders in fintech",
+     "Hiring managers for analytics roles"
+    ]
+   },
+   "pro_profile": {
+    "firstName": "Sarah",
+    "lastName": "Test",
+    "title": "Senior Data Analyst",
+    "industry": "Fintech",
+    "field": "Business Intelligence",
+    "years": 9,
+    "background": "Business intelligence and analytics for a fintech lender",
+    "bio": "",
+    "expertise": [
+     "Business Intelligence",
+     "SQL",
+     "Dashboards"
+    ],
+    "canHelp": [
+     "Positioning analytics skills for U.S. roles",
+     "Careers in BI and fintech analytics"
+    ],
+    "interestedIn": "International graduate students with prior industry experience",
+    "interests": [
+     "Data Analytics",
+     "Finance"
+    ],
+    "transitionFrom": [
+     "Finance"
+    ],
+    "networkingObjectives": "",
+    "specialties": [
+     "Business Intelligence",
+     "Reporting automation"
+    ],
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_output": {
+    "available": true,
+    "label": "live_ai",
+    "source": "live",
+    "objective": "Leave with a clear sense of how to reposition regulatory and data quality experience for fintech BI roles, and one or two concrete next steps.",
+    "opening": "Hi, thanks for making time. I saw you moved from finance into fintech BI, and I'm making a similar move from regulatory work.",
+    "questions": [
+     {
+      "text": "You moved from finance into BI. What did that transition look like, and which parts of your finance background turned out to be most valuable in analytics?",
+      "why": "The other person lists a transition from Finance; the requester wants to move from regulation to industry."
+     },
+     {
+      "text": "I have seven years in regulatory supervision, SQL validation and reporting automation. How would you position that for BI roles at fintech lenders?",
+      "why": "Both share reporting automation and SQL; the other person can help with positioning analytics skills."
+     },
+     {
+      "text": "For BI and dashboard work in fintech, which skills or tools would you prioritize during my Master's to stand out to analytics teams?",
+      "why": "Requester wants in-demand U.S. skills; the other person's expertise is BI, SQL and dashboards."
+     }
+    ]
+   },
+   "rule_based_questions": [
+    "How did you build your career in business intelligence within the U.S. fintech industry?",
+    "What skills would you recommend prioritizing when moving from finance into a U.S. business intelligence role?",
+    "How do you use positioning analytics skills for u.s. roles to support business decisions in your current role?"
+   ]
+  },
+  "C1": {
+   "kind": "career_change",
+   "student_profile": {
+    "firstName": "Teresa",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Information Systems",
+    "background": "High school teacher for 7 years; self-taught SQL",
+    "backgroundField": "Education",
+    "interests": [
+     "Product Management",
+     "Technology"
+    ],
+    "goals": [
+     "Explore career transitions"
+    ],
+    "wantsToLearn": "How to move from teaching into product management",
+    "networkingObjectives": "Hear from career changers",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pro_profile": {
+    "firstName": "Priya",
+    "lastName": "Test",
+    "title": "Product Manager",
+    "industry": "Software",
+    "field": "Product Management",
+    "years": 9,
+    "background": "Moved from teaching into product management after learning SQL",
+    "bio": "",
+    "expertise": [],
+    "canHelp": [
+     "Moving into product management",
+     "Interview preparation"
+    ],
+    "interestedIn": "Career changers",
+    "interests": [
+     "Product Management",
+     "Technology"
+    ],
+    "transitionFrom": [
+     "Education"
+    ],
+    "networkingObjectives": "",
+    "specialties": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_output": {
+    "available": true,
+    "label": "live_ai",
+    "source": "live",
+    "objective": "Leave with a clear picture of how a former teacher became a product manager, and one or two concrete next steps for my own transition.",
+    "opening": "Hi, thanks for making time! I taught high school for seven years and I'm now doing an MS in Information Systems, so your move from teaching into product management really caught my eye.",
+    "questions": [
+     {
+      "text": "You moved from teaching into product management. What did that transition look like, and which parts of your classroom experience turned out to matter most in your first PM role?",
+      "why": "Both have teaching backgrounds, and the other person moved from Education into product management."
+     },
+     {
+      "text": "I taught myself SQL, and I saw you learned it before moving into PM. How did you use SQL day to day, and what other skills would you build next?",
+      "why": "Both mention SQL as part of the path into product management."
+     },
+     {
+      "text": "Looking back at my seven years of teaching plus my master's, how would you suggest I show that experience when preparing for product management interviews?",
+      "why": "The other person can help with moving into PM and interview preparation, and the student has a teaching background and a master's."
+     }
+    ]
+   },
+   "rule_based_questions": [
+    "How did you build your career in product management within the U.S. software industry?",
+    "What skills would you recommend prioritizing when moving from education into a U.S. product management role?",
+    "How do you use moving into product management to support business decisions in your current role?"
+   ]
+  },
+  "C2": {
+   "kind": "stay_in_field",
+   "student_profile": {
+    "firstName": "Tomas",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "MS Finance",
+    "background": "2 years in banking operations",
+    "backgroundField": "Finance",
+    "interests": [
+     "Finance"
+    ],
+    "goals": [
+     "Learn about an industry"
+    ],
+    "wantsToLearn": "Risk management and regulation in banking",
+    "networkingObjectives": "Grow in finance",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pro_profile": {
+    "firstName": "Rosa",
+    "lastName": "Test",
+    "title": "Senior Risk Manager",
+    "industry": "Banking",
+    "field": "Finance",
+    "years": 12,
+    "background": "Portfolio risk and regulatory reporting",
+    "bio": "",
+    "expertise": [
+     "Risk modeling",
+     "Stress testing"
+    ],
+    "canHelp": [
+     "Careers in risk and compliance",
+     "Regulatory reporting"
+    ],
+    "interestedIn": "",
+    "interests": [
+     "Finance"
+    ],
+    "transitionFrom": [],
+    "networkingObjectives": "Mentor people moving into risk",
+    "specialties": [],
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "preferredLanguage": "Spanish",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_output": {
+    "available": true,
+    "label": "live_ai",
+    "source": "live",
+    "objective": "Leave with a clear picture of how to move from banking operations into risk, plus a few concrete skills and next steps to focus on during the MS Finance.",
+    "opening": "Hi, thanks for making time! I'm doing an MS in Finance after two years in banking operations, and I'd love to hear how you built your career in risk.",
+    "questions": [
+     {
+      "text": "I spent two years in banking operations. How did your portfolio risk and regulatory reporting background shape your path, and which operations experience tends to carry over well into risk?",
+      "why": "Connects the student's banking operations background with the mentor's portfolio risk and regulatory reporting experience."
+     },
+     {
+      "text": "I'm curious about risk modeling and stress testing. Which skills or tools matter most to build early on, and how would you suggest learning them alongside my MS?",
+      "why": "Draws on the mentor's expertise in risk modeling and stress testing and the student's wish to learn risk management."
+     },
+     {
+      "text": "Since you mentor people moving into risk, what would you focus on in my first year to understand regulation in banking and grow in this field?",
+      "why": "Based on the mentor's goal of mentoring people moving into risk and the student's interest in regulation and growing in finance."
+     }
+    ]
+   },
+   "rule_based_questions": [
+    "How did you build your career in finance within the U.S. banking industry?",
+    "What skills would you recommend prioritizing to enter a U.S. finance role?",
+    "How do you use careers in risk and compliance to support business decisions in your current role?"
+   ]
+  },
+  "C3": {
+   "kind": "limited_info",
+   "student_profile": {
+    "firstName": "Sparse",
+    "lastName": "",
+    "university": "Fictional University",
+    "level": "Master’s",
+    "fieldOfStudy": "",
+    "background": "",
+    "backgroundField": "",
+    "interests": [],
+    "goals": [],
+    "wantsToLearn": "",
+    "networkingObjectives": "",
+    "specialties": [],
+    "learnTopics": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     2,
+     4
+    ],
+    "timeWindows": [
+     "evening"
+    ],
+    "meetingFormat": "video"
+   },
+   "pro_profile": {
+    "firstName": "Sparse",
+    "lastName": "Test",
+    "title": "Analyst",
+    "industry": "",
+    "field": "Other industries",
+    "years": 5,
+    "background": "",
+    "bio": "",
+    "expertise": [],
+    "canHelp": [
+     "General career advice"
+    ],
+    "interestedIn": "",
+    "interests": [],
+    "transitionFrom": [],
+    "networkingObjectives": "",
+    "specialties": [],
+    "languages": [
+     "English"
+    ],
+    "preferredLanguage": "",
+    "preferSameLanguage": false,
+    "availabilityDays": [
+     1,
+     3
+    ],
+    "times": [
+     "10:00",
+     "15:00"
+    ],
+    "monthlyCapacity": 5,
+    "price": 0
+   },
+   "available": true,
+   "label": "live_ai",
+   "ai_output": {
+    "available": true,
+    "label": "live_ai",
+    "source": "live",
+    "objective": "Leave with a clearer picture of the analyst's five-year path and one or two practical steps a Master's student can take next.",
+    "opening": "Hi, thanks for making time! I'm a Master's student exploring my next steps, and I'd love to hear how your career as an analyst has unfolded.",
+    "questions": [
+     {
+      "text": "Over your five years as an analyst, how has your role changed, and what moments shaped the direction you took?",
+      "why": "The other person is an analyst with 5 years of experience; the profile is thin, so this is an open question about their path."
+     },
+     {
+      "text": "Which skills or tools do you use most day to day, and which would you advise a Master's student to build first?",
+      "why": "Their title is Analyst and the requester is a Master's student; the profile lists no specific tools, so this stays open."
+     },
+     {
+      "text": "Since you offer general career advice, what would you do differently in the first year after a Master's if you were starting again?",
+      "why": "Their listed way to help is general career advice, which suits a question about practical next steps."
+     }
+    ]
+   },
+   "rule_based_questions": [
+    "How did you build your career in other industries within the U.S.  industry?",
+    "What skills would you recommend prioritizing to enter a U.S. other industries role?",
+    "How do you use general career advice to support business decisions in your current role?"
+   ]
+  }
+ },
+ "note": "Actual generated outputs for synthetic identities. P*/T* are synthetic candidate codes."
+}

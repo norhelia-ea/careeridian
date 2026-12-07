@@ -1,0 +1,5 @@
+scenario,kind,available,kind_fail,diagnostic,n_questions,distinct,overlap_with_rule_based,questions_sharing_profile_words,promise_flags,input_tokens,output_tokens,latency_ms,cost_usd,provider
+C4,experienced_transition,True,,,3,3,0,3,0,1886,430,4339,0.008072,live
+C1,career_change,True,,,3,3,0,3,0,1577,418,4127,0.007334,live
+C2,stay_in_field,True,,,3,3,0,3,0,1585,466,3772,0.00783,live
+C3,limited_info,True,,,3,3,0,2,0,1379,397,3572,0.006728,live
