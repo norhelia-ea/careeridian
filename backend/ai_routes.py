@@ -106,7 +106,7 @@ def profile_suggest(b: SuggestIn):
     text_hash = hashlib.sha256(parsed.text.encode()).hexdigest()
     try:
         r = get_service().run(
-            feature="profile", lang=b.lang, cache_inputs={"t": text_hash, "role": b.role, "intents": sorted(b.intents), "target": b.target.strip().lower(), "v": "3.1", "ym": date.today().strftime("%Y-%m")},
+            feature="profile", lang=b.lang, cache_inputs={"t": text_hash, "role": b.role, "intents": sorted(b.intents), "target": b.target.strip().lower(), "v": "3.1.1", "ym": date.today().strftime("%Y-%m")},
             system=SYSTEM, user=build_user(parsed.text, role=b.role, intents=b.intents, target=b.target, lang=b.lang, today=date.today()), schema_model=ProfileDraft,
             tool_name="submit_profile_draft", tool_description="Submit the structured profile draft.", force_refresh=b.refresh)
     except AIUnavailable as e:
@@ -204,7 +204,7 @@ def coach_generate(b: CoachIn, x_user_id: Optional[str] = Header(default=None)):
         con.close()
     try:
         r = get_service().run(
-            feature="coach", lang=b.lang, cache_inputs={"role": u["role"], "me": mt.profile_hash(me), "other": mt.profile_hash(other)},
+            feature="coach", lang=b.lang, cache_inputs={"role": u["role"], "me": mt.profile_hash(me), "other": mt.profile_hash(other), "v": "3.1.1"},
             system=co.SYSTEM, user=co.build_user(u["role"], me, other, b.lang), schema_model=co.CoachOut, tool_name="submit_coach",
             tool_description="Submit objective, opening line and exactly three questions.", user_id=u["id"], force_refresh=b.refresh, post_validate=co.check_coach)
     except AIUnavailable as e:

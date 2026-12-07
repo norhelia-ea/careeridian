@@ -259,7 +259,7 @@
  "lr.mutual": "Lo que ellos también podrían ganar:",
  "lr.limits": "Límites:",
  "lr.scoreNote": "La puntuación solo ordena esta lista corta. No es una probabilidad ni una predicción. Tú decides a quién contactar.",
- "co.title": "Coach de conversación con IA en vivo (opcional)",
+ "co.title": "Coach personalizado con IA en vivo (opcional)",
  "co.btn": "Generar con IA en vivo",
  "co.again": "Generar de nuevo",
  "co.note": "Presiona para generar una vez para este chat. Usa solo la información de perfil que ambos aprobaron, nunca archivos de currículum. Las preguntas son tuyas: edítalas o ignóralas.",
@@ -318,5 +318,10 @@
  "ph.optional": "Opcional. Puedes cambiarla o quitarla cuando quieras.",
  "ph.badType": "Elige una imagen JPG, PNG o WebP.",
  "ph.tooBig": "Ese archivo pesa más de 5 MB.",
- "ph.preview": "Vista previa de tu nueva foto"
+ "ph.preview": "Vista previa de tu nueva foto",
+ "co.aiTitle": "Tu preparación personalizada",
+ "co.noteAgain": "Al generar de nuevo se pide una versión nueva a la IA. Solo usa la información de perfil que ambos aprobaron, nunca archivos de CV. Las preguntas son tuyas: edítalas o ignóralas.",
+ "co.showRules": "Ver las preguntas basadas en reglas para comparar",
+ "co.hideRules": "Ocultar las preguntas basadas en reglas",
+ "co.copyAi": "Copiar estas preguntas"
 }

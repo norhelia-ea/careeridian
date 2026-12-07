@@ -42,6 +42,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
   const [ai, setAi] = useState<AIStatus | null>(null);        // live capability status from the backend (never contains a key)
   const [applied, setApplied] = useState(false);               // resume suggestions reviewed and applied by the person
   const [busy, setBusy] = useState(false);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "auto" }); }, [step]);   // a new step always starts at its heading
   const [err, setErr] = useState<string | null>(null);
   const key = useRef(newKey());      // one idempotency key per onboarding attempt: a double submit can never create a second profile
   const t0 = useRef(Date.now());

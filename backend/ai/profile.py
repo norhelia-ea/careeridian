@@ -95,6 +95,8 @@ RULES:
 - Education: set "end" to the stated graduation or expected graduation date and "status" to completed, in_progress, expected or unknown. An expected graduation is not a completed degree.
 - TODAY'S DATE is given in the input. A date on or before today is in the PAST, not the future; a date after today is expected. Do not say a past date "may be in the future" and do not rely on your own sense of the current date. If a date is simply missing or unreadable, say that in "ambiguous" instead.
 - "professionalSummary": 1-2 plain sentences (max 280 characters) about the person's PREVIOUS PROFESSIONAL experience from the jobs, skills and projects in the text (for example years in a field plus the kinds of work). It must not describe current studies and must not claim anything not in the text. Leave it empty if there is no professional experience.
+- Dates of projects, coursework, theses and jobs are compared with TODAY'S DATE month by month: "May 2026" and "November 2026" are in the past when today is in December 2026. Only a date after today is in the future.
+- "inferred.industry" and "inferred.functionalArea" describe the PAST work and skills the text shows (jobs, projects). Never copy the person's stated target or desired field into them: the target only guides "suggestions". If the past work does not show an industry, leave it as the closest honest category.
 - Be compact: every string short, "skills" at most 12 items, "excerpts" empty unless essential. A long resume must still fit one short answer.
 - "missing" and "ambiguous" must list only items that change profile creation or matching (for example unclear dates of a job or an unreadable section). Do NOT list work authorization, visa status, employer names, contact details or salary. At most 4 short items each.
 - "peopleToMeet": kinds of people to meet that follow from the stated career intent (for example roles or fields), never named individuals. "networkingObjectives": short, distinct goals; do not repeat the same goal in different words.
@@ -158,7 +160,34 @@ def years_of_experience(jobs: list[Job], today: Optional[date] = None) -> dict:
 
 # ---------------------------------------------------------------- Phase 3.1 deterministic reconciliation of the model draft
 _STUDENT_TITLE = re.compile(r"^\s*(?:(?:full[- ]time|part[- ]time|current|graduate|master'?s?|masters?|phd|ph\.d\.?|doctoral|undergraduate|mba|msba|m\.s\.?)\s+)*(?:student|candidate|estudiante|alumn[oa]|maestrante)\b(?!\s+(?:assistant|worker|intern|ambassador|researcher|aide|employee|asistente|ayudante))", re.I)
-_FUTURE_CLAIM = re.compile(r"future|futur[oa]|not yet|a[uú]n no|todav[ií]a no|hasn'?t (?:happened|started)|has not (?:happened|started)", re.I)
+_FUTURE_CLAIM = re.compile(r"future|futur[oa]|not yet|upcoming|yet to|has not (?:yet )?(?:happened|started|occurred)|hasn'?t (?:yet )?(?:happened|started|occurred)|a[uú]n no|todav[ií]a no|pr[oó]xim[oa]", re.I)
+
+
+_MONTHS = {m: i + 1 for i, names in enumerate([("jan", "january", "ene", "enero"), ("feb", "february", "febrero"), ("mar", "march", "marzo"), ("apr", "april", "abr", "abril"), ("may", "mayo"), ("jun", "june", "junio"), ("jul", "july", "julio"), ("aug", "august", "ago", "agosto"), ("sep", "sept", "september", "septiembre", "setiembre"), ("oct", "october", "octubre"), ("nov", "november", "noviembre"), ("dec", "december", "dic", "diciembre")]) for m in names}
+_MONTH_YEAR = re.compile(r"\b([A-Za-zñÑ]{3,10})\.?\s+((?:19|20)\d{2})\b")
+_ISO_YM = re.compile(r"\b((?:19|20)\d{2})-(0?[1-9]|1[0-2])\b")
+
+
+def _mentioned_dates(text: str) -> list:
+    """(year, month or None) for every date mentioned: 'May 2026', '2026-05', or a bare year."""
+    found, used = [], []
+    for m in _MONTH_YEAR.finditer(text):
+        mo = _MONTHS.get(m.group(1).lower())
+        if mo:
+            found.append((int(m.group(2)), mo)); used.append(m.span())
+    for m in _ISO_YM.finditer(text):
+        found.append((int(m.group(1)), int(m.group(2)))); used.append(m.span())
+    for m in re.finditer(r"\b((?:19|20)\d{2})\b", text):
+        if not any(a <= m.start() < b for a, b in used):
+            found.append((int(m.group(1)), None))
+    return found
+
+
+def _not_after_today(y: int, mo, today: date) -> bool:
+    """True when the date is this month or earlier. A bare year equal to the current year is undecidable, so it is NOT treated as past."""
+    if mo is None:
+        return y < today.year
+    return y * 12 + mo <= today.year * 12 + today.month
 
 
 def is_student_title(title: str) -> bool:
@@ -206,10 +235,11 @@ def reconcile(d: ProfileDraft, today: Optional[date] = None, lang: str = "en") -
     # 3) "that date may be in the future" claims about dates that are in the past are removed
     out = []
     for a in d.ambiguous:
-        years = [int(y) for y in re.findall(r"\b((?:19|20)\d{2})\b", a)]
-        if years and _FUTURE_CLAIM.search(a) and max(years) < today.year:
-            notes.append("past_date_future_claim_removed")
-            continue
+        if _FUTURE_CLAIM.search(a):
+            dates = _mentioned_dates(a)
+            if dates and all(_not_after_today(y, m, today) for y, m in dates):
+                notes.append("past_date_future_claim_removed")
+                continue
         out.append(a)
     d.ambiguous = out
     # 4) cap the confirmation lists and drop sensitive-admin items that ordinary networking never needs

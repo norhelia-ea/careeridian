@@ -497,10 +497,23 @@ def _accept(con: sqlite3.Connection, req: sqlite3.Row, acting: Actor, mode: str,
 
 # ---------------------------------------------------------------- routes: health, identities, registration
 
+def _git_build() -> str:
+    """Short commit of the code this process loaded (diagnostic only; 'unknown' when git is unavailable)."""
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), capture_output=True, text=True, timeout=3).stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+_BUILD = _git_build()   # fixed at process start: if it differs from `git log -1`, the API is running outdated code
+
+
 @app.get("/api/health")
 def health():
     from .ai.config import get_config
-    return {"ok": True, "service": "careeridian-api", "auth": "demo identities only (not secure authentication)", "liveAI": get_config().configured}
+    return {"ok": True, "service": "careeridian-api", "auth": "demo identities only (not secure authentication)", "liveAI": get_config().configured,
+            "build": _BUILD, "promptVersion": "3.1.1"}
 
 
 @app.get("/api/identities")

@@ -41,6 +41,8 @@ RULES:
 - Do not mention or guess nationality, ethnicity, gender, age, religion, health or immigration status.
 - "why": one short sentence saying what in the profiles inspired the question.
 - "objective": one sentence describing a good outcome for the conversation. "opening": one short, friendly opening line the requester could say.
+- Speak to the REQUESTER directly as "you"/"your" in "objective", "why" and "opening" (for example "Your goal is to understand…"). Never write "the student", "the professional" or "the requester". Refer to the other person by first name when the profile gives one, otherwise "them".
+- Be concise and natural: each question under 25 words, "why" under 18 words, "objective" one short sentence.
 - Use the requested language. Return only the tool call."""
 
 

@@ -102,7 +102,8 @@ def redact(text: str) -> tuple[str, dict]:
 
     def phone(m):
         digits = re.sub(r"\D", "", m.group(0))
-        if len(digits) < 9 or _DATERANGE.fullmatch(m.group(0).strip()):  # years / date ranges are not phone numbers
+        groups = re.findall(r"\d+", m.group(0))
+        if len(digits) < 9 or _DATERANGE.fullmatch(m.group(0).strip()) or all(re.fullmatch(r"(?:19|20)\d{2}", g) for g in groups):  # years / date ranges are not phone numbers
             return m.group(0)
         counts["phone"] += 1
         return "[phone removed]"

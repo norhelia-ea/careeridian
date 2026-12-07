@@ -32,9 +32,14 @@ export function CoachPanel({ match }: { match: Match }) {
   useEffect(() => { void dispatch({ t: "topicsViewed", matchId: match.id }); }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const ai = state.mode === "enhanced";
   const topics = ai ? conversationTopics(stu, pro, match.coachVariant, lang) : genericTopics(lang);
+  const hasAi = !!live?.available;
+  const activeQuestions = hasAi && live?.available ? live.questions.map((q) => q.text) : topics;   // Copy always copies what is on screen as the active set
   const copy = async () => {
-    try { await navigator.clipboard.writeText(topics.map((t, i) => `${i + 1}. ${t}`).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard unavailable */ }
+    try { await navigator.clipboard.writeText(activeQuestions.map((q, i) => `${i + 1}. ${q}`).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard unavailable */ }
   };
+  const [showRules, setShowRules] = useState(false);
+  const rulesOpen = showRules || !hasAi;                       // rule-based questions are the main content only until an AI result exists
+  const coachOn = !!status?.features.coach.available;
   return (
     <section className="rounded-tile border border-lavender-soft bg-lavender-soft/40 p-5" aria-label={tx("Conversation coach")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -45,23 +50,17 @@ export function CoachPanel({ match }: { match: Match }) {
           ))}
         </div>
       </div>
-      <p className="mt-1 text-sm text-muted">{ai ? "Three different questions built from both profiles. Use them as a starting point, not a script." : "Baseline mode shows general-purpose topics. Switch on Enhanced Rules (rule-based) in the demo controls for personalized ones."}</p>
-      <ol className="mt-4 space-y-2.5">
-        {topics.map((t, i) => (
-          <li key={t} className="flex gap-3 rounded-tile bg-white p-3.5 text-[15px]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-extrabold text-lavender-dark">{i + 1}</span>{t}</li>
-        ))}
-      </ol>
-      <div className="mt-5 rounded-tile border border-lavender/40 bg-white p-4" data-testid="coach-live">
+
+      <div className="mt-4 rounded-tile border border-lavender/40 bg-white p-4" data-testid="coach-live">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm font-extrabold">{t("co.title")}</p>
+          <p className="text-sm font-extrabold">{hasAi ? t("co.aiTitle") : t("co.title")}</p>
           {live?.available && <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-xs font-bold text-lavender-dark" data-testid="coach-label">{live.label === "cached_ai" ? t("label.cached") : t("label.live")}</span>}
           {live && !live.available && <span className="rounded-full bg-cloud px-2.5 py-0.5 text-xs font-bold text-muted" data-testid="coach-label">{t("label.fallback")}</span>}
-          {status?.features.coach.available ? (
-            <button className="btn-ghost !px-4 !py-2" disabled={busy} onClick={() => void generate(false)} data-testid="coach-generate">{busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}{live?.available ? t("co.again") : t("co.btn")}</button>
+          {coachOn ? (
+            <button className="btn-ghost !px-4 !py-2" disabled={busy} onClick={() => void generate(hasAi)} data-testid="coach-generate">{busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}{hasAi ? t("co.again") : t("co.btn")}</button>
           ) : <span className="text-xs text-muted" data-testid="coach-off">{status?.features.coach.reason === "budget" ? t("co.offBudget") : t("co.offNoKey")}</span>}
-          {live?.available && <button className="text-sm font-semibold text-lavender hover:underline" disabled={busy} onClick={() => void generate(true)}>{t("lr.refresh")}</button>}
         </div>
-        <p className="mt-1 text-xs text-muted">{t("co.note")}</p>
+        <p className="mt-1 text-xs text-muted">{hasAi ? t("co.noteAgain") : t("co.note")}</p>
         {live && !live.available && <p role="alert" className="mt-3 rounded-tile bg-peach/60 p-3 text-sm font-semibold" data-testid="coach-fallback">{live.message} {t("co.fallbackNote")}</p>}
         {live?.available && (
           <div className="mt-3 space-y-3" data-testid="coach-result">
@@ -72,11 +71,25 @@ export function CoachPanel({ match }: { match: Match }) {
           </div>
         )}
       </div>
-      <p className="mt-5 text-xs font-bold uppercase tracking-wider text-muted">{t("co.ruleSection")}</p>
+
+      <div className="mt-4">
+        {hasAi && <button type="button" className="text-sm font-semibold text-lavender hover:underline" aria-expanded={rulesOpen} onClick={() => setShowRules(!showRules)} data-testid="coach-rules-toggle">{rulesOpen ? t("co.hideRules") : t("co.showRules")}</button>}
+        {rulesOpen && (
+          <div data-testid="coach-rules">
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted">{t("co.ruleSection")}</p>
+            <p className="mt-1 text-sm text-muted">{ai ? tx("Three different questions built from both profiles. Use them as a starting point, not a script.") : tx("Baseline mode shows general-purpose topics. Switch on Enhanced Rules (rule-based) in the demo controls for personalized questions.")}</p>
+            <ol className="mt-3 space-y-2.5">
+              {topics.map((q, i) => (
+                <li key={q} className="flex gap-3 rounded-tile bg-white p-3.5 text-[15px]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-extrabold text-lavender-dark">{i + 1}</span>{q}</li>
+              ))}
+            </ol>
+            {ai && <div className="mt-3 flex flex-wrap items-center gap-2"><SimBadge text={tx("Rule-based, not live AI")} /><span className="text-[11px] text-muted">{tx(SIMULATION_LABEL)}</span></div>}
+          </div>
+        )}
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {ai && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />{tx("Regenerate")}</button>}
-        <button className="btn-ghost !px-4 !py-2" onClick={copy}><Copy size={14} aria-hidden />{copied ? "Copied" : "Copy topics"}</button>
-        {ai && <><SimBadge text={tx("Rule-based, not live AI")} /><span className="text-[11px] text-muted">{tx(SIMULATION_LABEL)}</span></>}
+        {ai && rulesOpen && !hasAi && <button className="btn-ghost !px-4 !py-2" onClick={() => dispatch({ t: "regen", matchId: match.id })}><RefreshCw size={14} aria-hidden />{tx("Regenerate")}</button>}
+        <button className="btn-ghost !px-4 !py-2" onClick={copy} data-testid="coach-copy"><Copy size={14} aria-hidden />{copied ? tx("Copied") : hasAi ? t("co.copyAi") : tx("Copy topics")}</button>
       </div>
     </section>
   );

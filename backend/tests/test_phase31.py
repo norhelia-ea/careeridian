@@ -167,3 +167,48 @@ def test_identifier_redaction_needs_a_digit():
     from backend.ai import resume as R
     red, c = R.redact("Visa sponsorship required; Passport No. X1234567 held; ID verification systems")
     assert "X1234567" not in red and c["id"] == 1 and "sponsorship" in red and "verification" in red
+
+
+def test_phone_pattern_keeps_runs_of_years():
+    from backend.ai import resume as R
+    red, c = R.redact("Projects 2019 - 2021 2022 - 2023 and Capstone 2025 2026; call (202) 555-0147")
+    assert "2019 - 2021 2022 - 2023" in red and "2025 2026" in red and c["phone"] == 1
+
+
+def test_future_claim_is_month_aware_for_the_current_year():
+    from datetime import date
+    from backend.ai.profile import ProfileDraft, reconcile
+    d = ProfileDraft.model_validate({"facts": {}, "inferred": {}, "suggestions": {}, "ambiguous": [
+        "Project dated May 2026 appears to be in the future", "Capstone from November 2026 is a future date",
+        "Course in January 2027 is a future date", "2026 project may be in the future"], "missing": []})
+    reconcile(d, date(2026, 12, 7))
+    assert d.ambiguous == ["Course in January 2027 is a future date", "2026 project may be in the future"]
+
+
+def test_summary_is_built_from_jobs_when_model_leaves_it_empty():
+    from backend.ai.profile import Job, fallback_background
+    jobs = [Job(title="Analyst", org="Org A", start="2020-01", end="present"), Job(title="Intern", org="Org B", start="2019-01", end="2019-06")]
+    out = fallback_background(jobs, 2)
+    assert "Analyst @ Org A" in out and "Intern @ Org B" in out and out.startswith("About 2 years")
+
+
+def test_health_reports_build_and_prompt_version():
+    from fastapi.testclient import TestClient
+    from backend.app import app
+    h = TestClient(app).get("/api/health").json()
+    assert h["promptVersion"] == "3.1.1" and h["build"]
+
+
+def test_coach_prompt_addresses_the_user_directly():
+    from backend.ai import coach
+    assert "directly as \"you\"" in coach.SYSTEM and "the student" in coach.SYSTEM
+
+
+def test_uat2_synthetic_resume_keeps_dates_and_plain_words():
+    """Synthetic equivalent of the founder's second UAT: the old filters produced [address removed] and [id removed] and erased the Bachelor's date."""
+    from backend.ai import resume as R
+    from backend.tests.synthetic_resumes import UAT2, make_pdf
+    p = R.parse(make_pdf(UAT2[1]))
+    assert "December 2017" in p.text and "May 2026" in p.text and "November 2026" in p.text
+    assert p.redactions["address"] == 0 and p.redactions["id"] == 0
+    assert p.redactions["email"] == 1 and p.redactions["phone"] == 1 and p.redactions["url"] == 1   # privacy safeguards still work

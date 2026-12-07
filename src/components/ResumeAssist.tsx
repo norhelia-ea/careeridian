@@ -68,7 +68,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
       if (!r.available) { setFail(r.message); setPhase("failed"); ev("resume_extraction_failed", { reason: r.kind }); return; }
       const d = r.draft;
       setRes(r); setTitle(d.facts.currentRole); setIndustry(d.inferred.industry); setYears(r.computed.years);
-      setSchool(d.facts.education[0]?.school ?? ""); setProgram(d.facts.education[0]?.program ?? ""); setBio(d.suggestions.bio); setSummary(d.suggestions.professionalSummary ?? "");
+      setSchool(d.facts.education[0]?.school ?? ""); setProgram(d.facts.education[0]?.program ?? ""); setBio(d.suggestions.bio); setSummary((d.suggestions.professionalSummary ?? "").trim() || jobsSummary(d.facts.jobs, r.computed.years));
       setPick({}); setPhase("review"); ev("resume_suggestions_reviewed");
       ev("resume_extraction_succeeded", { source: r.source === "cache" ? "cache" : "live" });
     } catch (e) {
@@ -76,6 +76,11 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
     } finally { busy.current = false; }
   };
 
+  /** Same deterministic draft the server builds; used only when the server's summary is empty although jobs were extracted, so the review never contradicts the jobs it lists. */
+  function jobsSummary(jobs: { title?: string | null; org?: string | null; start?: string | null; end?: string | null }[], yrs: number): string {
+    const parts = jobs.slice(0, 3).map((j) => [[j.title, j.org].filter(Boolean).join(" @ "), j.start ? `(${j.start}-${j.end === "present" ? "present" : (j.end ?? "?")})` : ""].filter(Boolean).join(" ")).filter(Boolean);
+    return parts.length ? ((yrs ? (lang === "es" ? `Aproximadamente ${yrs} años de experiencia profesional. ` : `About ${yrs} years of professional experience. `) : "") + parts.join("; ")).slice(0, 300) : "";
+  }
   const discard = () => { if (rid.current) void api.resumeDiscard(rid.current); rid.current = null; };
   const fallback = () => { discard(); onFallback(); };
 
@@ -84,7 +89,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
     const g = (k: string) => pick[k] ?? [];
     const shown = groups.reduce((n, [k, , f]) => n + itemsFor(f, k).length, 0);
     const accepted = groups.reduce((n, [k]) => n + g(k).length, 0);
-    const edited = (title !== res.draft.facts.currentRole ? 1 : 0) + (bio !== res.draft.suggestions.bio ? 1 : 0) + (summary !== (res.draft.suggestions.professionalSummary ?? "") ? 1 : 0) + (years !== res.computed.years ? 1 : 0);
+    const edited = (title !== res.draft.facts.currentRole ? 1 : 0) + (bio !== res.draft.suggestions.bio ? 1 : 0) + (summary.trim() !== (res.draft.suggestions.professionalSummary ?? "").trim() && (res.draft.suggestions.professionalSummary ?? "").trim() !== "" ? 1 : 0) + (years !== res.computed.years ? 1 : 0);
     const langs = res.draft.facts.languages.filter((l) => ["English", "Spanish", "Mandarin", "Hindi", "Korean", "Portuguese", "French", "Arabic"].includes(l));
     const closedInterests = [...new Set(g("int").filter((x) => CLOSED.includes(x)))];
     const customInterests = g("int").filter((x) => !CLOSED.includes(x));   // never dropped: kept as topics the person is curious about
@@ -152,8 +157,8 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
             <p className="text-xs text-muted">{t("ra.factsHint")}</p>
             {isStu ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-semibold">{t("f.university")}<input className="field mt-1" value={school} onChange={(e) => setSchool(e.target.value)} maxLength={120} /></label>
-                <label className="text-sm font-semibold">{t("f.program")}<input className="field mt-1" value={program} onChange={(e) => setProgram(e.target.value)} maxLength={120} /></label>
+                <label className="text-sm font-semibold">{t("f.university")}<textarea className="field mt-1 resize-none" rows={2} value={school} onChange={(e) => setSchool(e.target.value.replace(/\n/g, " "))} maxLength={160} data-testid="ra-school" /></label>
+                <label className="text-sm font-semibold">{t("f.program")}<textarea className="field mt-1 resize-none" rows={2} value={program} onChange={(e) => setProgram(e.target.value.replace(/\n/g, " "))} maxLength={160} data-testid="ra-program" /></label>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-3">

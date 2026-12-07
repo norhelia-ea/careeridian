@@ -259,10 +259,10 @@
  "lr.mutual": "What they could gain too:",
  "lr.limits": "Limits:",
  "lr.scoreNote": "The rating only orders this short list. It is not a probability or a prediction. You decide whom to contact.",
- "co.title": "Live AI conversation coach (optional)",
+ "co.title": "Personalized coach with live AI (optional)",
  "co.btn": "Generate with live AI",
  "co.again": "Generate again",
- "co.note": "Press to generate once for this chat. It uses only the profile information both of you approved, never resume files. You own the questions: edit or ignore them.",
+ "co.note": "Press once to generate for this chat. It uses only the profile information both of you approved, never resume files. You own the questions: edit or ignore them.",
  "co.offNoKey": "Live AI coaching is not set up on this computer. The rule-based questions below are always available.",
  "co.offBudget": "The prototype's AI budget is used up. The rule-based questions below are still available.",
  "co.fallbackNote": "Showing the rule-based questions below instead.",
@@ -318,5 +318,10 @@
  "ph.optional": "Optional. You can change or remove it anytime.",
  "ph.badType": "Please choose a JPG, PNG or WebP image.",
  "ph.tooBig": "That file is larger than 5 MB.",
- "ph.preview": "Preview of your new photo"
+ "ph.preview": "Preview of your new photo",
+ "co.aiTitle": "Your personalized preparation",
+ "co.noteAgain": "Generating again asks the AI for a new version. It uses only the profile information both of you approved, never resume files. You own the questions: edit or ignore them.",
+ "co.showRules": "Show rule-based questions to compare",
+ "co.hideRules": "Hide rule-based questions",
+ "co.copyAi": "Copy these questions"
 }

@@ -326,5 +326,7 @@
  "{used} of {cap} conversations this month": "{used} de {cap} conversaciones este mes",
  "Synthetic demo profile": "Perfil sintético de demostración",
  "Registered local profile": "Perfil local registrado",
- "Rule-based: calculated locally from profile fields (no AI call for this text)": "Basado en reglas: calculado localmente con los campos del perfil (sin llamada a IA para este texto)"
+ "Rule-based: calculated locally from profile fields (no AI call for this text)": "Basado en reglas: calculado localmente con los campos del perfil (sin llamada a IA para este texto)",
+ "Copied": "Copiado",
+ "Copy topics": "Copiar temas"
 }

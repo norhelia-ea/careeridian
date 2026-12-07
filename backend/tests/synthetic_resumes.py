@@ -68,6 +68,28 @@ PHASE31 = {
     "Education: M.S. Data Science, Fictional University, in progress, expected 2027.",
     "Skills: SQ", "L, Tableau, A/B testing"]),
 }
+# Founder UAT round 2 (2026-12-07): a synthetic equivalent of the situation she reported. Fictional person and employers.
+UAT2 = ("Mara Test", [
+    "Mara Test", "mara.test@example.test | +1 202 555 0123 | linkedin.com/in/mara-test",
+    "Education",
+    "Master of Science in Business Analytics, Fictional State University of Applied Analytics",
+    "and Management Sciences - Graduate School of Business, Expected December 2026",
+    "Bachelor of Science in Systems Engineering (GPA 3.7) December 2017",
+    "",
+    "Skills and Tools",
+    "Languages PL/SQL, SQL, Python, R, Power BI. Employee ID badge system audits.",
+    "Professional Experience",
+    "Financial Regulatory Analyst, Fictional Securities Authority - June 2018 to August 2023",
+    "Supervised investment portfolios, built SQL and Power BI reports, reviewed regulatory reporting.",
+    "Data Intern, Example Bank - April 2016 to March 2017",
+    "Cleaned loan data and built weekly dashboards.",
+    "Research Intern, Sample Policy Institute - September 2017 to March 2018",
+    "Compiled market statistics for briefing notes.",
+    "Academic Projects",
+    "Customer churn model with Python and SQL - May 2026",
+    "Marketing mix analysis capstone - November 2026",
+    "Languages: Spanish (native), English (professional)."])
+
 PHASE31_TRUTH = {"grad_regulator_student": {"years": 7, "titles": {"senior supervision analyst", "regulatory data analyst"}, "student_prog": "business analytics", "school": "fictional state"},
                  "fragmented_multi_student": {"years": 7, "titles": {"operations analyst", "business analyst", "product analyst"}, "student_prog": "data science", "school": "fictional university"}}
 
