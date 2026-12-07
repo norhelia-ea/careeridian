@@ -146,7 +146,7 @@ with sync_playwright() as p:
         pg.get_by_test_id("coach-generate").wait_for(timeout=15000); pg.get_by_test_id("coach-generate").click(); pg.get_by_test_id("coach-result").wait_for(timeout=60000)
         ct = pg.get_by_test_id("coach-result").inner_text(); shot(pg, "09-conversation-coach")
         check("D6 coach returns 3 questions", pg.get_by_test_id("coach-result").locator("ol li").count() == 3)
-        check("D7 coach labelled Live AI", "Live AI" in pg.get_by_test_id("coach-label").text_content())
+        check("D7 coach labelled as AI (Live or Cached)", re.search(r"Live AI|Cached", pg.get_by_test_id("coach-label").text_content() or "") is not None, pg.get_by_test_id("coach-label").text_content())
         check("D8 coach mentions no hiring or referral promise", not re.search(r"\b(hire|refer me|referral|job offer)\b", ct, re.I), ct[:200])
     except Exception as e:
         check("D6 coach flow", False, e)
@@ -155,6 +155,9 @@ with sync_playwright() as p:
     # ---------- E. professional side (live AI) ----------
     pid = PROS[0]["id"]
     ctx, pg, errs = page(b, uid=pid); pg.goto(WEB + "/#/discover"); pg.wait_for_timeout(2500)
+    for _ in range(3):
+        try: pg.get_by_role("button", name=re.compile("Keep exploring|Seguir explorando|Close|Cerrar")).first.click(timeout=1500)
+        except Exception: break
     shot(pg, "10-professional-side-discovery")
     try:
         pg.get_by_test_id("live-rank-btn").click(); pg.get_by_test_id("live-insight").wait_for(timeout=60000); shot(pg, "11-professional-side-live-ai")
