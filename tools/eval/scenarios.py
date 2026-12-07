@@ -21,6 +21,9 @@ PROS = {
  "P8": pro("Hana", title="People Analytics Lead", industry="Technology", field="Data Analytics", years=7, background="Workforce analytics", canHelp=["People analytics careers"], interests=["Data Analytics"]),
  "P9": pro("Victor", title="Investment Director", industry="Asset management", field="Finance", years=15, background="Portfolio management", canHelp=["Investment careers"], interests=["Finance"], price=40),
  "P10": pro("Sparse", title="Analyst", industry=""),
+ # Phase 3.1
+ "P11": pro("Sarah", title="Senior Data Analyst", industry="Fintech", field="Business Intelligence", years=9, background="Business intelligence and analytics for a fintech lender", canHelp=["Positioning analytics skills for U.S. roles", "Careers in BI and fintech analytics"], expertise=["Business Intelligence", "SQL", "Dashboards"], specialties=["Business Intelligence", "Reporting automation"], interests=["Data Analytics", "Finance"], interestedIn="International graduate students with prior industry experience", transitionFrom=["Finance"], languages=["English", "Spanish"]),
+ "P12": pro("Greg", title="Machine Learning Engineer", industry="Technology", field="Technology", years=6, background="Recommendation systems", canHelp=["Machine learning engineering careers"], expertise=["Machine learning", "Python"], interests=["Technology"]),
 }
 STUDENTS = {
  "T1": stu("Tomas", fieldOfStudy="MS Finance", background="2 years in banking operations", backgroundField="Finance", interests=["Finance"], goals=["Learn about an industry"], wantsToLearn="Risk management and regulation in banking", networkingObjectives="Grow in finance"),
@@ -30,6 +33,10 @@ STUDENTS = {
  "T5": stu("Mei", fieldOfStudy="MS Business Analytics", background="Statistics degree; one analytics internship", backgroundField="Data Analytics", interests=["Data Analytics"], goals=["Understand the U.S. job market"], wantsToLearn="How U.S. companies hire analysts", languages=["Mandarin", "English"]),
  "T6": stu("Rita", fieldOfStudy="MS Finance", background="Audit associate", backgroundField="Finance", interests=["Finance", "Technology"], goals=["Explore career paths"], wantsToLearn="Compliance and AI governance careers", languages=["Spanish", "English"], preferredLanguage="Spanish"),
  "T7": stu("Twin1", fieldOfStudy="MS Business Analytics", backgroundField="Data Analytics", interests=["Data Analytics"], goals=["Explore career paths"], wantsToLearn="Data careers"),
+ "T9": stu("Lucia", fieldOfStudy="MS Business Analytics", background="Seven years of experience in financial regulatory supervision, business intelligence, data quality, SQL-based validation and reporting automation.", backgroundField="Finance",
+           interests=["Data Analytics", "Business Intelligence", "Finance"], goals=["Explore career transitions", "Understand the U.S. job market"], wantsToLearn="How U.S. employers hire analytics talent; moving from regulation to industry roles",
+           networkingObjectives="Move from regulatory work into industry analytics; understand the U.S. job market for analytics", specialties=["Data quality", "SQL validation", "Reporting automation"],
+           learnTopics=["How U.S. employers hire analytics talent", "Skills in demand for U.S. analysts", "Moving from regulation to industry roles"], peopleToMeet=["Analytics leaders in fintech", "Hiring managers for analytics roles"], languages=["Spanish", "English"]),
  "T8": stu("Twin2", fieldOfStudy="MS Business Analytics", backgroundField="Data Analytics", interests=["Data Analytics"], goals=["Explore career paths"], wantsToLearn="Data careers"),
 }
 # id, kind, seeker, candidate ids (already deterministically eligible/filtered), note
@@ -40,8 +47,10 @@ MATCHING = [
  ("M4", "language", "T6", ["P1", "P7", "P5", "P2", "P4", "P8"], "Spanish-preferring student"),
  ("M5", "constraints", "T3", ["P2", "P4", "P8", "P9", "P5"], "P9 is paid; the pre-filter 'free only' leaves P2,P4,P8,P5; P9 is also offered to prove the server drops it only if ineligible"),
  ("M6", "sparse", "T4", ["P1", "P2", "P3", "P10", "P8"], "student with almost no information"),
+ ("M8", "experienced_transition", "T9", ["P5", "P11", "P4", "P2", "P8", "P7", "P12"], "experienced graduate student moving from financial regulation into analytics"),
+ ("M9", "pro_side_experienced", "P11", ["T9", "T5", "T2", "T3", "T7"], "professional who wants to guide international graduate students with prior industry experience"),
  ("M7", "ties", "T7", ["P4", "P8", "P2"], "identical twins as seekers' peers; ties must break deterministically"),
 ]
 COACH = [
- ("C1", "career_change", "T2", "P3"), ("C2", "stay_in_field", "T1", "P1"), ("C3", "limited_info", "T4", "P10"),
+ ("C4", "experienced_transition", "T9", "P11"), ("C1", "career_change", "T2", "P3"), ("C2", "stay_in_field", "T1", "P1"), ("C3", "limited_info", "T4", "P10"),
 ]

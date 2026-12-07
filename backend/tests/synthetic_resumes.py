@@ -50,6 +50,28 @@ SCENARIOS = {
 }
 
 
+# Phase 3.1 scenarios (fictional people and employers; modelled on a situation, not on any real resume)
+PHASE31 = {
+ "grad_regulator_student": ("Lucia Test", [
+    "Lucia Test", "lucia.test@example.test | +1 202 555 0111",
+    "Education: M.S. in Business Analytics, Fictional State University, expected December 2026. B.S. Information Systems, Example Institute (2014).",
+    "Senior Supervision Analyst, Imaginary Securities Authority (fictional), 2019 - 2023. Reviewed investment portfolios, built Business Intelligence dashboards, automated regulatory reporting.",
+    "Regulatory Data Analyst, Imaginary Securities Authority (fictional), 2016 - 2019. SQL validation of data quality, requirements gathering with supervised entities.",
+    "Projects: reporting automation pipeline (2025); exploratory machine learning on disclosure data (2025).",
+    "Skills: SQL, relational databases, Power BI, data quality, Python. Languages: Spanish, English."]),
+ "fragmented_multi_student": ("Omar Test", [
+    "Omar Test", "omar.test@example.test",
+    "Experience", "Operations Analyst, Fictional Freight Co (fictional) 2017 - 2019",
+    "Built weekly KPI reports and cleaned shipment da-", "ta in spread-", "sheets.",
+    "Business Analyst, Sample Retail Group (fictional) 2019 - 2022", "Partnered with stores on forecasting; wrote SQL and rela-", "tional database queries.",
+    "Product Analyst, Imaginary Apps Inc (fictional) 2022 - 2024", "Ran A/B tests and funnel analysis.",
+    "Education: M.S. Data Science, Fictional University, in progress, expected 2027.",
+    "Skills: SQ", "L, Tableau, A/B testing"]),
+}
+PHASE31_TRUTH = {"grad_regulator_student": {"years": 7, "titles": {"senior supervision analyst", "regulatory data analyst"}, "student_prog": "business analytics", "school": "fictional state"},
+                 "fragmented_multi_student": {"years": 7, "titles": {"operations analyst", "business analyst", "product analyst"}, "student_prog": "data science", "school": "fictional university"}}
+
+
 def make_docx(lines):
     import docx
     d = docx.Document()
