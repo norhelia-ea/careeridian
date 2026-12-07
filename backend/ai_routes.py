@@ -16,13 +16,13 @@ from .ai.service import USER_MESSAGES, AIUnavailable, get_service
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 # Map free-text classifications onto the app's closed vocabularies (deterministic; unknown -> "Other industries").
-_FIELD_WORDS = {"Finance": ("financ", "bank", "invest", "audit", "account", "risk", "complian", "insur", "fintech", "econom"),
-                "Marketing": ("market", "brand", "advertis", "consumer", "growth"),
-                "Technology": ("software", "engineer", "technolog", "it ", "cloud", "cyber", "developer", "devops"),
-                "Consulting": ("consult", "advisory", "strategy"),
-                "Data Analytics": ("data", "analytic", "business intelligence", "machine learning", "statist", "science"),
-                "Healthcare": ("health", "medic", "pharma", "clinic", "hospital"),
-                "Education": ("educat", "teach", "universit", "academ", "school")}
+_FIELD_WORDS = {"Finance": ("financ", "bank", "banc", "invest", "inversi", "audit", "account", "contab", "risk", "riesgo", "complian", "cumplimiento", "insur", "seguro", "fintech", "econom"),
+                "Marketing": ("market", "mercad", "brand", "marca", "advertis", "publicid", "consumer", "consumidor", "growth"),
+                "Technology": ("software", "engineer", "ingenier", "technolog", "tecnolog", "it ", "cloud", "nube", "cyber", "ciberseg", "developer", "desarrollad", "devops"),
+                "Consulting": ("consult", "advisory", "asesor", "strategy", "estrateg"),
+                "Data Analytics": ("data", "dato", "analytic", "analític", "business intelligence", "inteligencia de negocio", "machine learning", "aprendizaje autom", "statist", "estad", "science", "ciencia"),
+                "Healthcare": ("health", "salud", "medic", "médic", "pharma", "farma", "clinic", "clínic", "hospital"),
+                "Education": ("educat", "educa", "teach", "docen", "enseñ", "universit", "univers", "academ", "acadé", "school", "escuela")}  # English and Spanish stems
 
 
 def map_field(text: str) -> str:
@@ -94,7 +94,7 @@ def profile_suggest(b: SuggestIn):
     industry = map_field(d.inferred.industry or d.inferred.functionalArea)
     return {"available": True, "label": "cached_ai" if r.source == "cache" else "live_ai", "source": r.source, "usage": r.usage,
             "draft": d.model_dump(), "computed": {**yrs, "industryCategory": industry,
-                                                   "backgroundField": map_field(d.inferred.functionalArea or d.inferred.industry)},
+                                                   "backgroundField": (lambda a, b: a if a != "Other industries" else b)(map_field(d.inferred.functionalArea), map_field(d.inferred.industry))},
             "truncated": parsed.truncated}
 
 

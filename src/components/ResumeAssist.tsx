@@ -147,7 +147,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
                 <label className="text-sm font-semibold">{t("ra.yearsCalc")}<input type="number" min={0} max={60} className="field mt-1" value={years} onChange={(e) => setYears(Math.max(0, Math.min(60, Number(e.target.value) || 0)))} /><span className="mt-1 block text-xs font-normal text-muted">{t("ra.yearsNote", { jobs: res.computed.jobsCounted, skipped: res.computed.jobsSkipped })}</span></label>
               </div>
             )}
-            {res.draft.facts.jobs.length > 0 && <ul className="space-y-1 text-sm text-muted">{res.draft.facts.jobs.slice(0, 6).map((j, i) => <li key={i}>• {[j.title, j.org].filter(Boolean).join(" · ")}{j.start ? ` (${j.start}–${j.end ?? "?"})` : ""}</li>)}</ul>}
+            {res.draft.facts.jobs.length > 0 && <ul className="space-y-1 text-sm text-muted">{res.draft.facts.jobs.slice(0, 6).map((j, i) => <li key={i}>• {[j.title, j.org].filter(Boolean).join(" · ")}{j.start ? ` (${j.start}–${j.end === "present" ? t("ra.present") : (j.end ?? "?")})` : ""}</li>)}</ul>}
           </section>
 
           <section className="space-y-2">

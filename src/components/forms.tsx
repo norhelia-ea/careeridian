@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useI18n } from "../lib/i18n";
 import { DAY_NAMES, MEETING_FORMATS, SUGGESTED_SPECIALTIES, TIME_SLOTS, TIME_WINDOWS } from "../data/vocab";
 
 export const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`;
@@ -49,6 +50,7 @@ export function TagInput({ label, value, onChange, placeholder, max = 12 }: { la
 
 /** Optional specialties: pick from suggestions and/or type your own (max 12, 60 characters each). */
 export function SpecialtiesInput({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { t: tr } = useI18n();
   const [text, setText] = useState("");
   const has = (t: string) => value.some((x) => x.toLowerCase() === t.toLowerCase());
   const add = () => {
@@ -59,15 +61,15 @@ export function SpecialtiesInput({ value, onChange }: { value: string[]; onChang
   const custom = value.filter((x) => !(SUGGESTED_SPECIALTIES as readonly string[]).includes(x));
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">Specialties <span className="ml-1 text-xs font-medium text-muted">Optional</span></legend>
-      <p className="text-xs text-muted">Pick any that fit, or add your own. They appear on your profile and are kept separate from the broad interest categories.</p>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Suggested specialties">
+      <legend className="text-sm font-semibold">{tr("sp.title")} <span className="ml-1 text-xs font-medium text-muted">{tr("sp.optional")}</span></legend>
+      <p className="text-xs text-muted">{tr("sp.hint")}</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={tr("sp.group")}>
         {SUGGESTED_SPECIALTIES.map((sp) => <button type="button" key={sp} aria-pressed={has(sp)} onClick={() => onChange(has(sp) ? value.filter((x) => x.toLowerCase() !== sp.toLowerCase()) : value.length < 12 ? [...value, sp] : value)} className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${has(sp) ? "border-lavender bg-lavender text-white" : "border-line bg-white hover:border-lavender-soft"}`}>{sp}</button>)}
       </div>
       <div className="mt-3 flex gap-2">
-        <input className="field" aria-label="Add a custom specialty" maxLength={60} value={text} placeholder="Add your own, e.g. Supply chain analytics" onChange={(e) => setText(e.target.value)}
+        <input className="field" aria-label={tr("sp.addAria")} maxLength={60} value={text} placeholder={tr("sp.ph")} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } }} />
-        <button type="button" className="btn-ghost !px-4" onClick={add} disabled={!text.trim()}>Add</button>
+        <button type="button" className="btn-ghost !px-4" onClick={add} disabled={!text.trim()}>{tr("sp.add")}</button>
       </div>
       {custom.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2" aria-label="Custom specialties, added">

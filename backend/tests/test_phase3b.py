@@ -124,7 +124,7 @@ def test_files_and_text_are_never_persisted(c, monkeypatch):
 def test_years_without_double_counting_and_ambiguous_dates():
     J = lambda s, e: Job(start=s, end=e)
     r = years_of_experience([J("2012", "2016"), J("2014", "2018"), J("2020-01", "present"), J(None, None), J("2019", "2015")], date(2026, 12, 6))
-    assert r["jobsCounted"] == 3 and r["jobsSkipped"] == 2 and r["years"] == 14 and r["months"] == 168   # 2012-2018 (84m, overlap once) + 2020-01..2026-12 (84m)
+    assert r["jobsCounted"] == 3 and r["jobsSkipped"] == 2 and r["years"] == 13 and r["months"] == 156 and r["approximate"]   # mid-2012..mid-2018 (72m, overlap once) + 2020-01..2026-12 (84m)
 
 
 def test_onboarding_events_whitelist_blocks_resume_content(c):
@@ -132,3 +132,13 @@ def test_onboarding_events_whitelist_blocks_resume_content(c):
     assert r.status_code == 201
     con = sqlite3.connect(os.environ["CIRCL_DB"]); rows = " ".join(str(x) for x in con.execute("select * from evaluation_events"))
     assert "SECRET" not in rows
+
+
+def test_year_only_ranges_use_year_difference_not_inclusive_span():
+    # Found in the live evaluation: "2019 - 2024" was counted as 6 years. Convention: 5.
+    J = lambda s, e: Job(start=s, end=e)
+    for s, e, want in [("2019", "2024", 5), ("2020", "2024", 4), ("2018", "2025", 7), ("2014", "2026", 12)]:
+        assert years_of_experience([J(s, e)], date(2026, 12, 6))["years"] == want
+    assert years_of_experience([J("2012", "2016"), J("2016", "present")], date(2026, 12, 6))["years"] == 14
+    assert years_of_experience([J("2023-06", "2023-08")], date(2026, 12, 6))["months"] == 3
+    assert years_of_experience([J("2020-01", "2024-12")], date(2026, 12, 6))["approximate"] is False

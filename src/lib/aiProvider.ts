@@ -68,4 +68,4 @@ export const providerFor = (mode: RecMode): MatchingProvider => PROVIDERS[mode];
 
 export const LIVE_AI_CONNECTED = false;
 export const MODE_LABEL: Record<RecMode, string> = { baseline: "Baseline", enhanced: "Enhanced Rules (rule-based)" };
-export const SIMULATION_LABEL = "Rule-based: local rules, no live AI model connected";
+export const SIMULATION_LABEL = "Rule-based: calculated locally from profile fields (no AI call for this text)";

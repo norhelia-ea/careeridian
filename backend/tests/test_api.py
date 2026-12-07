@@ -254,7 +254,7 @@ def test_booking_rules(c):
     bad_day = next_date([2, 4, 5, 6, 0])
     assert c.post("/api/bookings", json={"matchId": m["id"], "date": bad_day, "time": "10:00"}, headers=H(s["id"])).status_code == 422
     assert c.post("/api/bookings", json={"matchId": m["id"], "date": d, "time": "11:00"}, headers=H(s["id"])).status_code == 422
-    assert c.post("/api/bookings", json={"matchId": m["id"], "date": date.today().isoformat(), "time": "10:00"}, headers=H(s["id"])).status_code == 422
+    assert c.post("/api/bookings", json={"matchId": m["id"], "date": __import__("backend.app", fromlist=["_today"])._today().isoformat(), "time": "10:00"}, headers=H(s["id"])).status_code == 422
     assert c.post("/api/bookings", json={"matchId": m["id"], "date": "2026-13-45", "time": "10:00"}, headers=H(s["id"])).status_code == 422
     ok = c.post("/api/bookings", json={"matchId": m["id"], "date": d, "time": "10:00", "tz": "America/New_York"}, headers=H(s["id"]))
     assert ok.status_code == 201 and ok.json()["status"] == "scheduled"
@@ -328,10 +328,12 @@ def test_events_are_stored_and_whitelisted(c):
 
 
 def test_today_uses_callers_timezone_and_falls_back_to_utc():
-    from backend.app import _today
-    from datetime import datetime, timezone
-    assert _today("") == datetime.now(timezone.utc).date()
-    assert _today("Not/AZone") == datetime.now(timezone.utc).date()
+    from backend.app import SLOT_TZ, _today
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    slot_today = datetime.now(ZoneInfo(SLOT_TZ)).date()   # default calendar is the slot zone (ET), not UTC; stable at every hour
+    assert _today("") == slot_today
+    assert _today("Not/AZone") == slot_today
     assert (_today("Pacific/Kiritimati") - _today("Etc/GMT+12")).days in (1, 2)  # UTC+14 vs UTC-12 can differ by up to two calendar days
 
 

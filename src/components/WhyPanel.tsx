@@ -1,4 +1,5 @@
 import { Briefcase, ChevronDown, Compass, Languages, Lightbulb, Sparkles } from "lucide-react";
+import { useI18n } from "../lib/i18n";
 import { SIMULATION_LABEL } from "../lib/aiProvider";
 import { baselineReasons, baselineReasonsForPro, insightBullets, insightBulletsForPro } from "../lib/matching";
 import type { Professional, RecMode, ScoredPro, ScoredStudent, Student } from "../types";
@@ -10,21 +11,22 @@ const iconFor = (t: string) => (/background/i.test(t) ? Briefcase : /speak/i.tes
 interface Item { id: string; name: string; sub: string; avatar: Student["avatar"] }
 
 function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: { name: string; mode: RecMode; bullets: string[]; explanation: string | null; baseline: string; next: Item[]; nextTitle: string }) {
+  const { t } = useI18n();
   return (
     <aside className="space-y-4" aria-label="Connection insight">
       <section className="rounded-card bg-lavender-soft/60 p-5">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />Why {name}?</h2>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.title", { name })}</h2>
         {mode === "enhanced" && explanation ? (
           <>
-            <p className="mt-2 text-2xl font-extrabold tracking-tight">{bullets.length > 1 ? "What you have in common" : "A good place to start"}</p>
+            <p className="mt-2 text-2xl font-extrabold tracking-tight">{bullets.length > 1 ? t("why.common") : t("why.start")}</p>
             <ul className="mt-3 space-y-2.5">
               {bullets.map((b) => { const I = iconFor(b); return <li key={b} className="flex items-center gap-3 text-[15px]"><I size={18} className="shrink-0 text-lavender" aria-hidden />{b}</li>; })}
             </ul>
             <details className="group mt-3">
-              <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-lavender-dark">See full explanation<ChevronDown size={15} className="transition group-open:rotate-180" aria-hidden /></summary>
+              <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-lavender-dark">{t("why.full")}<ChevronDown size={15} className="transition group-open:rotate-180" aria-hidden /></summary>
               <p className="mt-2 text-sm leading-relaxed">{explanation}</p>
             </details>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">Based on both profiles <SimBadge text="Rule-based" /></p>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">{t("why.both")} <SimBadge text={t("why.badge")} /></p>
             <p className="mt-1 text-[11px] text-muted">{SIMULATION_LABEL}</p>
           </>
         ) : (

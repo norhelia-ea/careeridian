@@ -89,31 +89,35 @@ def build_user(text: str, *, role: str, intents: list[str], target: str, lang: s
 
 
 # ---------------------------------------------------------------- deterministic years of experience
-def _ym(s: Optional[str], today: date, *, end=False) -> Optional[int]:
+def _ym(s: Optional[str], today: date) -> Optional[tuple]:
+    """Returns (month index, precise). A year-only date is a point in the MIDDLE of that year (month 7), the neutral resume convention:
+    "2019 - 2024" is 5 years. Treating the start as January and the end as December (the previous behaviour) over-counted by about one year per job."""
     if not s:
         return None
     s = s.strip().lower()
     if s in ("present", "current", "now"):
-        return today.year * 12 + today.month - 1
+        return today.year * 12 + today.month - 1, True
     m = re.fullmatch(r"((?:19|20)\d{2})(?:-(\d{1,2}))?", s)
     if not m:
         return None
     y, mo = int(m.group(1)), m.group(2)
     if mo:
-        return y * 12 + max(1, min(12, int(mo))) - 1
-    return y * 12 + (11 if end else 0)
+        return y * 12 + max(1, min(12, int(mo))) - 1, True
+    return y * 12 + 6, False
 
 
 def years_of_experience(jobs: list[Job], today: Optional[date] = None) -> dict:
-    """Union of employment intervals (overlaps counted once). Jobs without usable dates are ignored and reported."""
+    """Union of employment intervals (overlaps counted once). Jobs without usable dates are ignored and reported.
+    `approximate` is True when any counted date was year-only, so the UI can say "about"."""
     today = today or date.today()
-    iv, skipped = [], 0
+    iv, skipped, approx = [], 0, False
     for j in jobs:
-        a, b = _ym(j.start, today), _ym(j.end, today, end=True)
-        if a is None or b is None or b < a or a > today.year * 12 + today.month:
+        a, b = _ym(j.start, today), _ym(j.end, today)
+        if a is None or b is None or b[0] < a[0] or a[0] > today.year * 12 + today.month:
             skipped += 1
             continue
-        iv.append((a, b + 1))
+        approx = approx or not (a[1] and b[1])
+        iv.append((a[0], b[0] + (1 if b[1] else 0)))   # month-precise end dates include that month; year-only points do not
     iv.sort()
     total, cur = 0, None
     for a, b in iv:
@@ -125,4 +129,4 @@ def years_of_experience(jobs: list[Job], today: Optional[date] = None) -> dict:
             cur[1] = max(cur[1], b)
     if cur:
         total += cur[1] - cur[0]
-    return {"years": int(total // 12), "months": int(total), "jobsCounted": len(iv), "jobsSkipped": skipped}
+    return {"years": int(total // 12), "months": int(total), "jobsCounted": len(iv), "jobsSkipped": skipped, "approximate": approx}
