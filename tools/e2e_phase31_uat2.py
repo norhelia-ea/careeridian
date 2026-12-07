@@ -53,7 +53,10 @@ with sync_playwright() as p:
     pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.get_by_test_id("continue").click(); pg.wait_for_timeout(600)
     top = pg.evaluate("window.scrollY"); lab = pg.get_by_test_id("step-label").bounding_box()
     check("U14 next step starts at the top and its heading is visible", top <= 2 and lab is not None and lab["y"] >= 0, [top, lab])
-    pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.get_by_test_id("continue").click(); pg.wait_for_timeout(600)
+    if pg.get_by_test_id("continue").is_disabled():  # step 4 needs a goal and an interest
+        pg.evaluate("""() => { document.querySelectorAll('main div.grid').forEach((g, i) => { if (i < 2) { const b = g.querySelector('button'); if (b) b.click(); } }); }""")
+        pg.wait_for_timeout(300)
+    pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.get_by_test_id("continue").click(timeout=8000); pg.wait_for_timeout(600)
     check("U14 second step change also starts at the top", pg.evaluate("window.scrollY") <= 2)
     check("U0 no JS errors (onboarding)", not errs, errs[:2])
     # finish registration (reuse the first-run selectors for the remaining steps)

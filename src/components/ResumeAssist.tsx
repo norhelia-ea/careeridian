@@ -1,7 +1,7 @@
 // Smart Profile Builder (Phase 3B). Optional path: career intent -> consent -> upload (PDF/DOCX) -> ONE AI call -> review -> apply.
 // Nothing is applied automatically: the person edits the extracted facts and selects suggestion chips; only then do they fill the normal forms.
 import { FileText, Loader2, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ProInput, ProfileDraft, StudentInput, SuggestResult } from "../api";
 import { api } from "../api";
 import { useI18n } from "../lib/i18n";
@@ -18,6 +18,16 @@ const CLOSED: readonly string[] = INTERESTS;
 
 export type Applied = { student?: Partial<StudentInput>; pro?: Partial<ProInput>; counts: { accepted: number; rejected: number; edited: number } };
 type Phase = "intent" | "upload" | "working" | "review" | "failed";
+
+/** Textarea that grows to fit its text so long names are never clipped. */
+function AutoText({ value, onChange, testId }: { value: string; onChange: (v: string) => void; testId: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px";
+  }, [value]);
+  return <textarea ref={ref} className="field mt-1 resize-none overflow-hidden" rows={2} value={value} onChange={(e) => onChange(e.target.value)} maxLength={160} data-testid={testId} />;
+}
 
 export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
   role: Role; first: string; onApply: (a: Applied) => void; onFallback: () => void; ev: (type: string, extra?: Record<string, unknown>) => void;
@@ -157,8 +167,8 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
             <p className="text-xs text-muted">{t("ra.factsHint")}</p>
             {isStu ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-semibold">{t("f.university")}<textarea className="field mt-1 resize-none" rows={2} value={school} onChange={(e) => setSchool(e.target.value.replace(/\n/g, " "))} maxLength={160} data-testid="ra-school" /></label>
-                <label className="text-sm font-semibold">{t("f.program")}<textarea className="field mt-1 resize-none" rows={2} value={program} onChange={(e) => setProgram(e.target.value.replace(/\n/g, " "))} maxLength={160} data-testid="ra-program" /></label>
+                <label className="text-sm font-semibold">{t("f.university")}<AutoText value={school} onChange={(v) => setSchool(v.replace(/\n/g, " "))} testId="ra-school" /></label>
+                <label className="text-sm font-semibold">{t("f.program")}<AutoText value={program} onChange={(v) => setProgram(v.replace(/\n/g, " "))} testId="ra-program" /></label>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-3">
