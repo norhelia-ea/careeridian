@@ -31,7 +31,7 @@ const Greeting = ({ name, sub }: { name: string; sub: string }) => {
   const h = new Date().getHours();
   return (
     <header className="mb-4">
-      <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">{h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, {name}.</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">{h < 12 ? tx("Good morning") : h < 18 ? tx("Good afternoon") : tx("Good evening")}, {name}.</h1>
       <p className="mt-1 text-base text-muted">{sub}</p>
     </header>
   );

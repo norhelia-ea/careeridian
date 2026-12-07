@@ -17,7 +17,7 @@ def check(name, cond, detail=""):
     results.append({"name": name, "ok": bool(cond), "detail": str(detail)[:400]}); print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
 
 # Common English words that must not appear in Spanish UI text (names, brand, technical terms excluded on purpose).
-EN = re.compile(r"\b(the|and|your|you|with|for|from|this|that|are|not|have|will|can|please|about|meet|connect|request|requests|schedule|saved|profile|availability|conversation|conversations|professional|students?|price|free|paid|reply|nothing|yet|here|when|once|new|no|more|people|person|chat|chats|notes|follow|learn|help|topics?|goals?|language|filters?|clear|cancel|close|done|save|send|sent|accept|decline|pass|next|back)\b", re.I)
+EN = re.compile(r"\b(good|morning|afternoon|evening|discover|the|and|your|you|with|for|from|this|that|are|not|have|will|can|please|about|meet|connect|request|requests|schedule|saved|profile|availability|conversation|conversations|professional|students?|price|free|paid|reply|nothing|yet|here|when|once|new|no|more|people|person|chat|chats|notes|follow|learn|help|topics?|goals?|language|filters?|clear|cancel|close|done|save|send|sent|accept|decline|pass|next|back)\b", re.I)
 ALLOW = re.compile(r"\b(Careeridian|Live AI|AI|IA|Baseline|LinkedIn|Zoom|CV|PLAFT|ESG|SQL|BI|MBA|MSBA|GWU)\b", re.I)
 
 def page(b, w, uid, lang):
