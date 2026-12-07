@@ -60,11 +60,11 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle, se
 export function WhyPanel({ current, student, mode, next, secondary }: { current: ScoredPro; student: Student; mode: RecMode; next: ScoredPro[]; secondary?: boolean }) {
   const pro = current.pro;
   return <Panel name={pro.firstName} mode={mode} bullets={insightBullets(student, pro)} explanation={current.explanation?.text ?? null} baseline={baselineReasons(student, pro)}
-    next={next.map(({ pro: p }: { pro: Professional }) => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, sub: p.title, avatar: p.avatar }))} nextTitle="More people to discover" secondary={secondary} />;
+    next={next.map(({ pro: p }: { pro: Professional }) => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, sub: p.title, avatar: p.avatar }))} nextTitle={tx("More people to discover")} secondary={secondary} />;
 }
 
 export function WhyPanelPro({ current, pro, mode, next, secondary }: { current: ScoredStudent; pro: Professional; mode: RecMode; next: ScoredStudent[]; secondary?: boolean }) {
   const s = current.student;
   return <Panel name={s.firstName} mode={mode} bullets={insightBulletsForPro(s, pro)} explanation={current.explanation?.text ?? null} baseline={baselineReasonsForPro(s, pro)}
-    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || tx("Student"), avatar: x.avatar }))} nextTitle="More students to meet" secondary={secondary} />;
+    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || tx("Student"), avatar: x.avatar }))} nextTitle={tx("More students to meet")} secondary={secondary} />;
 }

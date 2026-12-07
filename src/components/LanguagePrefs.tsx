@@ -24,7 +24,7 @@ export function LanguagePrefs({ value, onChange, variant = "student" }: { value:
           {[...value.languages, ""].map((l) => (
             <label key={l || "none"} className={`flex cursor-pointer items-center gap-3 rounded-tile border px-4 py-3 text-sm font-semibold ${value.preferredLanguage === l ? "border-lavender bg-lavender-soft/50" : "border-line bg-white"}`}>
               <input type="radio" name="first-chat-language" className="h-4 w-4 accent-[#6850C9]" checked={value.preferredLanguage === l} onChange={() => onChange({ preferredLanguage: l, ...(l === "" ? { preferSameLanguage: false } : {}) })} />
-              {l || "No preference"}
+              {l ? tx(l) : tx("No preference")}
             </label>
           ))}
         </div>
