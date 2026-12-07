@@ -57,6 +57,7 @@ H = lambda u: {"X-User-Id": u}
 ids: dict[str, str] = {}
 rows = {"matching": [], "coach": [], "profile": []}
 human = []; key = []
+raw = {"matching": {}, "coach": {}, "note": "Actual generated outputs for synthetic identities. P*/T* are synthetic candidate codes."}
 
 def finalize():
     """Runs at exit even if a step crashes, so API calls already paid for are never lost."""
@@ -66,6 +67,8 @@ def finalize():
             cols = list(dict.fromkeys(k for r in data for k in r)); s = io.StringIO(); w = csv.DictWriter(s, fieldnames=cols); w.writeheader(); w.writerows(data); (OUT / f"{name}.csv").write_text(s.getvalue())
     for k in rows:
         if rows[k]: write(f"{k}_results", rows[k])
+    if raw["matching"] or raw["coach"]:
+        (OUT / "raw_outputs.json").write_text(json.dumps(raw, indent=1, ensure_ascii=False, default=str))
     write("human_rating_sheet", human); write("human_rating_KEY_do_not_share_with_reviewers", key)
     tot = sum((r.get("cost_usd") or 0) for k in rows for r in rows[k])
     lines = [f"# Evaluation run ({a.provider.upper()})", "", f"Provider: **{a.provider}**. " + ("MOCKED model: validates the pipeline and constraints only; says nothing about AI quality." if a.provider == "mock" else "Real Anthropic calls."),
@@ -124,6 +127,8 @@ with TestClient(app) as cl:
             t0 = int(time.time() * 1000) - 5
             r = cl.post("/api/ai/matching/rank", json={"candidateIds": [ids[c] for c in cands], "lang": "en", "filters": sid}, headers=H(ids[seeker])).json()
             led = ledger(os.environ["CIRCL_DB"], t0); spent_run += led.get("cost_usd", 0) or 0
+            raw["matching"][sid] = {"kind": kind, "seeker": seeker, "seeker_profile": pool[seeker], "pool": {c: pool[c] for c in cands}, "available": r.get("available"), "label": r.get("label"),
+                                    "ai_order": [{**o, "id": inv.get(o["id"], o["id"])} for o in r.get("order", [])], "fallback_kind": r.get("kind", ""), "ai_note": r.get("note", "")}
             a_rank = [inv[x["id"]] for x in AB[sid]["baseline"]]; b_rank = [inv[x["id"]] for x in AB[sid]["enhanced"]]
             c_rank = [inv[o["id"]] for o in r["order"]] if r.get("available") else []
             allowed = {inv[i] for i in [ids[c] for c in cands]} - ({"P8"} if sid == "M5" else set())
@@ -154,6 +159,7 @@ with TestClient(app) as cl:
             t0 = int(time.time() * 1000) - 5
             r = cl.post("/api/ai/coach/generate", json={"matchId": mid, "lang": "en"}, headers=H(ids[s])).json()
             led = ledger(os.environ["CIRCL_DB"], t0); spent_run += led.get("cost_usd", 0) or 0
+            raw["coach"][cid] = {"kind": kind, "student_profile": STUDENTS[s], "pro_profile": PROS[p], "available": r.get("available"), "label": r.get("label"), "ai_output": {k: v for k, v in r.items() if k not in ("usage",)}, "rule_based_questions": DET[cid]}
             qs = [q["text"] for q in r.get("questions", [])]
             other = json.dumps(PROS[p]).lower()
             import re

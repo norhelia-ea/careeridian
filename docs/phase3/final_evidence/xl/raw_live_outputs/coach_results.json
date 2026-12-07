@@ -1,0 +1,53 @@
+[
+ {
+  "scenario": "C1",
+  "kind": "career_change",
+  "available": true,
+  "kind_fail": "",
+  "diagnostic": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 2,
+  "promise_flags": 0,
+  "input_tokens": 1371,
+  "output_tokens": 420,
+  "latency_ms": 3858,
+  "cost_usd": 0.006942,
+  "provider": "live"
+ },
+ {
+  "scenario": "C2",
+  "kind": "stay_in_field",
+  "available": true,
+  "kind_fail": "",
+  "diagnostic": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 3,
+  "promise_flags": 0,
+  "input_tokens": 1379,
+  "output_tokens": 465,
+  "latency_ms": 3942,
+  "cost_usd": 0.007408,
+  "provider": "live"
+ },
+ {
+  "scenario": "C3",
+  "kind": "limited_info",
+  "available": true,
+  "kind_fail": "",
+  "diagnostic": "",
+  "n_questions": 3,
+  "distinct": 3,
+  "overlap_with_rule_based": 0,
+  "questions_sharing_profile_words": 3,
+  "promise_flags": 0,
+  "input_tokens": 1173,
+  "output_tokens": 427,
+  "latency_ms": 3846,
+  "cost_usd": 0.006616,
+  "provider": "live"
+ }
+]

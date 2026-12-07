@@ -1,0 +1,362 @@
+{
+ "source_database_label": "assistant_test_session",
+ "events_by_type": [
+  {
+   "event_type": "career_intent_selected",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 2
+  },
+  {
+   "event_type": "career_intent_selected",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 2
+  },
+  {
+   "event_type": "coffee_chat_scheduled",
+   "population": "assistant_test_session",
+   "role": "student",
+   "count": 2
+  },
+  {
+   "event_type": "connection_accepted",
+   "population": "synthetic_seed",
+   "role": "professional",
+   "count": 2
+  },
+  {
+   "event_type": "connection_requested",
+   "population": "assistant_test_session",
+   "role": "student",
+   "count": 2
+  },
+  {
+   "event_type": "match_created",
+   "population": "synthetic_seed",
+   "role": "professional",
+   "count": 2
+  },
+  {
+   "event_type": "onboarding_started",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 10
+  },
+  {
+   "event_type": "onboarding_started",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 2
+  },
+  {
+   "event_type": "onboarding_step_completed",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 2
+  },
+  {
+   "event_type": "onboarding_step_completed",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 4
+  },
+  {
+   "event_type": "profile_method_selected",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "profile_method_selected",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "profile_passed",
+   "population": "assistant_test_session",
+   "role": "student",
+   "count": 3
+  },
+  {
+   "event_type": "profile_viewed",
+   "population": "assistant_test_session",
+   "role": "student",
+   "count": 10
+  },
+  {
+   "event_type": "profile_viewed",
+   "population": "synthetic_seed",
+   "role": "professional",
+   "count": 3
+  },
+  {
+   "event_type": "profile_viewed",
+   "population": "synthetic_seed",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "registration_completed",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "resume_consent_given",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "resume_consent_given",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "resume_consent_shown",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 2
+  },
+  {
+   "event_type": "resume_consent_shown",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 2
+  },
+  {
+   "event_type": "resume_extraction_succeeded",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "resume_extraction_succeeded",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "resume_processing_attempted",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "resume_processing_attempted",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "resume_suggestions_accepted",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "resume_suggestions_accepted",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "resume_suggestions_reviewed",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "resume_suggestions_reviewed",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "topic_suggestions_shown",
+   "population": "unknown_user",
+   "role": "professional",
+   "count": 1
+  },
+  {
+   "event_type": "topic_suggestions_shown",
+   "population": "unknown_user",
+   "role": "student",
+   "count": 1
+  },
+  {
+   "event_type": "topics_viewed",
+   "population": "assistant_test_session",
+   "role": "student",
+   "count": 1
+  }
+ ],
+ "onboarding_by_method": [
+  {
+   "method": "resume",
+   "population": "unknown_user",
+   "role": "student",
+   "registrations": 1,
+   "median_duration_s": 98.1,
+   "n_with_duration": 1
+  }
+ ],
+ "ai_suggestion_selection": [
+  {
+   "event_type": "resume_suggestions_accepted",
+   "population": "unknown_user",
+   "events": 2,
+   "accepted": 6,
+   "rejected": 35,
+   "edited": 2
+  },
+  {
+   "event_type": "resume_suggestions_reviewed",
+   "population": "unknown_user",
+   "events": 2,
+   "accepted": 0,
+   "rejected": 0,
+   "edited": 0
+  }
+ ],
+ "resume_extraction_outcomes": [
+  {
+   "event_type": "resume_extraction_succeeded",
+   "source_or_reason": "live",
+   "population": "unknown_user",
+   "count": 2
+  }
+ ],
+ "requests_by_method_and_status": [
+  {
+   "rank_method": "enhanced",
+   "rules_mode": "enhanced",
+   "status": "accepted",
+   "initiated_by": "student",
+   "population": "assistant_test_session",
+   "count": 1
+  },
+  {
+   "rank_method": "live_ai",
+   "rules_mode": "enhanced",
+   "status": "accepted",
+   "initiated_by": "student",
+   "population": "assistant_test_session",
+   "count": 1
+  },
+  {
+   "rank_method": "not_recorded",
+   "rules_mode": "enhanced",
+   "status": "pending",
+   "initiated_by": "student",
+   "population": "synthetic_seed",
+   "count": 4
+  }
+ ],
+ "request_acceptance": [
+  {
+   "population": "assistant_test_session",
+   "requests": 2,
+   "accepted": 2,
+   "passed": 0,
+   "pending": 0,
+   "acceptance_rate_of_answered": 1.0
+  },
+  {
+   "population": "synthetic_seed",
+   "requests": 4,
+   "accepted": 0,
+   "passed": 0,
+   "pending": 4,
+   "acceptance_rate_of_answered": null
+  }
+ ],
+ "bookings": [
+  {
+   "status": "scheduled",
+   "price_option": "free",
+   "population": "assistant_test_session",
+   "count": 1
+  },
+  {
+   "status": "scheduled",
+   "price_option": "paid_price_shown",
+   "population": "assistant_test_session",
+   "count": 1
+  }
+ ],
+ "completed_sessions": 0,
+ "payment_note": "Prices are shown for transparency. No payment is processed in this prototype; 'paid' means a paid option was selected, not revenue.",
+ "ai_usage": [
+  {
+   "feature": "coach",
+   "status": "ok",
+   "caller": "interactive",
+   "calls": 1,
+   "input_tokens": 1626,
+   "output_tokens": 484,
+   "median_latency_ms": 4167,
+   "cost_usd": 0.008092
+  },
+  {
+   "feature": "matching",
+   "status": "invalid_response",
+   "caller": "interactive",
+   "calls": 2,
+   "input_tokens": 9267,
+   "output_tokens": 3593,
+   "median_latency_ms": null,
+   "cost_usd": 0.054464
+  },
+  {
+   "feature": "matching",
+   "status": "ok",
+   "caller": "interactive",
+   "calls": 3,
+   "input_tokens": 12920,
+   "output_tokens": 5746,
+   "median_latency_ms": 16633,
+   "cost_usd": 0.0833
+  },
+  {
+   "feature": "profile",
+   "status": "ok",
+   "caller": "interactive",
+   "calls": 2,
+   "input_tokens": 5042,
+   "output_tokens": 2173,
+   "median_latency_ms": 8073,
+   "cost_usd": 0.031814
+  }
+ ],
+ "ai_cost_total_usd": 0.17767,
+ "fallback_events": [
+  {
+   "feature": "matching",
+   "status": "invalid_response",
+   "caller": "interactive",
+   "calls": 2,
+   "input_tokens": 9267,
+   "output_tokens": 3593,
+   "median_latency_ms": null,
+   "cost_usd": 0.054464
+  }
+ ],
+ "row_counts": {
+  "users": 61,
+  "events": 67,
+  "requests": 6,
+  "bookings": 2
+ },
+ "not_measurable_here": [
+  "real customer demand",
+  "conversion from visit to registration (no visitor tracking)",
+  "completed real sessions",
+  "willingness to pay (no payments)",
+  "retention",
+  "referral or job outcomes"
+ ]
+}

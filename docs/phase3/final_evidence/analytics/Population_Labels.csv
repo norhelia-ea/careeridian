@@ -1,0 +1,6 @@
+population,meaning
+synthetic_seed,"Synthetic seed profiles (fictional, 60) - NOT activity"
+assistant_test_session,"Registered by the assistant during live testing - synthetic identities, NOT real users"
+unknown_user,Pre-registration funnel events with no user id yet (produced by the same test session)
+demo_simulated,Demo simulator rows - NOT real
+owner_local_profiles,Not exported (see README)

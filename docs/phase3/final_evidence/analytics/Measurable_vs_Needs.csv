@@ -1,0 +1,11 @@
+Metric,Status now,What is still needed
+Registration / onboarding events,"Measurable now (instrumented, test data)",Needs real pilot for any rate
+"Resume-assisted vs manual onboarding (method, duration)",Measurable now; sample of 1 registration,Needs 30+ real registrations per arm
+AI suggestion accepted / rejected / edited (counts),Measurable now,Needs real users; test counts show only that logging works
+Discovery and ranking method on a request (baseline/enhanced/live_ai),Measurable now (rank_method recorded),rank_position is always 1 now: needs instrumentation for position analysis
+Connection requests and acceptance,"Measurable now (2 test requests, both accepted; 4 seed pending)",Acceptance rate is meaningless until real users answer
+Free vs paid booking option,Measurable now as option selected,No payments: revenue and willingness to pay need a pilot with real payment
+Completed sessions,0 recorded: no completion flow exercised,Needs real sessions or a completion confirmation
+"AI usage, fallbacks, API cost",Measurable now (ledger),Per-user cost needs real usage patterns
+Visit-to-registration conversion,NOT measurable: no visitor tracking,Needs landing-page analytics
+"Retention, referrals, job outcomes, demand",NOT measurable,Needs a real pilot

@@ -1,0 +1,4 @@
+status,price_option,population,count
+scheduled,free,assistant_test_session,1
+scheduled,paid_price_shown,assistant_test_session,1
+completed,(none),-,0

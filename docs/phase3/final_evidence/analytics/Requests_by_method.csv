@@ -1,0 +1,4 @@
+rank_method,rules_mode,status,initiated_by,population,count
+enhanced,enhanced,accepted,student,assistant_test_session,1
+live_ai,enhanced,accepted,student,assistant_test_session,1
+not_recorded,enhanced,pending,student,synthetic_seed,4
