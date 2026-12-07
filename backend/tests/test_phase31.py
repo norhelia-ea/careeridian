@@ -123,3 +123,18 @@ def test_prompt_date_is_explicit_and_discloses_student_vs_work_rules():
     from backend.ai.profile import SYSTEM, build_user
     assert "TODAY'S DATE: 2026-12-07" in build_user("x", role="student", intents=[], target="", lang="en", today=TODAY)
     assert "never degrees or student status" in SYSTEM and "TODAY'S DATE" in SYSTEM
+
+
+def test_cache_key_changes_with_relevant_profile_fields_only():
+    base = {"role": "student", "firstName": "Ana", "lastName": "X", "background": "B", "peopleToMeet": ["A"], "goals": ["Explore career paths"]}
+    h = mt.profile_hash(base)
+    assert mt.profile_hash({**base, "peopleToMeet": ["B"]}) != h and mt.profile_hash({**base, "background": "C"}) != h
+    assert mt.profile_hash({**base, "firstName": "Zed", "lastName": "Y"}) == h          # identity fields are never sent and never change the key
+
+
+def test_ai_prompt_never_contains_identifiers_or_contact_data():
+    me = {"role": "student", "firstName": "Quincy", "lastName": "Secret", "id": "u_123", "background": "B", "email": "a@b.c"}
+    cand = {"role": "professional", "firstName": "Zed", "lastName": "Q", "id": "u_999", "title": "Analyst"}
+    body = mt.build_user(me, [("c1", cand)], "en")
+    for leak in ("Quincy", "Secret", "u_123", "u_999", "Zed", "a@b.c"):
+        assert leak not in body
