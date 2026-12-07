@@ -248,13 +248,13 @@
  "label.cached": "Resultado de IA en caché",
  "lr.btn": "Reordenar con IA en vivo",
  "lr.again": "Reordenar de nuevo",
- "lr.refresh": "Actualizar resultado de IA",
+ "lr.refresh": "Obtener un resultado nuevo de IA",
  "lr.working": "Consultando a la IA… puede tardar unos segundos.",
  "lr.note": "Opcional. Usa la IA una vez sobre las {n} primeras personas ya mostradas. Nunca contacta a nadie por ti.",
  "lr.offNoKey": "El ranking con IA en vivo no está configurado en este equipo, así que se usan las Reglas mejoradas (basadas en reglas).",
  "lr.offBudget": "Se agotó el presupuesto de IA del prototipo, así que se usan las Reglas mejoradas (basadas en reglas).",
  "lr.fallbackNote": "Se muestran las Reglas mejoradas (basadas en reglas).",
- "lr.title": "Análisis de IA en vivo",
+ "lr.title": "Análisis de IA para ti",
  "lr.rank": "Orden de la IA {n} de {total} · puntuación de relevancia {score}/100",
  "lr.mutual": "Lo que ellos también podrían ganar:",
  "lr.limits": "Límites:",
@@ -300,5 +300,9 @@
  "ra.targetShort": "Objetivo",
  "ra.expected": "esperado",
  "ra.inProgress": "en curso",
- "ob6.prio": "priorizado"
+ "ob6.prio": "priorizado",
+ "lr.refreshNote": "Usa la IA otra vez (una llamada nueva). Si cambian tu perfil o los filtros, también se actualiza.",
+ "lr.titleCached": "Análisis de IA para ti (resultado guardado)",
+ "lr.details": "Cómo se hizo este orden",
+ "why.secondary": "Explicación basada en reglas (para comparar)"
 }

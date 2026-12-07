@@ -10,12 +10,15 @@ const iconFor = (t: string) => (/background/i.test(t) ? Briefcase : /speak/i.tes
 
 interface Item { id: string; name: string; sub: string; avatar: Student["avatar"] }
 
-function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: { name: string; mode: RecMode; bullets: string[]; explanation: string | null; baseline: string; next: Item[]; nextTitle: string }) {
+function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle, secondary }: { name: string; mode: RecMode; bullets: string[]; explanation: string | null; baseline: string; next: Item[]; nextTitle: string; secondary?: boolean }) {
   const { t } = useI18n();
+  const Wrap = ({ children }: { children: React.ReactNode }) => secondary
+    ? <details className="group rounded-card bg-lavender-soft/60 p-4" data-testid="rule-explanation"><summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.secondary")}<ChevronDown size={15} className="ml-auto transition group-open:rotate-180" aria-hidden /></summary><div className="mt-3">{children}</div></details>
+    : <section className="rounded-card bg-lavender-soft/60 p-5">{children}</section>;
   return (
     <aside className="space-y-4" aria-label="Connection insight">
-      <section className="rounded-card bg-lavender-soft/60 p-5">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.title", { name })}</h2>
+      <Wrap>
+        {!secondary && <h2 className="flex items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("why.title", { name })}</h2>}
         {mode === "enhanced" && explanation ? (
           <>
             <p className="mt-2 text-2xl font-extrabold tracking-tight">{bullets.length > 1 ? t("why.common") : t("why.start")}</p>
@@ -36,7 +39,7 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: 
             <p className="mt-2 text-xs text-muted">Baseline mode has no personalized explanation. Enhanced Rules, a rule-based mode, can be switched on from the demo controls.</p>
           </>
         )}
-      </section>
+      </Wrap>
       <section className="rounded-card border border-line bg-white p-4">
         <h3 className="text-sm font-bold">{nextTitle}</h3>
         {next.length === 0 ? <p className="mt-2 text-sm text-muted">That’s everyone for now.</p> : (
@@ -54,14 +57,14 @@ function Panel({ name, mode, bullets, explanation, baseline, next, nextTitle }: 
   );
 }
 
-export function WhyPanel({ current, student, mode, next }: { current: ScoredPro; student: Student; mode: RecMode; next: ScoredPro[] }) {
+export function WhyPanel({ current, student, mode, next, secondary }: { current: ScoredPro; student: Student; mode: RecMode; next: ScoredPro[]; secondary?: boolean }) {
   const pro = current.pro;
   return <Panel name={pro.firstName} mode={mode} bullets={insightBullets(student, pro)} explanation={current.explanation?.text ?? null} baseline={baselineReasons(student, pro)}
-    next={next.map(({ pro: p }: { pro: Professional }) => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, sub: p.title, avatar: p.avatar }))} nextTitle="More people to discover" />;
+    next={next.map(({ pro: p }: { pro: Professional }) => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, sub: p.title, avatar: p.avatar }))} nextTitle="More people to discover" secondary={secondary} />;
 }
 
-export function WhyPanelPro({ current, pro, mode, next }: { current: ScoredStudent; pro: Professional; mode: RecMode; next: ScoredStudent[] }) {
+export function WhyPanelPro({ current, pro, mode, next, secondary }: { current: ScoredStudent; pro: Professional; mode: RecMode; next: ScoredStudent[]; secondary?: boolean }) {
   const s = current.student;
   return <Panel name={s.firstName} mode={mode} bullets={insightBulletsForPro(s, pro)} explanation={current.explanation?.text ?? null} baseline={baselineReasonsForPro(s, pro)}
-    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || "Student", avatar: x.avatar }))} nextTitle="More students to meet" />;
+    next={next.map(({ student: x }) => ({ id: x.id, name: x.firstName, sub: x.fieldOfStudy || "Student", avatar: x.avatar }))} nextTitle="More students to meet" secondary={secondary} />;
 }

@@ -3,6 +3,10 @@ import { DAY_NAMES } from "../data/vocab";
 import type { Professional, Student } from "../types";
 import { Avatar } from "./Avatar";
 import { OriginTag } from "./Shell";
+import { similar } from "../lib/dedupe";
+
+/** Specialties that repeat something already shown as a topic/interest chip are hidden on the card only (the data keeps both). */
+const distinct = (items: string[], shown: string[]) => items.filter((x) => !shown.some((s) => similar(s, x)));
 
 export const priceLabel = (p: Professional) => (p.price === 0 ? "Free" : `$${p.price}`);
 
@@ -10,6 +14,7 @@ interface Common { saved: boolean; onPass: () => void; onConnect: () => void; on
 
 export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, leaving }: Common & { pro: Professional }) {
   const shown = pro.canHelp.slice(0, 3);
+  const specs = distinct(pro.specialties, pro.canHelp);
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft sm:grid sm:grid-cols-[minmax(200px,38%)_1fr] ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of ${pro.firstName} ${pro.lastName}`}>
       <div className="relative aspect-[4/5] w-full bg-cloud sm:aspect-auto sm:min-h-[360px]">
@@ -34,7 +39,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
           {shown.map((c) => <li key={c} className="chip">{c}</li>)}
           {pro.canHelp.length > shown.length && <li className="chip-plain">+{pro.canHelp.length - shown.length}</li>}
         </ul>
-        {pro.specialties.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{pro.specialties.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{pro.specialties.length > 3 && <li className="chip-plain">+{pro.specialties.length - 3}</li>}</ul>}
+        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
         {pro.bio && <p className="line-clamp-2 hidden text-sm leading-relaxed text-muted sm:block">“{pro.bio}”</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${pro.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>
@@ -49,6 +54,7 @@ export function ProfileCard({ pro, saved, onPass, onConnect, onSave, disabled, l
 /** The professional's view of a student. Last names are never shown for students. */
 export function StudentCard({ student, saved, onPass, onConnect, onSave, disabled, leaving }: Common & { student: Student }) {
   const shown = student.interests.slice(0, 4);
+  const specs = distinct(student.specialties, student.interests);
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-white shadow-soft sm:grid sm:grid-cols-[minmax(200px,38%)_1fr] ${leaving ? `leave-${leaving}` : "pop"}`} aria-label={`Profile of student ${student.firstName}`}>
       <div className="relative aspect-[4/5] w-full bg-cloud sm:aspect-auto sm:min-h-[360px]">
@@ -69,7 +75,8 @@ export function StudentCard({ student, saved, onPass, onConnect, onSave, disable
           {student.availabilityDays.length > 0 && <span className="flex items-center gap-1.5 text-muted"><Clock size={15} aria-hidden />{student.availabilityDays.map((d) => DAY_NAMES[d]).join(", ")}</span>}
         </div>
         <ul className="flex flex-wrap gap-2" aria-label="Interests">{shown.map((c) => <li key={c} className="chip">{c}</li>)}</ul>
-        {student.specialties.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{student.specialties.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{student.specialties.length > 3 && <li className="chip-plain">+{student.specialties.length - 3}</li>}</ul>}
+        {specs.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Specialties">{specs.slice(0, 3).map((c) => <li key={c} className="chip-plain">{c}</li>)}{specs.length > 3 && <li className="chip-plain">+{specs.length - 3}</li>}</ul>}
+        {student.background && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">Experience:</span> {student.background}</p>}
         {student.wantsToLearn && <p className="line-clamp-2 text-sm leading-relaxed text-muted"><span className="font-semibold text-midnight">Wants to learn:</span> {student.wantsToLearn}</p>}
         <div className="flex items-center gap-3 pt-1">
           <button onClick={onPass} disabled={disabled} aria-label={`Pass on ${student.firstName}`} className="btn-ghost h-12 w-12 shrink-0 !p-0"><X size={20} /></button>

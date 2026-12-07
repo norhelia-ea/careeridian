@@ -81,7 +81,7 @@ export function Profile() {
   );
 
   return (
-    <div className="max-w-6xl pb-8">
+    <div className="max-w-6xl pb-32 lg:pb-24">
       <PageTitle title="My Profile" sub={isStudent ? "Changes here shape your recommendations. Press Save to apply them." : "This is how students see you. Press Save to apply changes."} />
       <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="card space-y-4 lg:sticky lg:top-24">
@@ -99,7 +99,7 @@ export function Profile() {
 
         {isStudent ? (<>
           <div className="grid gap-4 sm:grid-cols-2">{text("firstName", "First name", { max: 60 })}{text("lastName", "Last name", { max: 60, hint: "Only you can see it" })}</div>
-          <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120 })}{text("fieldOfStudy", "Field of study", { max: 120 })}</div>
+          <div className="grid gap-4 sm:grid-cols-2">{text("university", "University", { max: 120, rows: 2 })}{text("fieldOfStudy", "Field of study", { max: 120, rows: 2 })}</div>
           {text("background", "Previous professional experience", { rows: 3, max: 300, hint: "Optional. Your work history, not your current studies." })}
           <div><p className="text-sm font-semibold">Background field</p><div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{BACKGROUND_FIELDS.map((b) => <Card key={b} on={str("backgroundField") === b} onClick={() => set({ backgroundField: str("backgroundField") === b ? "" : b })} icon={FIELD_ICON[b]} title={b} />)}</div></div>
           <div><p className="text-sm font-semibold">Career goals</p><div className="mt-2 grid gap-3 sm:grid-cols-2">{GOALS.map((g) => <Card key={g} on={arr<string>("goals").includes(g)} onClick={() => set({ goals: toggle(arr<string>("goals"), g) })} icon={GOAL_META[g].icon} title={g} />)}</div></div>

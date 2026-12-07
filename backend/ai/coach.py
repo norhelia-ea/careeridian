@@ -35,6 +35,9 @@ Write exactly 3 DISTINCT, natural, specific questions that the REQUESTER could a
 RULES:
 - Ground each question in real fields of the profiles. If information is thin, ask good open questions and say so briefly in "why". Never invent facts about either person.
 - Questions must feel conversational, not interrogations or scripts. No yes/no questions. No question may promise or request a job, referral, sponsorship, visa help, money or introductions.
+- If the student has previous professional experience ("background", "backgroundField"), a question should acknowledge it specifically and connect it to what they want next. Do not treat current studies as work experience. Use "peopleToMeet", "learnTopics" and "networkingObjectives" when present.
+- Never assume the other person is hiring or can refer anyone. For a professional asking a student, focus on the student's goals, experience and how the professional could usefully guide them.
+- The 3 questions must cover three different angles (for example: experience and transition, skills or tools, practical next steps). No two may ask for the same thing in different words. Keep each question under 30 words.
 - Do not mention or guess nationality, ethnicity, gender, age, religion, health or immigration status.
 - "why": one short sentence saying what in the profiles inspired the question.
 - "objective": one sentence describing a good outcome for the conversation. "opening": one short, friendly opening line the requester could say.

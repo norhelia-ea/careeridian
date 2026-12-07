@@ -248,13 +248,13 @@
  "label.cached": "Cached AI result",
  "lr.btn": "Re-rank with live AI",
  "lr.again": "Re-rank again",
- "lr.refresh": "Refresh AI result",
+ "lr.refresh": "Get a fresh AI result",
  "lr.working": "Asking the AI… this can take a few seconds.",
  "lr.note": "Optional. Uses the AI once on the top {n} people already shown. It never contacts anyone for you.",
  "lr.offNoKey": "Live AI ranking is not set up on this computer, so Enhanced Rules (rule-based) are used.",
  "lr.offBudget": "The prototype's AI budget is used up, so Enhanced Rules (rule-based) are used.",
  "lr.fallbackNote": "Showing Enhanced Rules (rule-based) instead.",
- "lr.title": "Live AI insight",
+ "lr.title": "AI analysis for you",
  "lr.rank": "AI order {n} of {total} · relevance rating {score}/100",
  "lr.mutual": "What they could gain too:",
  "lr.limits": "Limits:",
@@ -300,5 +300,9 @@
  "ra.targetShort": "Target",
  "ra.expected": "expected",
  "ra.inProgress": "in progress",
- "ob6.prio": "prioritized"
+ "ob6.prio": "prioritized",
+ "lr.refreshNote": "Uses the AI again (one new call). Your profile or filters changing also refreshes it.",
+ "lr.titleCached": "AI analysis for you (saved result)",
+ "lr.details": "How this order was made",
+ "why.secondary": "Rule-based explanation (for comparison)"
 }

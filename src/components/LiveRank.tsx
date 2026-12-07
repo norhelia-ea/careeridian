@@ -48,11 +48,10 @@ export function useLiveRank<T>(items: T[], getId: (t: T) => string, uid: string,
       <span className="rounded-full bg-cloud px-3 py-1 text-xs font-bold text-muted" data-testid="rank-source">{live ? (live.label === "cached_ai" ? t("label.cached") : t("label.live")) : failed ? t("label.fallback") : baseLabel}</span>
       {feature?.available ? (
         <>
-          <button type="button" className="btn-ghost !px-4 !py-2" disabled={phase === "loading" || items.length === 0} onClick={() => void run(false)} data-testid="live-rank-btn">
-            {phase === "loading" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}{live ? t("lr.again") : t("lr.btn")}
+          <button type="button" className="btn-ghost !px-4 !py-2" disabled={phase === "loading" || items.length === 0} onClick={() => void run(!!live)} data-testid="live-rank-btn">
+            {phase === "loading" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}{live ? t("lr.refresh") : t("lr.btn")}
           </button>
-          {live && <button type="button" className="text-sm font-semibold text-lavender hover:underline" disabled={phase === "loading"} onClick={() => void run(true)} data-testid="live-rank-refresh">{t("lr.refresh")}</button>}
-          <span className="text-xs text-muted">{phase === "loading" ? t("lr.working") : t("lr.note", { n: SHORTLIST })}</span>
+          <span className="text-xs text-muted">{phase === "loading" ? t("lr.working") : live ? t("lr.refreshNote") : t("lr.note", { n: SHORTLIST })}</span>
         </>
       ) : (
         <span className="text-xs text-muted" data-testid="live-rank-off">{feature?.reason === "budget" ? t("lr.offBudget") : t("lr.offNoKey")}</span>
@@ -69,14 +68,16 @@ export function LiveInsight({ item, total, cached }: { item: RankItem; total: nu
   const { t } = useI18n();
   return (
     <section className="rounded-card border border-lavender/40 bg-white p-5" aria-label="Live AI insight" data-testid="live-insight">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{t("lr.title")}
-        <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-xs">{cached ? t("label.cached") : t("label.live")}</span></p>
-      <p className="mt-2 text-sm text-muted" data-testid="live-rank-line">{t("lr.rank", { n: item.rank, total, score: item.score })}</p>
+      <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-lavender-dark"><Sparkles size={16} aria-hidden />{cached ? t("lr.titleCached") : t("lr.title")}</p>
       <p className="mt-2 text-[15px] leading-relaxed" data-testid="live-explanation">{item.explanation}</p>
       {item.evidence.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{item.evidence.map((e) => <li key={e}>{e}</li>)}</ul>}
       {item.mutualValue && <p className="mt-3 text-sm"><b>{t("lr.mutual")}</b> {item.mutualValue}</p>}
       {item.limitations && <p className="mt-2 text-xs text-muted"><b>{t("lr.limits")}</b> {item.limitations}</p>}
-      <p className="mt-3 text-[11px] text-muted">{t("lr.scoreNote")}</p>
+      <details className="mt-3 text-[11px] text-muted" data-testid="live-details">
+        <summary className="cursor-pointer font-semibold">{t("lr.details")}</summary>
+        <p className="mt-1" data-testid="live-rank-line">{t("lr.rank", { n: item.rank, total, score: item.score })}</p>
+        <p className="mt-1">{t("lr.scoreNote")}</p>
+      </details>
     </section>
   );
 }

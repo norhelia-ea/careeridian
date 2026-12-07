@@ -41,21 +41,24 @@ export function PhotoManager() {
   };
 
   return (
-    <section aria-label="Profile photo" className="rounded-tile bg-cloud p-4">
-      <div className="flex flex-wrap items-center gap-4">
-        {preview && <img src={preview} alt="Preview of your new photo" className="h-20 w-20 rounded-full object-cover object-top ring-2 ring-lavender" />}
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Profile photo <span className="font-medium text-muted">Optional</span></p>
-          <p className="text-xs text-muted">JPG, PNG or WebP, up to 5 MB. We re-save it as an optimised JPG without metadata. Without a photo, your initials are shown. Profile id: <code className="break-all">{me.id}</code></p>
-        </div>
-        <input ref={input} id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
-        <div className="flex flex-wrap gap-2">
-          {!file && <label htmlFor="photo-file" className="btn-ghost cursor-pointer"><Camera size={16} aria-hidden />{has ? "Replace photo" : "Choose photo"}</label>}
-          {file && <><button className="btn-primary" disabled={busy} onClick={upload}><Upload size={16} aria-hidden />{busy ? "Uploading…" : has ? "Replace with this photo" : "Use this photo"}</button><button className="btn-ghost" disabled={busy} onClick={cancel}>Cancel</button></>}
-          {has && !file && <button className="btn-ghost" disabled={busy} onClick={remove}><Trash2 size={16} aria-hidden />Remove</button>}
-        </div>
+    <section aria-label="Profile photo" className="flex flex-col items-center gap-3 rounded-tile bg-cloud p-5 text-center" data-testid="photo-manager">
+      {preview && <img src={preview} alt="Preview of your new photo" className="h-28 w-28 rounded-full object-cover object-top ring-2 ring-lavender" />}
+      <div className="w-full">
+        <h2 className="text-base font-extrabold">Your profile photo</h2>
+        <p className="mt-1 text-sm text-muted">Help others recognize you before your coffee chat.</p>
       </div>
-      {err && <p role="alert" className="mt-3 rounded-tile bg-peach/60 p-2 text-sm font-semibold">{err}</p>}
+      <input ref={input} id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+      <div className="flex w-full flex-col gap-2">
+        {!file && <label htmlFor="photo-file" className="btn-ghost w-full cursor-pointer justify-center"><Camera size={16} aria-hidden />{has ? "Replace photo" : "Choose photo"}</label>}
+        {file && <>
+          <button className="btn-primary w-full justify-center" disabled={busy} onClick={upload}><Upload size={16} aria-hidden />{busy ? "Uploading…" : has ? "Replace with this photo" : "Use this photo"}</button>
+          <button className="btn-ghost w-full justify-center" disabled={busy} onClick={cancel}>Cancel</button>
+        </>}
+        {has && !file && <button className="btn-ghost w-full justify-center" disabled={busy} onClick={remove}><Trash2 size={16} aria-hidden />Remove photo</button>}
+      </div>
+      <p className="text-xs text-muted">JPG, PNG or WebP · Up to 5 MB</p>
+      <p className="text-xs text-muted">Optional. You can change or remove it anytime.</p>
+      {err && <p role="alert" className="w-full rounded-tile bg-peach/60 p-2 text-sm font-semibold">{err}</p>}
     </section>
   );
 }

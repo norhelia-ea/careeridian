@@ -56,7 +56,7 @@ function StudentDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const pro = current?.pro; if (!pro) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: pro.id });
-    else { const r = await dispatch({ t: "connect", targetId: pro.id, rankMethod: live.method, rankPosition: 1 }); if (r.ok && !r.mutual) setSent(pro.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: pro.id, rankMethod: live.method, rankPosition: live.itemFor(pro.id)?.rank ?? 1 }); if (r.ok && !r.mutual) setSent(pro.firstName); }
   });
 
   const candidates = useMemo(() => state.pros.filter((p) => state.eligible.includes(p.id)), [state.pros, state.eligible]);
@@ -100,7 +100,7 @@ function StudentDiscover() {
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.pro.id })} />
           <div className="space-y-4">
             {live.live && live.itemFor(current.pro.id) && <LiveInsight item={live.itemFor(current.pro.id)!} total={live.live.order.length} cached={live.live.label === "cached_ai"} />}
-            <WhyPanel current={current} student={me} mode={state.mode} next={queue.slice(1, 4)} />
+            <WhyPanel current={current} student={me} mode={state.mode} next={queue.slice(1, 4)} secondary={!!(live.live && live.itemFor(current.pro.id))} />
           </div>
         </div>
       )}
@@ -116,7 +116,7 @@ function ProDiscover() {
   const { leaving, act } = useLeave(async (kind) => {
     const s = current?.student; if (!s) return;
     if (kind === "pass") await dispatch({ t: "pass", targetId: s.id });
-    else { const r = await dispatch({ t: "connect", targetId: s.id, rankMethod: live.method, rankPosition: 1 }); if (r.ok && !r.mutual) setSent(s.firstName); }
+    else { const r = await dispatch({ t: "connect", targetId: s.id, rankMethod: live.method, rankPosition: live.itemFor(s.id)?.rank ?? 1 }); if (r.ok && !r.mutual) setSent(s.firstName); }
   });
 
   const candidates = useMemo(() => state.students.filter((s) => state.eligible.includes(s.id)), [state.students, state.eligible]);
@@ -157,7 +157,7 @@ function ProDiscover() {
             onPass={() => act("pass")} onConnect={() => act("connect")} onSave={() => dispatch({ t: "save", targetId: current.student.id })} />
           <div className="space-y-4">
             {live.live && live.itemFor(current.student.id) && <LiveInsight item={live.itemFor(current.student.id)!} total={live.live.order.length} cached={live.live.label === "cached_ai"} />}
-            <WhyPanelPro current={current} pro={me} mode={state.mode} next={queue.slice(1, 4)} />
+            <WhyPanelPro current={current} pro={me} mode={state.mode} next={queue.slice(1, 4)} secondary={!!(live.live && live.itemFor(current.student.id))} />
           </div>
         </div>
       )}
