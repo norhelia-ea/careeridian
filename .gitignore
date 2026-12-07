@@ -14,3 +14,8 @@ backend/*.db-shm
 phase2-private/
 backups-private/
 uat_tmp/
+
+# evidence packages and bulk exports (not source)
+*.zip
+screenshots.zip
+.DS_Store
