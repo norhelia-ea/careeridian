@@ -5,7 +5,7 @@ Start: `cd ~/Documents/Careeridian && bash tools/live_demo.sh start` → http://
 | Step | What to show | Live AI or not |
 |---|---|---|
 | 1 | Landing, "Create your profile" → student | no AI |
-| 2 | "Build from my resume": intent + consent + synthetic resume (`uat_tmp` or `tools/make_demo_resumes.py`) | **live** (≈ 7 s) the first time, **cached** if repeated |
+| 2 | "Build from my resume": intent + consent + synthetic resume (generate with `python3 -m tools.make_demo_resumes`, written to `/tmp/careeridian_demo_resumes`) | **live** (≈ 7 s) the first time, **cached** if repeated |
 | 3 | Review suggestions, tick what to use, "Use selected in my profile" | no AI |
 | 4 | Steps 3–6 and "Create my profile" | no AI |
 | 5 | Discover (rules), then "Re-rank with live AI" | **live** (≈ 8 s), cached on repeat |
