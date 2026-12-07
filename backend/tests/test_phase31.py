@@ -144,3 +144,11 @@ def test_background_field_prefers_industry_over_functional_area():
     import inspect, backend.ai_routes as r
     src = inspect.getsource(r)
     assert "map_field(d.inferred.industry), map_field(d.inferred.functionalArea)" in src   # prior experience field = where the person worked, not the skill area
+
+
+def test_long_skill_and_job_lists_are_trimmed_not_rejected():
+    from backend.ai.profile import ProfileDraft
+    d = ProfileDraft.model_validate({"facts": {"skills": [f"s{i}" for i in range(40)], "jobs": [{"title": "t"}] * 20, "education": [{"school": "x"}] * 9},
+                                     "suggestions": {"specialties": [f"x{i}" for i in range(15)], "interests": ["a"] * 9}, "missing": ["m"] * 14})
+    assert len(d.facts.skills) == 20 and len(d.facts.jobs) == 12 and len(d.facts.education) == 6
+    assert len(d.suggestions.specialties) == 8 and len(d.suggestions.interests) == 6 and len(d.missing) == 10

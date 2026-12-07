@@ -5,13 +5,26 @@ import re
 from datetime import date
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 MAXL = 160
 
 
 def _s(v):  # trim + cap free text
     return (v or "").strip()[:MAXL]
+
+
+class Capped(BaseModel):
+    """Lists longer than their declared maximum are trimmed instead of rejecting the whole answer (a real resume often lists more than 20 skills)."""
+    @model_validator(mode="before")
+    @classmethod
+    def _trim(cls, data):
+        if isinstance(data, dict):
+            for k, f in cls.model_fields.items():
+                n = next((getattr(m, "max_length", None) for m in f.metadata if getattr(m, "max_length", None)), None)
+                if n and isinstance(data.get(k), list) and len(data[k]) > n:
+                    data = {**data, k: data[k][:n]}
+        return data
 
 
 class Job(BaseModel):
@@ -30,7 +43,7 @@ class Edu(BaseModel):
     _t = field_validator("school", "program", "status", mode="before")(lambda cls, v: _s(v))
 
 
-class Facts(BaseModel):
+class Facts(Capped):
     """Stated in the resume text."""
     currentRole: str = ""
     currentOrg: str = ""
@@ -47,7 +60,7 @@ class Inferred(BaseModel):
     seniority: str = ""
 
 
-class Suggestions(BaseModel):
+class Suggestions(Capped):
     specialties: list[str] = Field(default_factory=list, max_length=8)        # demonstrated expertise
     interests: list[str] = Field(default_factory=list, max_length=6)
     industries: list[str] = Field(default_factory=list, max_length=5)
@@ -60,7 +73,7 @@ class Suggestions(BaseModel):
     peopleToMeet: list[str] = Field(default_factory=list, max_length=5)
 
 
-class ProfileDraft(BaseModel):
+class ProfileDraft(Capped):
     facts: Facts = Field(default_factory=Facts)
     inferred: Inferred = Field(default_factory=Inferred)
     suggestions: Suggestions = Field(default_factory=Suggestions)
