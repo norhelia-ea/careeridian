@@ -1,0 +1,302 @@
+[
+ {
+  "name": "A1 resume review shows suggested professional summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A2 current studies are not listed as a job",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A3 expected graduation is not stated as completed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A4 nothing is saved before the end (no new user yet)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A5 professional experience = prior work (not studies)",
+  "ok": true,
+  "detail": "Seven years in securities regulation as a data and supervision analyst, covering SQL data quality validation, BI dashboards, portfolio review and automation of regulatory reporting."
+ },
+ {
+  "name": "A6 selections preserved in Make it personal",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Professional experience",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Networking objectives",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Specialties",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Topics",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows People to meet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Preferred language",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A7 review shows Meeting format",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A8 back/forward keeps conversation choices",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A9 exactly one profile after a double click",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "A10 no JS errors (A)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "B1 saved profile keeps summary, topics, objectives",
+  "ok": true,
+  "detail": "Fictional State University | M.S. in Business Analytics | Seven years in securities regulation as a data and supervision analyst, covering SQL data quality validation, BI dashboards, portfolio review "
+ },
+ {
+  "name": "B2 people-to-meet persisted",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B3 no internal DB id visible in the photo component",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B4 photo persists after reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B5 no overflow on profile (1280)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B6 no JS errors (B)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "C1 AI explanation uses prior experience",
+  "ok": true,
+  "detail": "AI analysis for you (saved result)\n\nThis professional is a Data Science Manager in Banking who moved from credit risk into data science, which maps onto your seven years in securities regulation and y"
+ },
+ {
+  "name": "C2 AI explanation states a limitation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C3 only one Live AI label in the bar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C4 a single refresh control",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C5 rule-based explanation is secondary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "C6 no JS errors (C)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "D1 duplicate request is rejected or idempotent",
+  "ok": true,
+  "detail": "{'err': 'HTTP Error 409: Conflict'}"
+ },
+ {
+  "name": "D2 mutual acceptance creates one match",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "D3 booking created inside the professional's slots",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "D4 second scheduled booking on the same match is rejected",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "D5 booking is not completed prematurely",
+  "ok": true,
+  "detail": "scheduled"
+ },
+ {
+  "name": "D6 coach returns 3 questions",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "D7 coach labelled as AI (Live or Cached)",
+  "ok": true,
+  "detail": "Cached AI result"
+ },
+ {
+  "name": "D8 coach mentions no hiring or referral promise",
+  "ok": true,
+  "detail": "Goal for this chat: Salir con una visi\u00f3n clara de c\u00f3mo pasar de la supervisi\u00f3n financiera a un rol de anal\u00edtica en FinTech y con dos o tres pasos concretos para los pr\u00f3ximos meses.\n\n1. T\u00fa tambi\u00e9n pasa"
+ },
+ {
+  "name": "D9 no JS errors (D)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "E1 professional side AI explanation present",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "E2 no JS errors (E)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F discover 390px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F profile 390px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F chats 390px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F register 390px: no overflow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "F 390px: no JS errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F discover 768px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F profile 768px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F chats 768px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F register 768px: no overflow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "F 768px: no JS errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F discover 1280px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F profile 1280px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F chats 1280px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F register 1280px: no overflow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "F 1280px: no JS errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F discover 1440px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F profile 1440px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F chats 1440px: no horizontal overflow",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "name": "F register 1440px: no overflow",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "F 1440px: no JS errors",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "F ES profile shows Spanish photo copy",
+  "ok": true,
+  "detail": "My Profile\n\nChanges here shape your recommendations. Press Save to apply them.\n\nL\n\nLucia\n\nM.S. in Business Analytics \u00b7 F"
+ }
+]
