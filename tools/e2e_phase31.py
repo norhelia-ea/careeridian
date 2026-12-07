@@ -46,7 +46,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # ---------- A. student, resume path, English ----------
     ctx, pg, errs = page(b)
-    pg.goto(WEB + "/#/register"); pg.get_by_test_id("first-name").fill("Lucia"); pg.get_by_test_id("last-name").fill("Test"); pg.get_by_test_id("continue").click()
+    pg.goto(WEB + "/#/register/student"); pg.get_by_test_id("first-name").fill("Lucia"); pg.get_by_test_id("last-name").fill("Test"); pg.get_by_test_id("continue").click()
     pg.get_by_test_id("method-resume").click()
     pg.get_by_test_id("intent-grow").click(); pg.get_by_test_id("intent-transition").click(); pg.get_by_test_id("intent-target").fill("Data analytics")
     pg.get_by_test_id("consent").check(); pg.get_by_test_id("resume-file").set_input_files(str(TMP / "resume.docx"))

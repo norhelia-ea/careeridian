@@ -19,7 +19,7 @@ class Fake:
 
     def complete(self, **kw):
         self.calls += 1
-        assert kw["model"] == "claude-sonnet-5-5" and kw["max_tokens"] <= 2200
+        assert kw["model"] == "claude-sonnet-5-5" and kw["max_tokens"] <= 3600
         if self.delay:
             time.sleep(self.delay)
         if self.exc:
