@@ -143,6 +143,7 @@ export function ResumeAssist({ role, first, onApply, onFallback, ev }: {
 
       {(phase === "intent" || phase === "upload" || phase === "failed") && (
         <div className="space-y-3 rounded-tile border border-line p-4" data-testid="consent-box" onFocus={() => { /* shown once */ }}>
+          <p className="rounded-tile bg-peach/60 p-2.5 text-xs font-semibold" data-testid="ra-proto-notice">{t("ra.protoNotice")}</p>
           <p className="text-sm font-semibold">{t("ra.consentT")}</p>
           <p className="text-sm text-muted">{t("ra.consentBody")}</p>
           <label className="flex items-start gap-2 text-sm font-semibold"><input type="checkbox" className="mt-1" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked) ev("resume_consent_given"); }} data-testid="consent" />{t("ra.consentCheck")}</label>

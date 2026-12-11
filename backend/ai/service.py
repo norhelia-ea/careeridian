@@ -257,7 +257,7 @@ class AIService:
                     self._log(feature, cfg.model, pv, "budget_blocked", "n/a", user_id=user_id, synthetic=synthetic)
                     raise AIUnavailable("budget")
                 from .. import deploy                     # hosted-demo rate limits (all off unless configured)
-                if not deploy.take_ai_call():
+                if not deploy.take_ai_call(user_id):
                     self._log(feature, cfg.model, pv, "rate_limited", "n/a", user_id=user_id, synthetic=synthetic)
                     raise AIUnavailable("demo_limit")
                 provider = self._provider or AnthropicProvider(cfg)

@@ -139,6 +139,7 @@ export default function Onboard({ presetRole }: { presetRole?: Role }) {
           <div className="flex-1 py-7">
             <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl" data-testid="step-title">{stepTitles[step]}</h1>
             <p className="mt-2 max-w-xl text-base text-muted">{subs[step]}</p>
+            {step === 0 && <p className="mt-3 max-w-xl text-xs text-muted" data-testid="proto-notice">{t("proto.notice")}</p>}
             <div className="mt-7">
               {step === 0 && (
                 <div className="space-y-6">

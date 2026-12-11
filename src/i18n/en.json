@@ -39,7 +39,7 @@
  "land.p2d": "Short, focused coffee chats with ideas for what to talk about.",
  "land.p3t": "Personalized discovery",
  "land.p3d": "Find people aligned with your goals, interests and preferred language.",
- "land.disclosure": "Local prototype. Accounts are local demo identities stored in a SQLite file on this computer. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Default recommendations are rule-based. Optional AI features (resume suggestions, re-ranking, coaching) work only when an API key is configured on this computer, and they are always labelled \"Live AI\".",
+ "land.disclosure": "Academic prototype. Accounts are demo identities stored in a SQLite database on the server running this demo. They have no passwords and are not secure authentication. The built-in professionals and students are synthetic. Default recommendations are rule-based. Optional AI features (resume suggestions, re-ranking, coaching) work only when an API key is configured on that server, and they are always labelled \"Live AI\".",
  "land.portraits": "Synthetic demo portraits connected by shared interests",
  "si.title": "Welcome back",
  "si.sub": "Open a profile you already created on this computer.",
@@ -195,7 +195,7 @@
  "ra.customPh": "Something else (optional)",
  "ra.targetPh": "Target industry, role or field (optional)",
  "ra.consentT": "Before you upload: how your resume is used",
- "ra.consentBody": "If you continue, the text of your resume is sent to Anthropic (the AI provider) to suggest profile content. Emails, phone numbers, links and street addresses are removed first. The file is not saved by Careeridian. You decide what goes into your profile, and you can always build it manually instead.",
+ "ra.consentBody": "If you continue, the text of your resume is sent to Anthropic, an external AI provider, to suggest profile content. Emails, phone numbers, links and street addresses are removed first. The file is not saved by Careeridian. You decide what goes into your profile, and you can always build it manually instead.",
  "ra.consentCheck": "I agree to send my resume text to Anthropic to get profile suggestions.",
  "ra.file": "Resume file (PDF with selectable text, or DOCX · max 5 MB)",
  "ra.fileHint": "Scanned images are not supported (no OCR). If reading fails you can continue manually without losing anything you entered.",
@@ -323,5 +323,7 @@
  "co.noteAgain": "Generating again asks the AI for a new version. It uses only the profile information both of you approved, never resume files. You own the questions: edit or ignore them.",
  "co.showRules": "Show rule-based questions to compare",
  "co.hideRules": "Hide rule-based questions",
- "co.copyAi": "Copy these questions"
+ "co.copyAi": "Copy these questions",
+ "proto.notice": "Academic prototype. Please enter only fictional information and upload only synthetic (made-up) resumes. What you enter may be visible to other visitors.",
+ "ra.protoNotice": "Academic prototype: upload only a synthetic (made-up) resume, never your real one. Its text is processed by Anthropic, an external AI provider."
 }

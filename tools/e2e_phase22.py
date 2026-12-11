@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     check("landing: supporting copy", "Discover relevant professionals, connect through mutual interest" in pg.content())
     check("landing: student value proposition", pg.get_by_test_id("value-students").inner_text().count("Find your direction. Build your network.") == 1)
     check("landing: professional value proposition", "Share your experience. Make an impact." in pg.get_by_test_id("value-pros").inner_text())
-    for t in ["Mutual interest", "Meaningful conversations", "Personalized discovery", "Local prototype"]:
+    for t in ["Mutual interest", "Meaningful conversations", "Personalized discovery", "Academic prototype"]:
         check(f"landing keeps: {t}", t in pg.content())
     check("landing logo: transparent light wordmark on dark header", pg.locator('img[src="/brand/careeridian-wordmark-light.png"]').count() >= 1 and pg.locator("header .bg-\\[\\#EFECF7\\]").count() == 0)
     portraits = pg.locator("figure img").evaluate_all("els => els.map(e => e.getAttribute('src'))")

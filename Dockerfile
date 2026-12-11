@@ -1,4 +1,4 @@
-# Careeridian: single-container build for a Render Docker Web Service (free plan).
+# Careeridian: single-container build for a Render Docker Web Service (free plan), public academic demo.
 # Stage 1 builds the React/Vite frontend; stage 2 runs FastAPI, which serves the API and the built frontend from one origin.
 # Only the files whitelisted in .dockerignore reach the build: no .env, no database, no uploads, no CVs, no docs/tools/evidence.
 
@@ -30,17 +30,22 @@ USER app
 # Safe production defaults. Override in the Render dashboard (Environment), never in this file.
 #   - SQLite and uploaded photos live in /app/data: EPHEMERAL on Render's free plan (see docs/deploy/RENDER.md).
 #   - The database is created at startup with the bundled SYNTHETIC demo population only.
-#   - Access protection is mandatory: without CAREERIDIAN_ACCESS_PASSWORD (12+ chars) every page returns 503.
+#   - Public access: no password. (Optional: setting CAREERIDIAN_ACCESS_PASSWORD, 12+ chars, puts the whole site behind HTTP Basic auth.)
+#   - Public hardening: server-wide budgets per kind of write, request size limits, a cap on registered profiles,
+#     security headers, no interactive API docs (see backend/deploy.py and docs/deploy/RENDER.md).
 #   - Live AI is OFF until CAREERIDIAN_AI_ENABLED=1 and ANTHROPIC_API_KEY are set as Render environment variables.
 #   - Destructive demo maintenance (reset activity, delete registered users) is disabled: 403 and hidden in the UI.
 ENV CAREERIDIAN_STATIC_DIR=/app/dist \
     CIRCL_DB=/app/data/circl.db \
     CIRCL_PHOTO_DIR=/app/data/uploads/profile-photos \
     CAREERIDIAN_LOAD_DOTENV=0 \
-    CAREERIDIAN_REQUIRE_AUTH=1 \
+    CAREERIDIAN_REQUIRE_AUTH=0 \
+    CAREERIDIAN_PUBLIC_HARDENING=1 \
+    CAREERIDIAN_MAX_REGISTERED_USERS=300 \
     CAREERIDIAN_AI_ENABLED=0 \
     CAREERIDIAN_DEMO_MAINTENANCE=0 \
     CAREERIDIAN_AI_RATE_PER_CLIENT_HOUR=0 \
+    CAREERIDIAN_AI_RATE_PER_USER_HOUR=6 \
     CAREERIDIAN_AI_RATE_GLOBAL_HOUR=40 \
     CAREERIDIAN_AI_RATE_GLOBAL_DAY=150 \
     PORT=10000

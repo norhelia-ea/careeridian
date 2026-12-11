@@ -39,7 +39,7 @@
  "land.p2d": "Cafés breves y enfocados, con ideas de qué conversar.",
  "land.p3t": "Descubrimiento personalizado",
  "land.p3d": "Encuentra personas alineadas con tus metas, intereses e idioma preferido.",
- "land.disclosure": "Prototipo local. Las cuentas son identidades de demostración guardadas en un archivo SQLite en este equipo. No tienen contraseña ni son autenticación segura. Los profesionales y estudiantes incluidos son sintéticos. Las recomendaciones predeterminadas se basan en reglas. Las funciones opcionales de IA (sugerencias desde el currículum, reordenamiento y coaching) solo funcionan si hay una llave de API configurada en este equipo, y siempre se identifican como \"IA en vivo\".",
+ "land.disclosure": "Prototipo académico. Las cuentas son identidades de demostración guardadas en una base de datos SQLite en el servidor donde corre esta demo. No tienen contraseña ni son autenticación segura. Los profesionales y estudiantes incluidos son sintéticos. Las recomendaciones predeterminadas se basan en reglas. Las funciones opcionales de IA (sugerencias desde el currículum, reordenamiento y coaching) solo funcionan si hay una llave de API configurada en ese servidor, y siempre se identifican como \"IA en vivo\".",
  "land.portraits": "Retratos sintéticos de demostración conectados por intereses compartidos",
  "si.title": "Te damos la bienvenida",
  "si.sub": "Abre un perfil que ya creaste en este equipo.",
@@ -195,7 +195,7 @@
  "ra.customPh": "Otra cosa (opcional)",
  "ra.targetPh": "Industria, puesto o campo objetivo (opcional)",
  "ra.consentT": "Antes de subir: cómo se usa tu currículum",
- "ra.consentBody": "Si continúas, el texto de tu currículum se envía a Anthropic (el proveedor de IA) para sugerir contenido del perfil. Antes se eliminan correos, teléfonos, enlaces y direcciones. Careeridian no guarda el archivo. Tú decides qué entra en tu perfil y siempre puedes crearlo manualmente.",
+ "ra.consentBody": "Si continúas, el texto de tu currículum se envía a Anthropic, un proveedor externo de IA, para sugerir contenido del perfil. Antes se eliminan correos, teléfonos, enlaces y direcciones. Careeridian no guarda el archivo. Tú decides qué entra en tu perfil y siempre puedes crearlo manualmente.",
  "ra.consentCheck": "Acepto enviar el texto de mi currículum a Anthropic para recibir sugerencias de perfil.",
  "ra.file": "Archivo del currículum (PDF con texto seleccionable o DOCX · máx. 5 MB)",
  "ra.fileHint": "No se admiten imágenes escaneadas (sin OCR). Si falla la lectura puedes continuar manualmente sin perder lo que ingresaste.",
@@ -323,5 +323,7 @@
  "co.noteAgain": "Al generar de nuevo se pide una versión nueva a la IA. Solo usa la información de perfil que ambos aprobaron, nunca archivos de CV. Las preguntas son tuyas: edítalas o ignóralas.",
  "co.showRules": "Ver las preguntas basadas en reglas para comparar",
  "co.hideRules": "Ocultar las preguntas basadas en reglas",
- "co.copyAi": "Copiar estas preguntas"
+ "co.copyAi": "Copiar estas preguntas",
+ "proto.notice": "Prototipo académico. Ingresa solo información ficticia y sube solo currículums sintéticos (inventados). Lo que ingreses puede ser visible para otros visitantes.",
+ "ra.protoNotice": "Prototipo académico: sube solo un currículum sintético (inventado), nunca el tuyo real. Su texto lo procesa Anthropic, un proveedor externo de IA."
 }

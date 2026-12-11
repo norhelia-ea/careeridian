@@ -66,7 +66,9 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Careeridian API", version="3.1.0-phase2.1", lifespan=lifespan)
+_PUBLIC = os.environ.get("CAREERIDIAN_PUBLIC_HARDENING", "0") == "1"   # hosted public demo: no interactive API docs
+app = FastAPI(title="Careeridian API", version="3.1.0-phase2.1", lifespan=lifespan,
+              docs_url=None if _PUBLIC else "/docs", redoc_url=None if _PUBLIC else "/redoc", openapi_url=None if _PUBLIC else "/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 # Hosted demo (Render): server-side access protection. Inactive unless CAREERIDIAN_ACCESS_PASSWORD / CAREERIDIAN_REQUIRE_AUTH are set (see backend/deploy.py).
 from .deploy import AccessMiddleware  # noqa: E402
@@ -547,9 +549,19 @@ def _remember_key(con: sqlite3.Connection, key: Optional[str], uid: str) -> None
         con.execute("INSERT INTO registration_keys (key, user_id, created_at) VALUES (?,?,?)", (key, uid, now_ms()))
 
 
+def _registration_open(con: sqlite3.Connection) -> None:
+    """Hosted public demo only: a ceiling on registered profiles (the database is ephemeral). No cap locally."""
+    from .deploy import max_registered_users
+    cap = max_registered_users()
+    if cap and con.execute("SELECT COUNT(*) c FROM users WHERE is_synthetic = 0").fetchone()["c"] >= cap:
+        raise HTTPException(503, "This public demo has reached its limit of registered profiles. Please use 'Explore the demo' with a built-in profile.")
+
+
 @app.post("/api/register/student", status_code=201)
 def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con), x_idempotency_key: Optional[str] = Header(default=None)):
     prior = _existing_registration(con, x_idempotency_key, "student")
+    if not prior:
+        _registration_open(con)
     if prior:
         return student_out(con.execute("SELECT * FROM student_profiles WHERE user_id = ?", (prior,)).fetchone(), self_view=True)
     _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)
@@ -566,6 +578,8 @@ def register_student(body: StudentIn, con: sqlite3.Connection = Depends(get_con)
 @app.post("/api/register/professional", status_code=201)
 def register_professional(body: ProIn, con: sqlite3.Connection = Depends(get_con), x_idempotency_key: Optional[str] = Header(default=None)):
     prior = _existing_registration(con, x_idempotency_key, "professional")
+    if not prior:
+        _registration_open(con)
     if prior:
         return pro_out(con.execute("SELECT * FROM professional_profiles WHERE user_id = ?", (prior,)).fetchone())
     _check_lang_pref(body.languages, body.preferredLanguage, body.preferSameLanguage)

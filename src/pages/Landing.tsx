@@ -60,6 +60,7 @@ export default function Landing() {
               <a href="#/register" className="btn-primary !px-8 !py-4 text-lg">{t("land.create")} <ArrowRight size={20} aria-hidden /></a>
               <p className="text-base font-semibold text-peach">{t("land.lessPressure")}</p>
             </div>
+            <p className="mt-5 flex max-w-xl items-start gap-2 text-xs text-white/60" data-testid="proto-notice"><Info size={14} className="mt-0.5 shrink-0" aria-hidden /><span>{t("proto.notice")}</span></p>
             <a href="#/identities" className="mt-6 inline-block text-sm font-semibold text-white/70 underline underline-offset-4 hover:text-white md:hidden">{t("land.demo")}</a>
           </div>
           <PortraitComposition />

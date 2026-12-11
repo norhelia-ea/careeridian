@@ -204,7 +204,7 @@ export function PresenterDock() {
       {open && (
         <div className="pop mb-2 max-h-[75vh] w-[320px] max-w-[calc(100vw-24px)] space-y-4 overflow-y-auto rounded-card border border-line bg-white p-4 shadow-soft">
           <div className="flex items-start justify-between gap-3">
-            <p className="min-w-0 text-xs leading-snug text-muted" data-testid="demo-disclosure"><Info size={14} className="mr-1.5 inline-block align-text-bottom text-lavender" aria-hidden />{tx("Local prototype. Identities are local demo identities with")} <strong>{tx("no passwords: this is not secure authentication")}</strong>{tx(". Built-in profiles are synthetic and fictional. Default recommendations are rule-based. Optional AI features work only when an API key is configured on this computer and are always labelled “Live AI”.")}</p>
+            <p className="min-w-0 text-xs leading-snug text-muted" data-testid="demo-disclosure"><Info size={14} className="mr-1.5 inline-block align-text-bottom text-lavender" aria-hidden />{tx("Academic prototype: enter only fictional information. Identities are demo identities with")} <strong>{tx("no passwords: this is not secure authentication")}</strong>{tx(". Built-in profiles are synthetic and fictional. Default recommendations are rule-based. Optional AI features work only when an API key is configured on the server and are always labelled “Live AI”.")}</p>
             <button onClick={() => setOpen(false)} aria-label={tx("Close demo controls")} className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-cloud"><X size={14} /></button>
           </div>
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-tile bg-cloud px-3 py-2.5 text-sm font-bold">
