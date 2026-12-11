@@ -233,7 +233,7 @@ export function PresenterDock() {
             </div>
             <button onClick={() => go("evaluation")} className={`btn-ghost w-full !px-3 !py-2 text-xs ${page === "evaluation" ? "!bg-lavender-soft" : ""}`}><BarChart3 size={14} aria-hidden />{tx("Evaluation")}</button>
             <p className="rounded-tile bg-peach/50 p-2.5 text-[11px] leading-snug">{tx("With demo mode on, pending requests you sent to a")} <strong>{tx("synthetic")}</strong> {tx("profile show a “Simulate reply” button in My Connections. Replies are flagged as simulated and never count as real behaviour.")}</p>
-            <details className="rounded-tile border border-line p-3">
+            {state.demoMaintenance !== false && <details className="rounded-tile border border-line p-3">
               <summary className="cursor-pointer text-xs font-bold">{tx("Demo data maintenance")}</summary>
               <p className="mt-2 text-[11px] text-muted">{tx("Nothing here runs unless you confirm. Your profile is never changed by “Reset demo activity”.")}</p>
               <div className="mt-2 flex flex-col gap-2">
@@ -245,7 +245,7 @@ export function PresenterDock() {
                   if (r.ok && !registered.every((i) => i.id !== me.id)) { signOut(); }
                 }}><Trash2 size={14} aria-hidden />{tx("Delete registered users")}</button>
               </div>
-            </details>
+            </details>}
           </>)}
         </div>
       )}

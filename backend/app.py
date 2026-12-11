@@ -52,6 +52,8 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 SLOT_TZ = "America/New_York"
 # Demo-only tools (simulating replies from SYNTHETIC professionals). Set CIRCL_DEMO_TOOLS=0 to disable them entirely.
 DEMO_TOOLS = os.environ.get("CIRCL_DEMO_TOOLS", "1") != "0"
+# Destructive demo maintenance ("reset activity", "delete registered users"). On locally; the hosted image sets it to 0 (403 + hidden in the UI).
+DEMO_MAINTENANCE = os.environ.get("CAREERIDIAN_DEMO_MAINTENANCE", "1") != "0"
 
 
 def _now() -> datetime:
@@ -66,6 +68,9 @@ async def lifespan(_app):
 
 app = FastAPI(title="Careeridian API", version="3.1.0-phase2.1", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
+# Hosted demo (Render): server-side access protection. Inactive unless CAREERIDIAN_ACCESS_PASSWORD / CAREERIDIAN_REQUIRE_AUTH are set (see backend/deploy.py).
+from .deploy import AccessMiddleware  # noqa: E402
+app.add_middleware(AccessMiddleware)
 
 
 def get_con(request: Request) -> sqlite3.Connection:
@@ -690,6 +695,7 @@ def snapshot(con: sqlite3.Connection, uid: str) -> dict:
         "identities": [{"id": r["id"], "role": r["role"], "name": r["display_name"], "synthetic": bool(r["is_synthetic"])} for r in con.execute("SELECT * FROM users ORDER BY is_synthetic DESC, created_at")],
         "notifications": [notification_out(r) for r in con.execute("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC, id LIMIT 60", (uid,))],
         "demoTools": DEMO_TOOLS,
+        "demoMaintenance": DEMO_MAINTENANCE,
         "slotTz": SLOT_TZ,
     }
 
@@ -1011,6 +1017,8 @@ class Confirm(BaseModel):
 @app.post("/api/demo/reset-activity")
 def reset_activity(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
     """Clears requests, matches, bookings, events, saves and passes. Keeps ALL users (synthetic and registered). Re-adds the synthetic demo requests."""
+    if not DEMO_MAINTENANCE:
+        raise HTTPException(403, "Demo maintenance is disabled on this server")
     if not body.confirm:
         raise HTTPException(400, "confirm=true required")
     for t in ("notifications", "bookings", "matches", "connection_requests", "evaluation_events", "saves", "passes"):
@@ -1022,6 +1030,8 @@ def reset_activity(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
 @app.post("/api/demo/delete-registered")
 def delete_registered(body: Confirm, con: sqlite3.Connection = Depends(get_con)):
     """Deletes every REGISTERED (non-synthetic) user and their data. Synthetic seed people are untouched."""
+    if not DEMO_MAINTENANCE:
+        raise HTTPException(403, "Demo maintenance is disabled on this server")
     if not body.confirm:
         raise HTTPException(400, "confirm=true required")
     ids = [r["id"] for r in con.execute("SELECT id FROM users WHERE is_synthetic = 0")]
@@ -1122,3 +1132,11 @@ def simulate_response(body: SimIn, who: Actor = Depends(actor), con: sqlite3.Con
     con.execute("UPDATE connection_requests SET status = 'passed', responded_at = ?, simulated_response = 1 WHERE id = ?", (now_ms(), req["id"]))
     log_event(con, responder.id, responder.role, "connection_passed", mode, {"requestId": req["id"]}, simulated=True)
     return {"ok": True, "simulated": True, "match": None}
+
+
+# ---------------------------------------------------------------- production: serve the built frontend from the same origin
+# Only when CAREERIDIAN_STATIC_DIR points at a Vite build (set in the Dockerfile). Local development keeps using the Vite dev server.
+_STATIC = os.environ.get("CAREERIDIAN_STATIC_DIR", "")
+if _STATIC and os.path.isfile(os.path.join(_STATIC, "index.html")):
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/", StaticFiles(directory=_STATIC, html=True), name="frontend")   # registered last: every /api route above wins

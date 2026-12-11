@@ -19,3 +19,7 @@ uat_tmp/
 *.zip
 screenshots.zip
 .DS_Store
+
+# R session history (may contain personal data)
+.Rhistory
+.RData

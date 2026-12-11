@@ -39,6 +39,7 @@ USER_MESSAGES = {
     "invalid_response": "The AI returned something we could not safely use. Rule-based suggestions are shown instead.",
     "budget": "The prototype's AI budget for this feature has been used up. Rule-based suggestions are shown instead.",
     "provider": "The AI provider had a problem. Rule-based suggestions are shown instead.",
+    "demo_limit": "This demo's live-AI usage limit has been reached for now. Rule-based suggestions are shown instead; try again later.",
 }
 
 
@@ -255,6 +256,10 @@ class AIService:
                 if total + worst > cfg.total_budget or feat + worst > fb:
                     self._log(feature, cfg.model, pv, "budget_blocked", "n/a", user_id=user_id, synthetic=synthetic)
                     raise AIUnavailable("budget")
+                from .. import deploy                     # hosted-demo rate limits (all off unless configured)
+                if not deploy.take_ai_call():
+                    self._log(feature, cfg.model, pv, "rate_limited", "n/a", user_id=user_id, synthetic=synthetic)
+                    raise AIUnavailable("demo_limit")
                 provider = self._provider or AnthropicProvider(cfg)
                 t0 = time.time()
                 with self._sem:

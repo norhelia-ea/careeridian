@@ -1,0 +1,31 @@
+# WHITELIST: ignore everything, then allow only what the image needs.
+# Never in the image: .env*, databases, uploads/photos, resumes/CVs, backups, docs, evaluation evidence, tools, screenshots, zips.
+*
+
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!tailwind.config.js
+!postcss.config.js
+!src/
+!public/
+!backend/
+
+# Re-exclude private or generated files inside the allowed folders.
+backend/tests/
+backend/uploads/
+**/__pycache__/
+**/.pytest_cache/
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/.env
+**/.env.*
+**/*.zip
+**/*.pdf
+**/*.docx
+**/.DS_Store
+**/.Rhistory

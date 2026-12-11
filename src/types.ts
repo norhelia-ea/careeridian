@@ -185,6 +185,7 @@ export interface Snapshot {
   identities: Identity[];
   notifications: AppNotification[];
   demoTools: boolean;
+  demoMaintenance?: boolean; // false on the hosted demo: destructive maintenance is hidden and refused by the server
   slotTz: string; // IANA zone in which professionals' weekly times are interpreted
 }
 

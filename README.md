@@ -178,6 +178,10 @@ Transactional and idempotent; it can never touch registered users or delete requ
 
 Variables already set in your shell are never overwritten by `.env`.
 
+Hosted demo (Render, Docker): access protection, live-AI rate limits and serving the built frontend are controlled by further
+variables that are all inactive locally. Settings, variables and the limits of SQLite on the free instance:
+[docs/deploy/RENDER.md](docs/deploy/RENDER.md).
+
 ## Testing
 
 ```bash
